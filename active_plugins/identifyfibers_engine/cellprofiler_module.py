@@ -1,55 +1,52 @@
-"""IdentifyFibers
-==============
+"""IdentifyFibers 1.0
+==================
 
-Identify and measure bright fibers in 2D grayscale images with Sato +
-FIRE-inspired tracing. This independent Python implementation is based on
-ideas from FIRE (Fiber Extraction; Stein et al., 2008). It is not the original
-FIRE or CT-FIRE software and does not require MATLAB.
+Trace bright fibers in a grayscale image or calibrated Z-stack. Use the
+centerline to measure the path and the colored region to measure intensity.
+Each assigned pixel or voxel belongs to one region. A bright bundle can still
+contain several fibers that the microscope cannot resolve.
 
 Getting started
 ---------------
 
-1. Set the expected width range to the apparent thickness of your fibers in
-   pixels. Width controls enhancement, not fiber length.
-2. Start with Otsu and a correction factor of 1. Lower the factor slightly
-   if faint segments disappear; increase it if background enters the objects.
-3. Set Minimum fiber length to retain biologically relevant short fibers while
-   rejecting small fragments. This filter does not reconnect broken fibers.
-4. Compare centerlines and colored regions with the original image. Change
-   one parameter at a time on representative images before processing a batch.
+Choose an isolated fiber, a faint stretch and a crossing in the same field.
+In Test Mode, follow each centerline from one end to the other. Change one
+setting at a time and check the same three places again.
 
-Reading the result
-------------------
+* 2D image. Measure across an isolated fiber in pixels. Set the expected
+  width range, then try Otsu with a correction factor of 1. If a visible
+  stretch is missing, lower the factor slightly. If neighbors merge, check
+  the closing radius and the width range before adjusting the threshold.
+* 3D volume. Enable Process as 3D in NamesAndTypes. For 0.25 µm XY sampling
+  and 0.80 µm between planes, enter X = 1, Y = 1 and Z = 3.2 there. Set
+  Y pixel size to 0.25 µm here. Use your acquisition values. Follow both
+  arms of a crossing through Z. The summary table covers the whole stack.
 
-Centerlines describe the traced paths; regions contain the pixels assigned
-for area and intensity measurements. Each final region pixel has one owner.
-This does not guarantee that every traced path is a distinct biological fiber.
-Inspect close parallel paths, junctions and bright unresolved bundles.
+Reading the measurements
+------------------------
 
-Geometric coverage is the percentage of the mask skeleton within 2 pixels of
-an accepted path. It is a diagnostic, not accuracy. FiberUncoveredSkeleton
-shows where coverage is missing.
+* For a curved path, export Fiber_CenterlineLength in pixels (2D) or
+  Fiber3D_PathLength_um in micrometers (3D). Fiber_Length is the 2D
+  region's major axis. Width reflects the mask and can grow at junctions.
+* Within objects clips paths at each parent boundary. Compare whole-image
+  and parent counts only after accounting for these cuts.
+* In 2D, geometric coverage asks how much of the mask skeleton lies within
+  two pixels of an accepted path. Inspect FiberUncoveredSkeleton for gaps.
+  A high score can coexist with an incorrect connection.
+* Use ExportToSpreadsheet for measurements and SaveImages for images.
+  The optional 2D FFT estimates orientation from the original signal.
 
-Use Fiber_CenterlineLength for curved path length. Fiber_Length and the
-FiberSummary length measurements retain the region major-axis definition.
-Fiber_WidthMean is mask-based and may increase at junctions. FFT measures
-orientation in the original image independently of the fiber objects.
+Manuals and attribution
+-----------------------
 
-Within objects analyzes each parent separately and clips fibers at its border.
-An external CellProfiler binary image can define segmentation instead of Sato.
-Advanced values remain active when hidden. Use ExportToSpreadsheet for
-measurements and SaveImages for output images.
-
-Reference and manual
---------------------
+See docs/manual.en.md, docs/manual.pt-BR.md or docs/manual.es.md.
+This independent Python plugin combines Sato enhancement with tracing based
+on FIRE (Fiber Extraction). It runs without MATLAB.
 
 Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008).
 An algorithm for extracting the network geometry of three-dimensional collagen
-gels. Journal of Microscopy 232(3):463-475.
+gels. Journal of Microscopy 232(3), 463-475.
 https://doi.org/10.1111/j.1365-2818.2008.02141.x
-
-The GitHub-ready manuals (docs/manual.en.md and docs/manual.pt-BR.md) explain
-parameter adjustment, processing stages, measurements and limitations.
 """
 
 import numpy as np
@@ -64,8 +61,9 @@ from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
 from cellprofiler_core.setting.text import Float, ImageName, Integer, LabelName
 
-from .core import FiberSettings, analyze_fibers, measure_neighbors, centerline_labels
-from .fft_orientation import draw_distribution, fft_orientation, distribution_image, report_image
+from .core import FiberSettings, analyze_fibers, measure_neighbors, centerline_labels, _parent_boxes
+from .fft_orientation import (draw_distribution, fft_orientation, distribution_image,
+                              report_image, _spectrum, _power_orientation)
 
 
 class IdentifyFibers(Module):
@@ -88,6 +86,8 @@ class IdentifyFibers(Module):
     QC_FEATURES = ("CoveragePercent", "ReferenceSkeletonPixels", "UncoveredSkeletonPixels", "CoverageTolerancePixels", "BoundaryDirectionGuidance", "ResolvedSharedTails", "ResolvedSharedSegments")
     SUMMARY_FEATURES = (
         "TotalLength", "MeanLength", "MedianLength", "StdLength",
+        "TotalCenterlineLength", "MeanCenterlineLength",
+        "MedianCenterlineLength", "StdCenterlineLength",
         "MeanWidth", "MedianWidth", "MaximumWidth", "MeanOrientation",
         "OrientationSD", "AlignmentCoefficient", "MeanStraightness",
         "MeanTortuosity", "MeanCurvature", "MeanIntensity",
@@ -104,7 +104,7 @@ class IdentifyFibers(Module):
         self.min_width = Float("Minimum expected fiber width (pixels)", 1.0, minval=0.1)
         self.max_width = Float("Maximum expected fiber width (pixels)", 8.0, minval=0.1)
         self.num_scales = Integer("Number of enhancement scales", 4, minval=1)
-        self.threshold_method = Choice("Threshold method", ["Otsu", "Li", "Percentile", "Manual", "CellProfiler binary image"])
+        self.threshold_method = Choice("Threshold method", ["Otsu", "Li", "Directional hysteresis", "Ridge hysteresis", "Percentile", "Manual", "CellProfiler binary image"])
         self.threshold_value = Float("Manual threshold", 0.15, minval=0.0, maxval=1.0)
         self.threshold_percentile = Float("Threshold percentile", 75.0, minval=0.0, maxval=100.0)
         self.minimum_length = Float("Minimum fiber length (pixels)", 15.0, minval=0.0)
@@ -125,87 +125,153 @@ class IdentifyFibers(Module):
         self.show_advanced = Binary("Show advanced settings?", False)
         self.uncovered_image = ImageName("Name the uncovered skeleton image", "FiberUncoveredSkeleton")
         self.boundary_direction_weight = Float("Direction guidance for object boundaries", 1.0, minval=0.0, maxval=5.0)
-        descriptions = {'input_image': 'Choose a 2D grayscale image with bright fibers on a dark background. Intensity '
-                'measurements use this input image, not the Sato enhancement.',
- 'analysis_mode': 'Entire image analyzes all valid image pixels. Within objects analyzes each '
-                  'parent separately; fibers crossing a parent boundary are clipped there.',
- 'input_objects': 'Select regions already identified in the pipeline, such as tissue areas. Fiber '
-                  'extraction and neighborhood measurements are restricted to each parent region.',
- 'output_objects': 'Name the fiber objects used by downstream modules and exported measurements. '
-                   'Each assigned region pixel belongs to one object.',
- 'enhanced_image': 'Name the Sato response image used to inspect enhanced structures. It does not '
-                   'replace the original input for intensity measurements.',
- 'skeleton_image': 'Name the binary image of detected paths before length filtering. The colored '
-                   'centerlines in the overview show accepted fibers only.',
- 'min_width': 'Minimum apparent fiber thickness in pixels. Decreasing it includes finer structures '
-              'and possibly noise; increasing it can miss thin fibers. This is an enhancement '
-              'scale, not a strict measured-width cutoff.',
- 'max_width': 'Maximum apparent fiber thickness in pixels. Increasing it favors thicker '
-              'structures, including bundles; decreasing it can miss broad fibers. It does not '
-              'control fiber length or impose a hard width cutoff.',
- 'num_scales': 'Number of thickness scales sampled between the width limits. Increasing it refines '
-               'scale sampling but takes longer; it does not guarantee more fibers. With 1, only '
-               'the minimum scale is used.',
- 'threshold_method': 'Otsu and Li estimate a threshold from Sato enhancement. Manual and '
-                     'Percentile set it explicitly. CellProfiler binary image uses an external '
-                     'mask; Sato is then shown for inspection only.',
- 'threshold_value': 'Threshold from 0 to 1 in normalized enhancement. Decreasing it includes faint '
-                    'signal and more background; increasing it can remove weak segments and '
-                    'fragment fibers.',
- 'threshold_percentile': 'Percentile of enhancement used as the threshold. Increasing it generally '
-                         'retains fewer pixels; decreasing it includes weaker signal. This is not '
-                         'the percentage of fibers to retain.',
- 'minimum_length': 'Minimum traced path length in pixels. Increasing it removes short fibers and '
-                   'fragments; decreasing it preserves short branches but may retain noise. It '
-                   'does not join broken fibers.',
- 'minimum_area': 'Minimum mask-component area in square pixels. Diagonally touching pixels are connected. Increasing it removes '
-                 'small isolated components; decreasing it retains smaller structures. It does not '
-                 'filter individual fibers within a connected network.',
- 'closing_radius': 'Mask closing radius in pixels. Increasing it can fill small gaps but also '
-                   'connect nearby fibers; decreasing it preserves separations. Zero disables '
-                   'closing.',
- 'crossing_max_angle': 'Maximum deviation from straight continuation, in degrees. Increasing it '
-                       'permits sharper turns but can switch fibers at crossings; decreasing it '
-                       'favors straighter continuity but can truncate curved fibers.',
- 'tangent_points': 'Minimum number of points used to estimate branch direction; the window also '
-                   'grows with local width. Increasing it smooths irregularities but can miss '
-                   'tight curves; decreasing it makes direction more sensitive to noise.',
- 'threshold_correction': 'Multiplies the Otsu or Li threshold. Below 1 retains more faint signal '
-                         'and background; above 1 is more restrictive and may interrupt fibers. '
-                         'Test small changes while inspecting the original image.',
- 'threshold_lower': 'Lower bound of the automatic threshold, from 0 to 1. Increasing it matters '
-                    'only when the calculated threshold falls below this bound and can exclude '
-                    'faint signal. Decreasing it permits lower thresholds.',
- 'threshold_upper': 'Upper bound of the automatic threshold, from 0 to 1. Decreasing it matters '
-                    'only when the calculated threshold exceeds this bound and can include faint '
-                    'signal and background. Increasing it permits stricter thresholds.',
- 'binary_image': 'Select a binary mask with the same dimensions as the input, for example from '
-                 'Threshold. Closing and minimum component area still apply. Sato does not '
-                 'determine this mask.',
- 'neighbor_radius': 'Centroid distance used for neighborhood measurements. Increasing it includes '
-                    'more neighbors and fewer isolated fibers; decreasing it does the opposite. It '
-                    'does not change segmentation or reconnect fibers.',
- 'use_fft': 'Measure orientation from the Fourier power distribution of the original image. This '
-            'analysis is independent of fiber objects and does not change fiber detection.',
- 'fft_low': 'Minimum frequency in cycles/pixel. Increasing it excludes broader spatial variations; '
-            'decreasing it includes larger-scale structures and possible background gradients. It '
-            'affects FFT only.',
- 'fft_high': 'Maximum frequency in cycles/pixel. Increasing it includes finer details and possibly '
-             'noise; decreasing it excludes them. It affects FFT only.',
- 'fft_plot_name': 'Name the whole-image orientation-distribution plot. Save it with SaveImages. '
-                  'This name is retained in pipeline settings for compatibility.',
- 'fft_report_name': 'Name the whole-image report containing the input, spectrum and orientation '
-                    'plots. Save it with SaveImages; even in Within objects mode, this report '
-                    'represents the whole image.',
- 'show_advanced': 'Show additional controls. Hiding this section does not reset defaults: '
-                  'configured values remain active.',
- 'uncovered_image': 'Name the image marking reference-skeleton pixels farther than 2 pixels from '
-                    'any accepted path. It highlights areas to inspect; it is not ground truth or '
-                    'an automatic error map.',
- 'boundary_direction_weight': 'Direction weight when dividing pixels between objects. Increasing '
-                              'it favors growth across centerlines; decreasing it gives distance '
-                              'and intensity more influence. Zero disables direction weighting. It '
-                              'does not change paths or create exclusion gaps.'}
+        descriptions = {
+            "input_image": (
+                "Choose a bright-fiber grayscale image or stack. The plugin measures "
+                "intensities on this input, so keep the same preprocessing across samples."
+            ),
+            "analysis_mode": (
+                "Choose Entire image to follow fibers across the field. Within objects "
+                "analyzes each parent separately. A fiber crossing two parents can contribute "
+                "one shorter segment to each."
+            ),
+            "input_objects": (
+                "Select non-overlapping regions already identified in this pipeline. A fiber "
+                "ends at the parent boundary even when it continues in the original image."
+            ),
+            "output_objects": (
+                "Name the fiber objects used by downstream modules and exported measurements. "
+                "Each assigned region pixel belongs to one object."
+            ),
+            "enhanced_image": (
+                "Name the Sato response image used to inspect enhanced structures. It does "
+                "not replace the original input for intensity measurements."
+            ),
+            "skeleton_image": (
+                "Name the binary image of detected paths before length filtering. The colored "
+                "centerlines in the overview show accepted fibers only."
+            ),
+            "min_width": (
+                "Measure across the thinnest fiber you want to see. Raising the minimum can "
+                "hide fine fibers. Lowering it can reveal fine fibers and noise. Below 1 px "
+                "the finest 2D Sato scale stays the same."
+            ),
+            "max_width": (
+                "Measure across the widest individual fiber of interest. Raising this value "
+                "favors broader features and can merge neighbors. Lowering it favors narrow "
+                "fibers and may miss wide ones. This setting does not cap the measured width."
+            ),
+            "num_scales": (
+                "More scales sample intermediate widths more finely and take longer. Fewer "
+                "scales are faster but can miss intermediate widths. With one scale, only the "
+                "minimum width is sampled."
+            ),
+            "threshold_method": (
+                "Start with Otsu. Compare Li if the background is included. Try Directional "
+                "hysteresis for a faint continuation or Ridge hysteresis for two nearby "
+                "ridges. Manual and Percentile let you set a cutoff. CellProfiler binary "
+                "image uses an existing mask."
+            ),
+            "threshold_value": (
+                "Threshold from 0 to 1 in normalized enhancement. Decreasing it includes "
+                "faint signal and more background. Increasing it can remove weak segments and "
+                "fragment fibers."
+            ),
+            "threshold_percentile": (
+                "Percentile of enhancement used as the threshold. Increasing it generally "
+                "retains fewer pixels. Decreasing it includes weaker signal. This is not the "
+                "percentage of fibers to retain."
+            ),
+            "minimum_length": (
+                "Raise this value to reject short paths, including any real short branches. "
+                "Lower it to retain more fragments. If a fiber breaks in the middle, inspect "
+                "the segmentation first. Length filtering cannot reconnect it."
+            ),
+            "minimum_area": (
+                "Raise the minimum area to remove isolated specks. Lower it to keep small "
+                "regions. A short branch attached to a large network belongs to that network "
+                "during this check."
+            ),
+            "closing_radius": (
+                "Try zero when a dark gap between neighboring fibers disappears from the "
+                "mask. Increasing this radius can fill small gaps along a fiber and can also "
+                "connect distinct fibers."
+            ),
+            "crossing_max_angle": (
+                "At a junction, a smaller angle favors the straighter continuation. Raise it "
+                "if a visible bend is cut short. Then check that the path still follows the "
+                "same fiber through crossings."
+            ),
+            "tangent_points": (
+                "Minimum number of points used to estimate branch direction. The window also "
+                "grows with local width. Increasing it smooths irregularities but can miss "
+                "tight curves. Decreasing it makes direction more sensitive to noise."
+            ),
+            "threshold_correction": (
+                "Start at 1. Lower it slightly to retain a faint stretch, then check for "
+                "false connections. Raise it if background enters the mask, then check for "
+                "missing ends. This factor scales both thresholds in hysteresis modes."
+            ),
+            "threshold_lower": (
+                "Lower bound of the automatic threshold, from 0 to 1. Increasing it matters "
+                "only when the calculated threshold falls below this bound and can exclude "
+                "faint signal. Decreasing it permits lower thresholds."
+            ),
+            "threshold_upper": (
+                "Upper bound of the automatic threshold, from 0 to 1. Decreasing it matters "
+                "only when the calculated threshold exceeds this bound and can include faint "
+                "signal and background. Increasing it permits stricter thresholds."
+            ),
+            "binary_image": (
+                "Select a registered binary image with the same shape as the input. In 2D, "
+                "closing and the minimum area filter still apply. In 3D, match voxel spacing "
+                "as well. The binary volume bypasses Sato."
+            ),
+            "neighbor_radius": (
+                "This radius controls 2D neighborhood measurements. Increasing it includes "
+                "more centroids and reduces the number of isolated fibers. Decreasing it "
+                "restricts the comparison to closer neighbors. Paths and regions stay the "
+                "same."
+            ),
+            "use_fft": (
+                "Measure orientation from the Fourier power distribution of the original "
+                "image. This analysis is independent of fiber objects and does not change "
+                "fiber detection."
+            ),
+            "fft_low": (
+                "Minimum frequency in cycles/pixel. Increasing it excludes broader spatial "
+                "variations. Decreasing it includes larger-scale structures and possible "
+                "background gradients. It affects FFT only."
+            ),
+            "fft_high": (
+                "Maximum frequency in cycles/pixel. Increasing it includes finer details and "
+                "possibly noise. Decreasing it excludes them. It affects FFT only."
+            ),
+            "fft_plot_name": (
+                "Name the whole-image orientation-distribution plot. Save it with SaveImages. "
+                "This name is retained in pipeline settings for compatibility."
+            ),
+            "fft_report_name": (
+                "Name the whole-image report containing the input, spectrum and orientation "
+                "plots. Save it with SaveImages. Even in Within objects mode, this report "
+                "represents the whole image."
+            ),
+            "show_advanced": (
+                "Show extra settings for the current mode. Closing this section leaves your "
+                "changes in effect."
+            ),
+            "uncovered_image": (
+                "This image marks parts of the 2D mask skeleton farther than two pixels from "
+                "any accepted path. Compare those locations with the original image. Missing "
+                "paths and excluded short branches can both appear here."
+            ),
+            "boundary_direction_weight": (
+                "Use this when the paths look right but two regions divide in the wrong "
+                "place. Increasing the weight favors expansion across the paths. Decreasing "
+                "it gives distance and intensity more influence. Zero removes the directional "
+                "term. The centerlines stay fixed."
+            ),
+        }
         for name, description in descriptions.items():
             getattr(self, name).doc = description
 
@@ -233,7 +299,7 @@ class IdentifyFibers(Module):
             result.append(self.threshold_percentile)
         elif self.threshold_method.value == "CellProfiler binary image":
             result.append(self.binary_image)
-        if self.threshold_method.value in ("Otsu", "Li"):
+        if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis"):
             result.append(self.threshold_correction)
         result += [self.minimum_length, self.use_fft]
         if self.use_fft.value:
@@ -241,10 +307,10 @@ class IdentifyFibers(Module):
         result.append(self.show_advanced)
         if self.show_advanced.value:
             result += [self.enhanced_image, self.skeleton_image, self.uncovered_image, self.num_scales, self.boundary_direction_weight]
-            if self.threshold_method.value in ("Otsu", "Li"):
+            if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis"):
                 result += [self.threshold_lower, self.threshold_upper]
             if self.use_fft.value:
-                result += [self.fft_low, self.fft_high]
+                result += [self.fft_low, self.fft_high, self.fft_plot_name]
             result += [self.minimum_area, self.closing_radius]
             result += [self.crossing_max_angle, self.tangent_points, self.neighbor_radius]
         return result
@@ -253,7 +319,10 @@ class IdentifyFibers(Module):
         input_image = workspace.image_set.get_image(self.input_image.value, must_be_grayscale=True)
         labels = None
         if self.analysis_mode.value == self.MODE_OBJECTS:
-            labels = workspace.object_set.get_objects(self.input_objects.value).segmented
+            parents = workspace.object_set.get_objects(self.input_objects.value)
+            if parents.overlapping():
+                raise ValueError("2D parent objects must have exclusive pixel ownership.")
+            labels = parents.segmented
         settings = FiberSettings(
             tracing_method="fire2d",
             min_width=self.min_width.value,
@@ -262,9 +331,9 @@ class IdentifyFibers(Module):
             threshold_method=self.threshold_method.value.lower() if self.threshold_method.value != "CellProfiler binary image" else "otsu",
             threshold_value=self.threshold_value.value,
             threshold_percentile=self.threshold_percentile.value,
-            threshold_correction=self.threshold_correction.value if self.threshold_method.value in ("Otsu", "Li") else 1.0,
-            threshold_lower=self.threshold_lower.value if self.threshold_method.value in ("Otsu", "Li") else 0.0,
-            threshold_upper=self.threshold_upper.value if self.threshold_method.value in ("Otsu", "Li") else 1.0,
+            threshold_correction=self.threshold_correction.value if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis") else 1.0,
+            threshold_lower=self.threshold_lower.value if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis") else 0.0,
+            threshold_upper=self.threshold_upper.value if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis") else 1.0,
             minimum_length=self.minimum_length.value,
             boundary_direction_weight=self.boundary_direction_weight.value,
             minimum_area=self.minimum_area.value,
@@ -272,11 +341,19 @@ class IdentifyFibers(Module):
             crossing_max_angle=self.crossing_max_angle.value,
             tangent_points=self.tangent_points.value,
         )
+        if self.use_fft.value and not 0 <= self.fft_low.value < self.fft_high.value <= 0.5:
+            raise ValueError("FFT frequencies must satisfy 0 <= minimum < maximum <= 0.5.")
         binary = None
+        analysis_mask = input_image.mask
         if self.threshold_method.value == "CellProfiler binary image":
             thresholded = workspace.image_set.get_image(self.binary_image.value, must_be_binary=True)
-            binary = thresholded.pixel_data & thresholded.mask
-        result = analyze_fibers(input_image.pixel_data, labels, input_image.mask, settings, segmentation_mask=binary)
+            if thresholded.dimensions != 2 or thresholded.pixel_data.shape != input_image.pixel_data.shape:
+                raise ValueError("The binary image must match the 2D input dimensions.")
+            # Closing may fill gaps in the segmentation but must respect
+            # pixels excluded by the binary image's own CellProfiler mask.
+            analysis_mask = analysis_mask & thresholded.mask
+            binary = thresholded.pixel_data
+        result = analyze_fibers(input_image.pixel_data, labels, analysis_mask, settings, segmentation_mask=binary)
         measure_neighbors(result.fibers, self.neighbor_radius.value)
         objects = Objects()
         objects.segmented = result.label_image
@@ -291,17 +368,23 @@ class IdentifyFibers(Module):
             input_data = input_image.pixel_data
             mask = input_image.mask
             kwargs = {"low_frequency": self.fft_low.value, "high_frequency": self.fft_high.value}
-            angle, alignment, distribution = fft_orientation(input_data, mask, return_distribution=True, **kwargs)
+            power = _spectrum(input_data, mask)
+            angle, alignment, distribution = _power_orientation(power, return_distribution=True, **kwargs)
             fft_plot = distribution_image(distribution, angle, alignment)
             workspace.image_set.add(self.fft_plot_name.value, Image(fft_plot))
-            fft_report = report_image(input_data, mask, distribution, angle, alignment, self.fft_low.value, self.fft_high.value)
+            fft_report = report_image(input_data, mask, distribution, angle, alignment,
+                                      self.fft_low.value, self.fft_high.value, power=power)
+            del power
             workspace.image_set.add(self.fft_report_name.value, Image(fft_report))
             workspace.measurements.add_image_measurement("FiberFFT_Orientation", angle)
             workspace.measurements.add_image_measurement("FiberFFT_Alignment", alignment)
             if labels is not None:
                 count = workspace.object_set.get_objects(self.input_objects.value).count
-                values = [fft_orientation(input_data, mask & (labels == index), **kwargs)
-                          for index in range(1, count + 1)]
+                values = [(np.nan, np.nan)] * count
+                for index, box in _parent_boxes(labels):
+                    values[index - 1] = fft_orientation(
+                        input_data[box], mask[box] & (labels[box] == index), **kwargs
+                    )
                 for i, feature in enumerate(("Orientation", "Alignment")):
                     workspace.measurements.add_measurement(self.input_objects.value, "FiberFFT_" + feature,
                                                           np.asarray([v[i] for v in values], dtype=float))
@@ -351,54 +434,29 @@ class IdentifyFibers(Module):
         cosine = float(np.mean(np.cos(doubled)))
         sine = float(np.mean(np.sin(doubled)))
         resultant = float(np.hypot(cosine, sine))
-        mean_angle = float((np.degrees(np.arctan2(sine, cosine)) / 2.0) % 180.0) if resultant > 1e-12 else float("nan")
-        resultant_for_log = np.clip(resultant, np.finfo(float).tiny, 1.0)
-        circular_sd = float(np.degrees(np.sqrt(-2.0 * np.log(resultant_for_log))) / 2.0)
+        if resultant <= 1e-12:
+            return float("nan"), float("nan"), 0.0
+        resultant = min(resultant, 1.0)
+        mean_angle = float((np.degrees(np.arctan2(sine, cosine)) / 2.0) % 180.0)
+        circular_sd = float(np.degrees(np.sqrt(-2.0 * np.log(resultant))) / 2.0)
         return mean_angle, circular_sd, resultant
 
     def _make_summary_rows(self, fibers):
         if not fibers:
             return [["Fiber count", "0", "objects"]]
 
-        rows = [["Fiber count", str(len(fibers)), "—", "—", "—", "—", "objects"]]
-        specifications = [
-            ("Centerline length", "centerline_length", "px"),
-            ("Object major axis", "length", "pixels"),
-            ("End-to-end length", "end_to_end_length", "pixels"),
-            ("Mean fiber width", "width_mean", "pixels"),
-            ("Median fiber width", "width_median", "pixels"),
-            ("Maximum fiber width", "width_maximum", "pixels"),
-            ("Straightness", "straightness", "ratio"),
-            ("Tortuosity", "tortuosity", "ratio"),
-            ("Mean curvature", "curvature_mean", "pixel⁻¹"),
-            ("Maximum curvature", "curvature_maximum", "pixel⁻¹"),
-            ("Mean intensity", "intensity_mean", "a.u."),
-            ("Maximum intensity", "intensity_maximum", "a.u."),
-            ("Integrated intensity", "intensity_integrated", "a.u."),
-        ]
-        for label, attribute, unit in specifications:
-            values = [getattr(fiber, attribute) for fiber in fibers]
-            rows.append([label] + self._linear_statistics(values) + [unit])
+        angle, _, alignment = self._axial_orientation_statistics([f.orientation for f in fibers])
 
-        orientations = [fiber.orientation for fiber in fibers]
-        angle_mean, angle_sd, alignment = self._axial_orientation_statistics(orientations)
-        finite_orientations = np.asarray(orientations, dtype=float)
-        finite_orientations = finite_orientations[np.isfinite(finite_orientations)]
-        angle_median = np.median(finite_orientations) if finite_orientations.size else np.nan
-        angle_min = np.min(finite_orientations) if finite_orientations.size else np.nan
-        angle_max = np.max(finite_orientations) if finite_orientations.size else np.nan
-        rows.append([
-            "Fiber orientation (axial)",
-            f"{angle_mean:.3f}", f"{angle_median:.3f}", f"{angle_sd:.3f}",
-            f"{angle_min:.3f}", f"{angle_max:.3f}", "degrees",
-        ])
-        rows.append([
-            "Axial alignment coefficient", f"{alignment:.3f}", "—", "—", "—", "—", "0–1",
-        ])
-        total_length = float(np.nansum([fiber.length for fiber in fibers]))
-        rows.append(["Total fiber length", f"{total_length:.3f}", "—", "—", "—", "—", "pixels"])
-        visible = {"Fiber count", "Centerline length", "Mean fiber width", "Fiber orientation (axial)", "Axial alignment coefficient"}
-        return [[row[0], row[1], row[6]] for row in rows if row[0] in visible]
+        def formatted(value):
+            return f"{value:.3f}" if np.isfinite(value) else "—"
+
+        return [
+            ["Fiber count", str(len(fibers)), "objects"],
+            ["Centerline length", self._linear_statistics([f.centerline_length for f in fibers])[0], "px"],
+            ["Mean fiber width", self._linear_statistics([f.width_mean for f in fibers])[0], "pixels"],
+            ["Fiber orientation (axial)", formatted(angle), "degrees"],
+            ["Axial alignment coefficient", formatted(alignment), "0–1"],
+        ]
 
     def _make_setting_rows(self):
         return [
@@ -420,6 +478,7 @@ class IdentifyFibers(Module):
             return float(np.mean(data)) if data.size else float("nan")
 
         lengths = values("length")
+        paths = values("centerline_length")
         widths = values("width_mean")
         orientations = values("orientation")
         angle_mean, angle_sd, alignment = self._axial_orientation_statistics(orientations)
@@ -428,6 +487,10 @@ class IdentifyFibers(Module):
             "MeanLength": float(np.mean(lengths)) if lengths.size else float("nan"),
             "MedianLength": float(np.median(lengths)) if lengths.size else float("nan"),
             "StdLength": float(np.std(lengths)) if lengths.size else float("nan"),
+            "TotalCenterlineLength": float(np.sum(paths)),
+            "MeanCenterlineLength": float(np.mean(paths)) if paths.size else float("nan"),
+            "MedianCenterlineLength": float(np.median(paths)) if paths.size else float("nan"),
+            "StdCenterlineLength": float(np.std(paths)) if paths.size else float("nan"),
             "MeanWidth": float(np.mean(widths)) if widths.size else float("nan"),
             "MedianWidth": float(np.median(widths)) if widths.size else float("nan"),
             "MaximumWidth": float(np.max(values("width_maximum"))) if fibers else float("nan"),
@@ -533,10 +596,10 @@ class IdentifyFibers(Module):
             parent_objects = workspace.object_set.get_objects(parent_name)
             child_counts = np.bincount(parents, minlength=parent_objects.count + 1)[1:]
             measurements.add_measurement(parent_name, f"Children_{name}_Count", child_counts)
-            parent_summaries = []
-            for parent_number in range(1, parent_objects.count + 1):
-                parent_fibers = [fiber for fiber in result.fibers if fiber.parent_object == parent_number]
-                parent_summaries.append(self._summary_measurements(parent_fibers))
+            groups = [[] for _ in range(parent_objects.count)]
+            for fiber in result.fibers:
+                groups[fiber.parent_object - 1].append(fiber)
+            parent_summaries = [self._summary_measurements(group) for group in groups]
             for feature in self.SUMMARY_FEATURES:
                 measurements.add_measurement(
                     parent_name,

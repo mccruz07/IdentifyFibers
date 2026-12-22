@@ -12,14 +12,14 @@ CT-FIRE fiber identities numerically.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Iterable, Optional
+from typing import Optional
 
 import numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from .geometry import partition_regions, coverage_diagnostic, centerline_direction_tensor
-from .path_identity import resolve_shared_tails, resolve_shared_segments
-from skimage import exposure, filters, morphology, segmentation, measure
+from .path_identity import _prepare_signal, resolve_shared_tails, resolve_shared_segments
+from skimage import exposure, feature, filters, morphology, segmentation, measure
 
 
 @dataclass(frozen=True)
@@ -30,7 +30,7 @@ class FiberSettings:
     min_width: float = 1.0
     max_width: float = 8.0
     num_scales: int = 4
-    threshold_method: str = "otsu"  # otsu, percentile, manual
+    threshold_method: str = "otsu"
     threshold_value: float = 0.15
     threshold_percentile: float = 75.0
     threshold_correction: float = 1.0
@@ -48,6 +48,9 @@ class FiberSettings:
     boundary_direction_weight: float = 1.0
 
     def validate(self) -> None:
+        if not np.isfinite([self.min_width, self.max_width, self.minimum_length,
+                            self.pixel_size, self.threshold_correction]).all():
+            raise ValueError("Width, length, pixel size and threshold correction must be finite.")
         if not np.isfinite(self.boundary_direction_weight) or self.boundary_direction_weight < 0:
             raise ValueError("Object boundary direction guidance must be finite and nonnegative")
         if self.tracing_method not in {"skeleton", "distance_guided", "fire2d"}:
@@ -56,7 +59,7 @@ class FiberSettings:
             raise ValueError("Fiber widths must satisfy 0 < min_width <= max_width")
         if self.num_scales < 1:
             raise ValueError("num_scales must be at least 1")
-        if self.threshold_method not in {"otsu", "li", "percentile", "manual"}:
+        if self.threshold_method not in {"otsu", "li", "percentile", "manual", "directional hysteresis", "ridge hysteresis"}:
             raise ValueError("Unknown threshold method")
         if self.threshold_correction <= 0 or not 0 <= self.threshold_lower <= self.threshold_upper <= 1:
             raise ValueError("Threshold correction must be positive and bounds must satisfy 0 <= lower <= upper <= 1")
@@ -108,12 +111,12 @@ class Fiber:
 
 def measure_neighbors(fibers, radius):
     """Centroid distance and axial alignment within radius, per parent region."""
-    if radius <= 0:
+    if not np.isfinite(radius) or radius <= 0:
         raise ValueError("Neighborhood radius must be positive")
-    for parent in {fiber.parent_object for fiber in fibers}:
-        group = [fiber for fiber in fibers if fiber.parent_object == parent]
-        if not group:
-            continue
+    groups = {}
+    for fiber in fibers:
+        groups.setdefault(fiber.parent_object, []).append(fiber)
+    for group in groups.values():
         xy = np.array([(f.center_y, f.center_x) for f in group], dtype=float)
         tree = cKDTree(xy)
         distances, _ = tree.query(xy, k=2) if len(group) > 1 else (None, None)
@@ -121,6 +124,7 @@ def measure_neighbors(fibers, radius):
             fiber.nearest_distance = float(distances[index, 1]) if distances is not None else float("nan")
             neighbors = [j for j in tree.query_ball_point(xy[index], radius) if j != index]
             fiber.isolated = int(not neighbors)
+            fiber.neighbor_alignment = float("nan")
             if neighbors and np.isfinite(fiber.orientation):
                 angles = np.array([group[j].orientation for j in neighbors], dtype=float)
                 angles = angles[np.isfinite(angles)]
@@ -182,27 +186,101 @@ def _normalize(image: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return result
 
 
-def _enhance(image: np.ndarray, mask: np.ndarray, settings: FiberSettings) -> np.ndarray:
+_TILE_SIDE = 1024
+
+
+def _sato_margin(sigma):
+    # Include both Gaussian derivative supports as well as the finite
+    # difference stencil used by the CellProfiler 4.2 scikit-image build.
+    return max(16, int(np.ceil(8 * sigma)) + 3)
+
+
+def _sato_tile(normalized, sigmas):
+    """Stream 2D Sato scales using the CellProfiler 4.2.8 discretization.
+
+    Invert before smoothing with zero padding. Take finite differences in
+    column, row order (including the mixed derivative). Newer versions of
+    skimage.filters.sato use different derivatives, so delegating to the
+    installed default can change which weak paths survive a threshold.
+    """
+    image = 1 - normalized
+    response = np.zeros(image.shape, dtype=float)
+    for sigma in sigmas:
+        dy, dx = np.gradient(ndi.gaussian_filter(image, sigma, mode="constant"))
+        hessian = (np.gradient(dx, axis=1), np.gradient(dx, axis=0),
+                   np.gradient(dy, axis=0))
+        del dx, dy
+        for element in hessian:
+            element *= sigma ** 2
+        large, small = feature.hessian_matrix_eigvals(hessian)
+        np.maximum(large, small, out=large)
+        np.fmax(large, response, out=response)
+        del hessian, element, large, small
+    return response
+
+
+def _sato_response(normalized, sigmas):
+    """Bound the multiscale filter workspace without splitting any traces."""
+    height, width = normalized.shape
+    step = _TILE_SIDE
+    if max(height, width) <= step:
+        return _sato_tile(normalized, sigmas)
+    margin = _sato_margin(max(sigmas))
+    result = np.empty_like(normalized, dtype=np.float32)
+    for y in range(0, height, step):
+        for x in range(0, width, step):
+            lo, left = max(0, y - margin), max(0, x - margin)
+            bottom, right = min(height, y + step), min(width, x + step)
+            patch = normalized[lo:bottom + margin, left:right + margin]
+            response = _sato_tile(patch, sigmas)
+            result[y:bottom, x:right] = response[y-lo:bottom-lo, x-left:right-left]
+            del response
+    return result
+
+
+def _contrast_image(image, mask, settings):
     normalized = _normalize(image, mask)
     if settings.polarity == "dark":
         normalized = np.where(mask, 1.0 - normalized, 0.0)
+    return normalized
+
+
+def _enhance(image: np.ndarray, mask: np.ndarray, settings: FiberSettings, signal=None) -> np.ndarray:
+    normalized = _contrast_image(image, mask, settings) if signal is None else signal
+    if settings.threshold_method == "ridge hysteresis":
+        # A square-root transform stabilizes count-dependent variance.
+        # It is for ridge detection only. Keep measurements in input units.
+        normalized = np.sqrt(normalized)
     sigmas = np.linspace(
         max(0.5, settings.min_width / 2.0),
         max(0.5, settings.max_width / 2.0),
         settings.num_scales,
     )
-    response = filters.sato(
-        normalized,
-        sigmas=sigmas,
-        black_ridges=False,
-        mode="constant",
-    )
+    response = _sato_response(normalized, sigmas)
     response = _normalize(np.asarray(response, dtype=np.float32), mask)
     response[~mask] = 0
     return response
 
 
-def _segment(enhanced: np.ndarray, region: np.ndarray, settings: FiberSettings) -> np.ndarray:
+def _segment(enhanced: np.ndarray, region: np.ndarray, settings: FiberSettings, source=None, evidence=None, signal=None) -> np.ndarray:
+    if settings.threshold_method in ("directional hysteresis", "ridge hysteresis"):
+        from .directional import hysteresis, foreground_support, _ridge_support
+        if source is None:
+            raise ValueError("Directional hysteresis requires the original grayscale image")
+        domain = region
+        if settings.threshold_method == "ridge hysteresis":
+            if signal is None:
+                signal = _contrast_image(source, region, settings)
+            foreground = foreground_support(signal, region)
+            domain = foreground & _ridge_support(signal, region, settings, evidence)
+            if evidence is not None:
+                background = signal[region & ~foreground]
+                if background.size:
+                    evidence.update(signal=signal, foreground=foreground, bg=background.mean(), noise=background.std())
+                del background
+            del foreground
+        # Closing cannot introduce a bridge through an observed dark valley.
+        return _clean_mask(hysteresis(enhanced, region, settings, source, domain, evidence), domain, settings)
     values = enhanced[region]
     values = values[np.isfinite(values)]
     if values.size == 0 or np.max(values) <= 0:
@@ -227,8 +305,10 @@ def _clean_mask(binary, region, settings):
     if settings.closing_radius > 0:
         binary = morphology.closing(binary, morphology.disk(settings.closing_radius)) & region
     components, _ = ndi.label(binary, structure=np.ones((3, 3), dtype=bool))
-    sizes = np.bincount(components.ravel())
-    return binary & (sizes[components] >= settings.minimum_area)
+    # Threshold once per component before broadcasting to individual pixels.
+    keep = np.bincount(components.ravel()) >= settings.minimum_area
+    keep[:1] = False
+    return keep[components]
 
 
 def _neighbors(point: tuple[int, int], pixels: set[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -529,11 +609,15 @@ def _curvature(coords: np.ndarray, pixel_size: float) -> tuple[float, float]:
 def _orientation(coords: np.ndarray) -> float:
     if len(coords) < 2:
         return float("nan")
+    if np.array_equal(coords[0], coords[-1]):
+        coords = coords[:-1]
     xy = coords[:, ::-1].astype(float)
     centered = xy - xy.mean(axis=0)
     covariance = centered.T @ centered
     values, vectors = np.linalg.eigh(covariance)
-    vx, vy = vectors[:, np.argmax(values)]
+    if values[-1] <= 0 or values[-1] - values[-2] <= 1e-6 * values[-1]:
+        return float("nan")
+    vx, vy = vectors[:, -1]
     return float(np.degrees(np.arctan2(vy, vx)) % 180.0)
 
 
@@ -544,9 +628,17 @@ def _measure_path(
     image: np.ndarray,
     distance: np.ndarray,
     settings: FiberSettings,
+    origin=(0, 0),
+    length=None,
 ) -> Fiber:
-    y, x = coords[:, 0], coords[:, 1]
-    length = _path_length(coords, settings.pixel_size)
+    local = coords
+    y, x = local[:, 0], local[:, 1]
+    # Use global positions for PCA and geometry even while sampling a crop.
+    # Subtracting different means can otherwise perturb axial angles by ulps.
+    if origin != (0, 0):
+        coords = local + np.asarray(origin, dtype=local.dtype)
+    if length is None:
+        length = _path_length(coords, settings.pixel_size)
     end_to_end = float(np.linalg.norm((coords[-1] - coords[0]).astype(float)) * settings.pixel_size)
     straightness = end_to_end / length if length > 0 else float("nan")
     widths = 2.0 * distance[y, x] * settings.pixel_size
@@ -556,7 +648,7 @@ def _measure_path(
     return Fiber(
         number=number,
         parent_object=parent,
-        coordinates=coords,
+        coordinates=local,
         length=length,
         centerline_length=length,
         end_to_end_length=end_to_end,
@@ -575,6 +667,31 @@ def _measure_path(
         start_y=float(coords[0, 0]), start_x=float(coords[0, 1]),
         end_y=float(coords[-1, 0]), end_x=float(coords[-1, 1]),
     )
+
+
+def _parent_boxes(labels, margin=0):
+    """Visit parent IDs in numeric order, including all islands of each ID.
+
+    Compact sparse IDs before calling find_objects, which would otherwise
+    allocate one entry per integer through the largest label.
+    """
+    if not labels.size:
+        return
+    maximum = int(labels.max())
+    if maximum <= min(labels.size, 65536):
+        dense = labels.astype(np.int32, copy=False)
+        ids = range(1, maximum + 1)
+    else:
+        ids = np.unique(labels[labels > 0])
+        dense = np.zeros_like(labels, dtype=np.int32)
+        positive = labels > 0
+        dense[positive] = np.searchsorted(ids, labels[positive]) + 1
+    for parent, box in zip(ids, ndi.find_objects(dense)):
+        if box is not None:
+            yield int(parent), tuple(
+                slice(max(0, axis.start - margin), min(size, axis.stop + margin))
+                for axis, size in zip(box, labels.shape)
+            )
 
 
 def analyze_fibers(
@@ -609,9 +726,19 @@ def analyze_fibers(
         labels = np.asarray(labels)
         if labels.shape != image.shape or labels.ndim != 2:
             raise ValueError("labels and image must be two-dimensional and have the same shape")
-        parent_ids: Iterable[int] = [int(x) for x in np.unique(labels) if x > 0]
+        if not np.issubdtype(labels.dtype, np.integer) and labels.dtype != bool:
+            if not np.issubdtype(labels.dtype, np.floating) or not np.isfinite(labels).all() or np.any(labels != np.floor(labels)):
+                raise ValueError("Parent labels must be nonnegative integers.")
+        if np.any(labels < 0):
+            raise ValueError("Parent labels must be nonnegative integers.")
+        # Keep a halo around each masked field for finite Gaussian support,
+        # derivative stencils, morphology, peak selection and tensor smoothing.
+        # Clipping at the acquisition edge preserves real boundary conditions.
+        sigma = max(0.5, settings.max_width / 2)
+        margin = max(_sato_margin(sigma), 2 * settings.closing_radius + 1)
+        regions = _parent_boxes(labels, margin)
     else:
-        parent_ids = [0]
+        regions = [(0, tuple(slice(0, n) for n in image.shape))]
 
     combined_enhanced = np.zeros(image.shape, dtype=np.float32)
     combined_binary = np.zeros(image.shape, dtype=bool)
@@ -624,41 +751,83 @@ def analyze_fibers(
     resolved_shared_segments = 0
     fibers: list[Fiber] = []
 
-    for parent in parent_ids:
-        region = valid if labels is None else (valid & (labels == parent))
+    source = image
+    for parent, box in regions:
+        image = source[box]
+        origin = (box[0].start, box[1].start)
+        region = valid if labels is None else (valid[box] & (labels[box] == parent))
         if not np.any(region):
             continue
-        enhanced = _enhance(image, region, settings)
+        # Share the original normalized signal across enhancement and
+        # ridge support. The square root belongs only to enhancement.
+        signal = (_contrast_image(image, region, settings)
+                  if segmentation_mask is None and settings.threshold_method == "ridge hysteresis"
+                  else None)
+        enhanced = _enhance(image, region, settings, signal)
+        evidence = None
         if segmentation_mask is None:
-            binary = _segment(enhanced, region, settings)
+            if (settings.tracing_method == "fire2d" and settings.reconstruct_crossings
+                    and settings.threshold_method == "ridge hysteresis"):
+                evidence = {}
+            binary = _segment(enhanced, region, settings, image, evidence, signal)
+            if evidence is not None:
+                from .planar_neighbors import refine
+                refine(binary, enhanced, region, settings, evidence)
         else:
-            binary = _clean_mask(segmentation_mask & region, region, settings)
-        skeleton = (np.zeros_like(binary) if settings.tracing_method == "fire2d"
-                    else morphology.skeletonize(binary) & region)
+            binary = _clean_mask(segmentation_mask[box] & region, region, settings)
+        del signal
+        if labels is None:
+            combined_enhanced, combined_binary = enhanced, binary
+        else:
+            np.maximum(combined_enhanced[box], enhanced, out=combined_enhanced[box])
+            combined_binary[box] |= binary
+        if not binary.any():
+            continue
         distance = ndi.distance_transform_edt(np.pad(binary, 1))[1:-1, 1:-1]
-        np.maximum(combined_enhanced, enhanced, out=combined_enhanced)
-        combined_binary |= binary
         if settings.tracing_method != "fire2d":
-            combined_skeleton |= skeleton
+            skeleton = morphology.skeletonize(binary) & region
+            combined_skeleton[box] |= skeleton
         markers = np.zeros(image.shape, dtype=np.int32)
         first_fiber_index = len(fibers)
+        # Prepare contrast once per region so the tracer and the later
+        # shared-segment repair use the same evidence at every boundary.
+        signal = _prepare_signal(image, binary, region)
         if settings.tracing_method == "fire2d":
             from .fire2d import trace_network
-            paths, _, seeds = trace_network(binary, settings.crossing_max_angle, settings.tangent_points, 4, distance)
+            paths, _, seeds = trace_network(
+                binary, settings.crossing_max_angle, settings.tangent_points, 4, distance, signal, origin
+            )
         elif settings.tracing_method == "distance_guided":
             paths = _trace_distance_guided(skeleton, distance, settings)
         else:
             paths = _merge_paths_at_crossings(_trace_paths(skeleton), skeleton, settings)
         paths, resolved = resolve_shared_tails(paths, distance, binary, settings.minimum_length/settings.pixel_size)
         resolved_shared_tails += resolved
-        paths, resolved = resolve_shared_segments(paths, distance, binary, settings.minimum_length/settings.pixel_size, image=image)
+        paths, resolved = resolve_shared_segments(
+            paths, distance, binary, settings.minimum_length / settings.pixel_size,
+            signal=signal,
+        )
+        components = None
+        if settings.tracing_method == "fire2d" and settings.reconstruct_crossings and paths:
+            from .acute import recover
+            components, count = ndi.label(binary,structure=np.ones((3,3)))
+            paths = recover(paths, components, signal, settings)
+            if evidence is not None:
+                from .planar_ridges import recover as restore
+                paths, changed = restore(paths, binary, enhanced, region, settings, evidence, image)
+                if changed:
+                    components = None
+                    combined_binary[box] |= binary
+                    distance = ndi.distance_transform_edt(np.pad(binary, 1))[1:-1, 1:-1]
+        del evidence, signal
         resolved_shared_segments += resolved
         if settings.tracing_method == "fire2d":
             for path in paths:
-                combined_skeleton[path[:, 0], path[:, 1]] = True
+                combined_skeleton[box][path[:, 0], path[:, 1]] = True
         for coords in paths:
-            if _path_length(coords, settings.pixel_size) < settings.minimum_length:
-                rejected_short[coords[:, 0], coords[:, 1]] = True
+            length = _path_length(coords, settings.pixel_size)
+            if length < settings.minimum_length:
+                rejected_short[box][coords[:, 0], coords[:, 1]] = True
                 continue
             # Marker pixels must remain inside the segmented parent region.
             inside = binary[coords[:, 0], coords[:, 1]] & region[coords[:, 0], coords[:, 1]]
@@ -667,33 +836,52 @@ def analyze_fibers(
             if not np.any(available):
                 continue
             number = len(fibers) + 1
-            fiber = _measure_path(number, parent, coords, image, distance, settings)
+            fiber = _measure_path(number, parent, coords, image, distance, settings, origin, length)
             fibers.append(fiber)
-            markers[points[available, 0], points[available, 1]] = number
+            markers[points[available, 0], points[available, 1]] = number - first_fiber_index
 
-        reference = morphology.skeletonize(binary) & region
-        _, uncovered = coverage_diagnostic(reference, markers > 0)
-        uncovered_skeleton |= uncovered
+        reference = morphology.skeletonize(binary) & region if settings.tracing_method == "fire2d" else skeleton
+        seed_mask = markers > 0
+        _, uncovered = coverage_diagnostic(reference, seed_mask)
+        uncovered_skeleton[box] |= uncovered
         reference_count += int(reference.sum())
 
         # Restrict propagation to components containing an accepted fiber. This
         # prevents discarded isolated fragments from becoming fiber objects.
         if len(fibers) > first_fiber_index:
-            components, _ = ndi.label(binary, structure=np.ones((3, 3)))
-            seeded = np.unique(components[markers > 0])
-            accepted_mask = binary & np.isin(components, seeded[seeded > 0]) & region
-            directions = (centerline_direction_tensor(fibers[first_fiber_index:], image.shape)
-                          if settings.boundary_direction_weight else None)
-            grown = partition_regions(accepted_mask, markers, image, directions, settings.boundary_direction_weight)
-            output_labels[region] = grown[region]
+            if components is None:
+                components, count = ndi.label(binary, structure=np.ones((3, 3)))
+            seeded = components[seed_mask]
+            owners = markers[seed_mask]
+            lookup = np.zeros(count + 1, np.int32)
+            lookup[seeded] = owners
+            if np.all(lookup[seeded] == owners):
+                # No competition anywhere. Components without a marker stay 0.
+                grown = lookup[components]
+            else:
+                accepted_mask = lookup[components] > 0
+                directions = (centerline_direction_tensor(fibers[first_fiber_index:], image.shape)
+                              if settings.boundary_direction_weight else None)
+                grown = partition_regions(accepted_mask, markers, image, directions,
+                                          settings.boundary_direction_weight)
+                del directions
+            if labels is None:
+                output_labels = grown
+            else:
+                assigned = grown > 0
+                output_labels[box][assigned] = grown[assigned] + first_fiber_index
             sums = np.bincount(grown.ravel(), weights=np.where(region, image, 0).ravel())
             for prop in measure.regionprops(grown, intensity_image=image):
-                fiber = fibers[prop.label - 1]
+                fiber = fibers[first_fiber_index + prop.label - 1]
                 fiber.length = float(prop.major_axis_length * settings.pixel_size)
                 fiber.intensity_mean = float(prop.mean_intensity)
                 fiber.intensity_maximum = float(prop.max_intensity)
                 fiber.intensity_integrated = float(sums[prop.label])
-                fiber.center_y, fiber.center_x = map(float, prop.centroid)
+                if origin == (0, 0):
+                    fiber.center_y, fiber.center_x = map(float, prop.centroid)
+                else:
+                    fiber.center_y, fiber.center_x = map(float, (prop.coords + origin).mean(axis=0))
+                    fiber.coordinates = fiber.coordinates + np.asarray(origin, dtype=fiber.coordinates.dtype)
 
     return FiberAnalysisResult(
         fibers=fibers,

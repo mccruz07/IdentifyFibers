@@ -159,7 +159,13 @@ def coverage_diagnostic(reference_skeleton, accepted_paths, tolerance=2.):
     """
     reference = np.asarray(reference_skeleton, bool)
     paths = np.asarray(accepted_paths, bool)
-    near = ndi.distance_transform_edt(~paths) <= tolerance if paths.any() else np.zeros_like(paths)
+    if tolerance == 2.0:
+        # Membership of the closed Euclidean disk is exactly the same test
+        # as EDT <= 2 on this pixel lattice, without a full distance field.
+        y, x = np.ogrid[-2:3, -2:3]
+        near = ndi.binary_dilation(paths, structure=(x*x + y*y <= 4))
+    else:
+        near = ndi.distance_transform_edt(~paths) <= tolerance if paths.any() else np.zeros_like(paths)
     uncovered = reference & ~near
     total = int(reference.sum())
     percentage = 100.*(total-int(uncovered.sum()))/total if total else float('nan')

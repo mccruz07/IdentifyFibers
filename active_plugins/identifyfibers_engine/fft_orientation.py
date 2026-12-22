@@ -22,26 +22,37 @@ def fft_orientation(image, mask=None, low_frequency=0.02, high_frequency=0.45, r
     Frequencies are cycles/pixel. Image x points right and y points down.
     Regions are cropped to their bounding rectangle; mask edges can bias FFT.
     """
-    image = np.asarray(image, dtype=float)
-    if image.ndim != 2 or not (0 <= low_frequency < high_frequency <= 0.5):
-        raise ValueError("Expected a 2D image and 0 <= low < high <= 0.5 cycles/pixel")
+    if not (0 <= low_frequency < high_frequency <= 0.5):
+        raise ValueError("Expected 0 <= low < high <= 0.5 cycles/pixel")
+    return _power_orientation(_spectrum(image, mask), low_frequency, high_frequency, return_distribution)
+
+
+def _spectrum(image, mask):
+    """Compute the power once per field and share it with the FFT report."""
+    image = np.asarray(image)
+    if image.ndim != 2:
+        raise ValueError("Expected a 2D image")
     if mask is not None and np.shape(mask) != image.shape:
         raise ValueError("FFT mask must match image dimensions")
     valid = np.isfinite(image)
     if mask is not None:
         valid &= np.asarray(mask, dtype=bool)
     if np.count_nonzero(valid) < 16:
+        return None
+    ys = np.flatnonzero(valid.any(axis=1))
+    xs = np.flatnonzero(valid.any(axis=0))
+    box = np.s_[ys[0]:ys[-1]+1, xs[0]:xs[-1]+1]
+    return _windowed_power(np.asarray(image[box], dtype=float), valid[box])
+
+
+def _power_orientation(power, low_frequency, high_frequency, return_distribution):
+    if power is None or min(power.shape) < 4:
         return (np.nan, np.nan, None) if return_distribution else (np.nan, np.nan)
-    ys, xs = np.where(valid)
-    box = np.s_[ys.min():ys.max()+1, xs.min():xs.max()+1]
-    data, region = image[box], valid[box]
-    if min(data.shape) < 4:
-        return (np.nan, np.nan, None) if return_distribution else (np.nan, np.nan)
-    power = _windowed_power(data, region)
-    fy = np.fft.fftfreq(data.shape[0])[:, None]
-    fx = np.fft.fftfreq(data.shape[1])[None, :]
+    fy = np.fft.fftfreq(power.shape[0])[:, None]
+    fx = np.fft.fftfreq(power.shape[1])[None, :]
     radius = np.hypot(fy, fx)
     use = (radius >= low_frequency) & (radius <= high_frequency) & (radius > 0)
+    del radius
     weights = np.where(use, power, 0.0)
     total = float(weights.sum())
     if not np.isfinite(total) or total <= np.finfo(float).eps:
@@ -94,27 +105,29 @@ def distribution_image(distribution, orientation, alignment):
     return np.asarray(canvas.buffer_rgba())[..., :3].astype(np.float32) / 255.0
 
 
-def report_image(image, mask, distribution, orientation, alignment, low, high):
+_COMPUTE = object()
+
+
+def report_image(image, mask, distribution, orientation, alignment, low, high, *, power=_COMPUTE):
     """Create an illustrative full-image FFT report, not a FiberFit fit."""
     from matplotlib.figure import Figure
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     data = np.asarray(image, dtype=float)
-    valid = np.asarray(mask, bool) & np.isfinite(data)
+    if power is _COMPUTE:
+        power = _spectrum(data, mask)
     fig = Figure(figsize=(12, 12), dpi=150)
     canvas = FigureCanvasAgg(fig)
     grid = fig.add_gridspec(3, 2, height_ratios=[1, 1, .24])
     ax = fig.add_subplot(grid[0, 0]); ax.imshow(data, cmap="gray"); ax.set_title("Input image"); ax.axis("off")
     ax = fig.add_subplot(grid[0, 1])
-    if valid.sum() >= 16:
-        ys, xs = np.where(valid)
-        sl = np.s_[ys.min():ys.max()+1, xs.min():xs.max()+1]
-        crop, m = data[sl], valid[sl]
-        power = np.fft.fftshift(_windowed_power(crop, m))
-        fy = np.fft.fftshift(np.fft.fftfreq(crop.shape[0]))[:, None]
-        fx = np.fft.fftshift(np.fft.fftfreq(crop.shape[1]))[None, :]
+    if power is not None:
+        power = np.fft.fftshift(power)
+        fy = np.fft.fftshift(np.fft.fftfreq(power.shape[0]))[:, None]
+        fx = np.fft.fftshift(np.fft.fftfreq(power.shape[1]))[None, :]
         freq = np.hypot(fy, fx)
         power[(freq < low) | (freq > high)] = 0
         ax.imshow(np.log1p(power), cmap="gray")
+        del freq, power
     ax.set_title("Band-pass FFT power (log)"); ax.axis("off")
     polar = fig.add_subplot(grid[1, 0], projection="polar")
     hist = fig.add_subplot(grid[1, 1])
