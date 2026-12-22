@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como citar · IdentifyFibers 1.0</title><meta name="description" content="Ao descrever a análise, informe IdentifyFibers 1.0, a dimensão da imagem e o nome exato da opção. Os nomes abaixo identificam combinações de etapas específicas deste plugin. O plugin aplica o critério">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/cite/"><link rel="alternate" hreflang="es" href="../../es/cite/"><link rel="alternate" hreflang="en" href="../../en/cite/"></head>
+<body data-root="../../" data-language="pt" data-topic="cite">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../pt/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/cite/" lang="pt">PT</a><a href="../../es/cite/" lang="es">ES</a><a href="../../en/cite/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../pt/">Visão geral</a><a href="../../pt/start/">Primeiros passos</a><a href="../../pt/2d/">Segmentação 2D</a><a href="../../pt/compare/">Comparar métodos</a><a href="../../pt/3d/">Calibração 3D</a><a href="../../pt/masks/">Regiões e máscaras</a><a href="../../pt/troubleshoot/">Solução de problemas</a><a href="../../pt/metrics/">Medidas e CSV</a><a href="../../pt/orientation/">Orientação e FFT</a><a href="../../pt/methods/">Processamento</a><a href="../../pt/cite/">Como citar</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../pt/">IdentifyFibers / Documentação</a><div><button id="copyurl" title="Copiar link" aria-label="Copiar link"><span>Copiar link</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Como citar</h1><section><p>Ao descrever a análise, informe <strong>IdentifyFibers 1.0</strong>, a dimensão da imagem e o nome exato da opção. Os nomes abaixo identificam combinações de etapas específicas deste plugin.</p>
+<p>O plugin aplica o critério de <strong>Otsu (1979)</strong> às respostas positivas do filtro de Sato. Quando há respostas abaixo do primeiro corte, aplica Otsu novamente a esse subconjunto para obter o limiar inferior. <strong>Canny (1986)</strong> descreveu o uso de dois limiares para acompanhar bordas. <strong>Steger (1998, seção 3.1)</strong> descreveu como ligar pontos de uma linha considerando a direção local. Esses trabalhos são antecedentes metodológicos. As regras de seleção e ligação das fibras são próprias do IdentifyFibers.</p>
+<ul>
+<li><strong>Directional hysteresis</strong> em 2D aceita trechos fracos conectados a um sinal forte por passos compatíveis com a direção local da fibra.</li>
+<li><strong>Ridge hysteresis</strong> em 2D também examina o perfil de intensidade da imagem de entrada. Se há um vale entre duas cristas, o módulo restringe o crescimento da máscara para evitar que esse vale seja preenchido.</li>
+<li><strong>Sato + hysteresis</strong> em 3D usa os 26 vizinhos de cada voxel para propagar a máscara, sem exigir alinhamento local nessa etapa. <strong>Sato + ridge hysteresis</strong> também avalia o contraste local e o espaçamento físico ao procurar trechos fracos ou cristas vizinhas.</li>
+</ul>
+<h3 id="topic0">Referências</h3>
+<p>O IdentifyFibers 1.0 é uma implementação independente em Python que combina o realce de Sato com o rastreamento inspirado no FIRE (<em>Fiber Extraction</em>). O método original fundamenta a estratégia de rastreamento. A equivalência numérica com o CT-FIRE não foi estabelecida.</p>
+<ul>
+<li>Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). <a href="https://doi.org/10.1111/j.1365-2818.2008.02141.x" target="_blank" rel="noreferrer">An algorithm for extracting the network geometry of three-dimensional collagen gels</a>. <em>Journal of Microscopy</em>, 232, 463–475.</li>
+<li>Sato Y et al. (1998). <a href="https://doi.org/10.1016/S1361-8415%2898%2980009-1" target="_blank" rel="noreferrer">Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images</a>. <em>Medical Image Analysis</em>, 2, 143–168.</li>
+<li>Otsu N (1979). <a href="https://doi.org/10.1109/TSMC.1979.4310076" target="_blank" rel="noreferrer">A Threshold Selection Method from Gray-Level Histograms</a>. <em>IEEE Transactions on Systems, Man, and Cybernetics</em>, 9(1), 62–66.</li>
+<li>Canny J (1986). <a href="https://doi.org/10.1109/TPAMI.1986.4767851" target="_blank" rel="noreferrer">A Computational Approach to Edge Detection</a>. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, 8(6), 679–698.</li>
+<li>Steger C (1998). <a href="https://doi.org/10.1109/34.659930" target="_blank" rel="noreferrer">An Unbiased Detector of Curvilinear Structures</a>. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, 20(2), 113–125.</li>
+</ul>
+<p><a data-file="VALIDATION.md" href="../../if-docs/VALIDATION.md" download="VALIDATION.md">Validação e limites</a> · <a data-file="NOTICE.txt" href="../../if-docs/NOTICE.txt" download="NOTICE.txt">Créditos</a> · <a data-file="LICENSE_FIRE.txt" href="../../if-docs/LICENSE_FIRE.txt" download="LICENSE_FIRE.txt">Licença do FIRE</a> · <a href="../../if-docs/LICENSE.txt">Licença</a></p>
+</section><div class="jump"><a href="../../pt/methods/"><small>Página anterior</small>Processamento</a><a href="../../pt/"><small>Próxima página</small>Visão geral</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Comparação interativa, busca e calculadora requerem JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

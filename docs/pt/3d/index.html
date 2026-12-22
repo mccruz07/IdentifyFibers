@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibração 3D · IdentifyFibers 1.0</title><meta name="description" content="Abra demo/Fiber3D_demo.cppipe e carregue apenas demo/fiber_phantom.ome.tif. O volume sintético contém três fibras. Na projeção XY, duas delas parecem se cruzar. Na vista XZ, você consegue ver que pass">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/3d/"><link rel="alternate" hreflang="es" href="../../es/3d/"><link rel="alternate" hreflang="en" href="../../en/3d/"></head>
+<body data-root="../../" data-language="pt" data-topic="3d">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../pt/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/3d/" lang="pt">PT</a><a href="../../es/3d/" lang="es">ES</a><a href="../../en/3d/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../pt/">Visão geral</a><a href="../../pt/start/">Primeiros passos</a><a href="../../pt/2d/">Segmentação 2D</a><a href="../../pt/compare/">Comparar métodos</a><a href="../../pt/3d/">Calibração 3D</a><a href="../../pt/masks/">Regiões e máscaras</a><a href="../../pt/troubleshoot/">Solução de problemas</a><a href="../../pt/metrics/">Medidas e CSV</a><a href="../../pt/orientation/">Orientação e FFT</a><a href="../../pt/methods/">Processamento</a><a href="../../pt/cite/">Como citar</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../pt/">IdentifyFibers / Documentação</a><div><button id="copyurl" title="Copiar link" aria-label="Copiar link"><span>Copiar link</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Calibração 3D</h1><section><p>Abra <a data-file="Fiber3D_demo.cppipe" href="../../if-docs/Fiber3D_demo.cppipe" download="Fiber3D_demo.cppipe">demo/Fiber3D_demo.cppipe</a> e carregue apenas <a data-file="fiber_phantom.ome.tif" href="../../if-docs/fiber_phantom.ome.tif" download="fiber_phantom.ome.tif">demo/fiber_phantom.ome.tif</a>. O volume sintético contém três fibras. Na projeção XY, duas delas parecem se cruzar. Na vista XZ, você consegue ver que passam em profundidades diferentes.</p>
+<p><img alt="Projeção XY, trajetórias em XY e vista XZ do volume sintético" data-image="phantom_views.png" src="../../if-docs/phantom_views.png"></p>
+<h3 id="topic0">Converta a calibração uma vez</h3>
+<p>Consulte os metadados da aquisição. Use a distância entre os planos sucessivos. Neste exemplo, cada pixel mede 0,25 µm em X e Y e os planos estão separados por 0,80 µm. Divida cada dimensão pelo tamanho de Y. Para Z, a razão é <strong>0,80 ÷ 0,25 = 3,2</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Onde</th>
+<th>O que informar para este exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>NamesAndTypes</strong></td>
+<td><strong>Process as 3D? → Yes</strong>. Em <strong>Relative pixel spacing</strong>, use X = 1, Y = 1 e Z = 3.2.</td>
+</tr>
+<tr class="even">
+<td><strong>IdentifyFibers</strong></td>
+<td><strong>Image dimensionality → 3D volume</strong>. Em <strong>Y pixel size (µm)</strong>, digite <code>0.25</code>. O valor inicial zero indica que falta a calibração.</td>
+</tr>
+<tr class="odd">
+<td><code>Image.csv</code></td>
+<td>Confira <code>Fiber3D_VoxelSizeX_um</code>, <code>Fiber3D_VoxelSizeY_um</code> e <code>Fiber3D_VoxelSizeZ_um</code>. Devem ser 0,25, 0,25 e 0,80 µm, respectivamente.</td>
+</tr>
+</tbody>
+</table>
+<p>Use um canal e um instante por volume. Se X e Y forem diferentes, calcule X/Y em vez de assumir 1. Um erro de espaçamento pode mudar tanto o caminho escolhido quanto o comprimento calculado.</p>
+<h3 id="topic1">O que você deve encontrar</h3>
+<p>No exemplo com <strong>Sato + Otsu</strong>, os comprimentos são aproximadamente <strong>19,25, 20,50 e 23,68 µm</strong>. O pipeline usa larguras de 0,6 a 1,5 µm e comprimento mínimo de 4 µm. Um módulo novo começa com larguras de 0,5 a 2 µm e comprimento mínimo de 3 µm. Em sua amostra, ajuste esses valores à menor estrutura que deseja medir.</p>
+<p>Em <strong>3D segmentation source</strong>, compare <a data-file="Fiber3D_hysteresis.cppipe" href="../../if-docs/Fiber3D_hysteresis.cppipe" download="Fiber3D_hysteresis.cppipe">Sato + hysteresis</a> quando um trecho visível desaparece e <a data-file="Fiber3D_ridge.cppipe" href="../../if-docs/Fiber3D_ridge.cppipe" download="Fiber3D_ridge.cppipe">Sato + ridge hysteresis</a> quando duas fibras se aproximam ou uma curva perde intensidade. Percorra os planos anteriores e posteriores à falha. A tabela resume a pilha inteira. Os exemplos 3D exportam medições. Acrescente <strong>SaveImages</strong> se quiser salvar o traçado. <a href="../../pt/cite/">Como citar os modos de histerese</a>.</p>
+<p>Para trabalhar com dois volumes reais de colágeno tipo I, use <a data-file="Fiber3D_gel_Rossen.cppipe" href="../../if-docs/Fiber3D_gel_Rossen.cppipe" download="Fiber3D_gel_Rossen.cppipe">demo/Fiber3D_gel_Rossen.cppipe</a> e os <a data-file="gel_sources.json" href="../../if-docs/gel_sources.json" download="gel_sources.json">dois TIFFs externos</a>. A calibração é específica desses arquivos.</p>
+</section><div class="jump"><a href="../../pt/compare/"><small>Página anterior</small>Comparar métodos</a><a href="../../pt/masks/"><small>Próxima página</small>Regiões e máscaras</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Comparação interativa, busca e calculadora requerem JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

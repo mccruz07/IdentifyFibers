@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solución de problemas · IdentifyFibers 1.0</title><meta name="description" content="Compare los mismos puntos antes y después de cada cambio. En Show advanced settings?, elija Yes para ver los controles adicionales. Al ocultarlos, se conservan los valores configurados. Qué observa Pr">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/troubleshoot/"><link rel="alternate" hreflang="es" href="../../es/troubleshoot/"><link rel="alternate" hreflang="en" href="../../en/troubleshoot/"></head>
+<body data-root="../../" data-language="es" data-topic="troubleshoot">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../es/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/troubleshoot/" lang="pt">PT</a><a href="../../es/troubleshoot/" lang="es">ES</a><a href="../../en/troubleshoot/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../es/">Vista general</a><a href="../../es/start/">Primeros pasos</a><a href="../../es/2d/">Segmentación 2D</a><a href="../../es/compare/">Comparar métodos</a><a href="../../es/3d/">Calibración 3D</a><a href="../../es/masks/">Regiones y máscaras</a><a href="../../es/troubleshoot/">Solución de problemas</a><a href="../../es/metrics/">Medidas y CSV</a><a href="../../es/orientation/">Orientación y FFT</a><a href="../../es/methods/">Procesamiento</a><a href="../../es/cite/">Cómo citar</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../es/">IdentifyFibers / Documentación</a><div><button id="copyurl" title="Copiar enlace" aria-label="Copiar enlace"><span>Copiar enlace</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Solución de problemas</h1><section><p>Compare los mismos puntos antes y después de cada cambio. En <strong>Show advanced settings?</strong>, elija <strong>Yes</strong> para ver los controles adicionales. Al ocultarlos, se conservan los valores configurados.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Qué observa</th>
+<th>Primera prueba</th>
+<th>Qué comprobar después</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Una fibra termina a mitad de un tramo visible</td>
+<td>Compare el realce con la imagen original. Pruebe la histéresis antes de reducir la longitud mínima.</td>
+<td>¿La trayectoria recuperada sigue la señal? ¿Alguna conexión atraviesa una región sin señal?</td>
+</tr>
+<tr class="even">
+<td>Dos fibras paralelas forman una franja ancha</td>
+<td>Examine perfiles de intensidad perpendiculares a las fibras en varios puntos. En 2D, pruebe <strong>Closing radius</strong> con un valor de 0.</td>
+<td>Si persisten dos picos, compare con el modo Ridge. Si solo hay un pico, registre la separación como incierta.</td>
+</tr>
+<tr class="odd">
+<td>Dos colores recorren la misma fibra</td>
+<td>Siga cada color hasta ambos extremos y, en 3D, examine los planos vecinos.</td>
+<td>Un contacto breve puede ser un cruce. Un tramo largo compartido puede indicar que la fibra se trazó dos veces.</td>
+</tr>
+<tr class="even">
+<td>La línea es correcta, pero la región invade la fibra vecina</td>
+<td>En 2D, ajuste <strong>Direction guidance for object boundaries</strong>.</td>
+<td>El límite debe seguir la señal. Este ajuste conserva la trayectoria y la anchura estimada en la máscara.</td>
+</tr>
+<tr class="odd">
+<td>Hay muchos puntos o tramos cortos</td>
+<td>Para manchas aisladas en 2D, aumente el área mínima. Para trayectorias cortas, aumente la longitud mínima.</td>
+<td>Compruebe si las ramas cortas que le interesan siguen presentes.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="topic0">Controles avanzados</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Control y valor inicial</th>
+<th>Cómo decidir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Maximum crossing deflection</strong> · 35° en 2D y 3D</td>
+<td>Reduzca el ángulo si la línea salta de una fibra a otra en un cruce. Auméntelo si abandona una curva visible. Revise otro cruce después del ajuste.</td>
+</tr>
+<tr class="even">
+<td><strong>Number of enhancement scales</strong> · 4</td>
+<td>Más escalas permiten evaluar mejor las anchuras intermedias y aumentan el tiempo de procesamiento. Con 1, solo la anchura mínima define la escala.</td>
+</tr>
+<tr class="odd">
+<td><strong>Closing radius</strong> · 1 px</td>
+<td>Aumentar el radio rellena huecos pequeños y puede unir fibras vecinas. Reducirlo mantiene las separaciones.</td>
+</tr>
+<tr class="even">
+<td><strong>Minimum segmented area</strong> · 10 px²</td>
+<td>Elimina componentes pequeños antes del trazado. En esta etapa, una rama corta conectada a una red grande forma parte de la red.</td>
+</tr>
+<tr class="odd">
+<td><strong>Minimum points for branch direction</strong> · 5</td>
+<td>Más puntos suavizan las irregularidades. Con menos puntos, la línea sigue mejor las curvas cerradas, pero también es más sensible al ruido. La anchura local influye en el tamaño de la ventana.</td>
+</tr>
+<tr class="even">
+<td><strong>Direction guidance for object boundaries</strong> · 1</td>
+<td>Aumentar el valor favorece la expansión perpendicular a la trayectoria. Reducirlo da más peso a la distancia y la intensidad. Con cero, la dirección deja de influir.</td>
+</tr>
+<tr class="odd">
+<td><strong>Lower threshold bound</strong> y <strong>Upper threshold bound</strong> · 0 y 1</td>
+<td>Elevar el límite inferior evita umbrales automáticos muy bajos. Reducir el superior limita los muy altos. Solo hay cambios si el valor calculado cae fuera del intervalo.</td>
+</tr>
+<tr class="even">
+<td><strong>Neighbor search radius</strong> · 30 px</td>
+<td>Aumentar el radio incluye más centroides y reduce el número de fibras aisladas. El radio solo afecta a las medidas de vecindad.</td>
+</tr>
+</tbody>
+</table>
+<p>Salvo el ángulo de desviación, los controles de esta tabla corresponden al análisis 2D.</p>
+</section><div class="jump"><a href="../../es/masks/"><small>Página anterior</small>Regiones y máscaras</a><a href="../../es/metrics/"><small>Página siguiente</small>Medidas y CSV</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>La comparación interactiva, la búsqueda y la calculadora requieren JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

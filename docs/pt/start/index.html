@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primeiros passos · IdentifyFibers 1.0</title><meta name="description" content="Você quer saber se as fibras ficaram mais curtas depois de um tratamento. Na imagem tratada, a marcação também está mais fraca. Se o programa perder o sinal no meio de uma fibra, ele pode contar dois ">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/start/"><link rel="alternate" hreflang="es" href="../../es/start/"><link rel="alternate" hreflang="en" href="../../en/start/"></head>
+<body data-root="../../" data-language="pt" data-topic="start">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../pt/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/start/" lang="pt">PT</a><a href="../../es/start/" lang="es">ES</a><a href="../../en/start/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../pt/">Visão geral</a><a href="../../pt/start/">Primeiros passos</a><a href="../../pt/2d/">Segmentação 2D</a><a href="../../pt/compare/">Comparar métodos</a><a href="../../pt/3d/">Calibração 3D</a><a href="../../pt/masks/">Regiões e máscaras</a><a href="../../pt/troubleshoot/">Solução de problemas</a><a href="../../pt/metrics/">Medidas e CSV</a><a href="../../pt/orientation/">Orientação e FFT</a><a href="../../pt/methods/">Processamento</a><a href="../../pt/cite/">Como citar</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../pt/">IdentifyFibers / Documentação</a><div><button id="copyurl" title="Copiar link" aria-label="Copiar link"><span>Copiar link</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Primeiros passos</h1><section><p>Você quer saber se as fibras ficaram mais curtas depois de um tratamento. Na imagem tratada, a marcação também está mais fraca. Se o programa perder o sinal no meio de uma fibra, ele pode contar dois fragmentos curtos. <strong>Como distinguir uma alteração na amostra de uma falha no traçado?</strong></p>
+<p>Escolha uma fibra isolada, um trecho fraco e um cruzamento. Marque onde você espera encontrar as extremidades. Use esses mesmos três locais para avaliar cada ajuste. Os nomes em inglês neste manual são os que aparecem no CellProfiler 4.2.8.</p>
+<ol type="1">
+<li>Extraia o pacote. Nas preferências do CellProfiler, selecione <code>active_plugins</code> como pasta de plugins. Mantenha <code>identifyfibers.py</code> e a pasta <code>identifyfibers_engine</code> juntos. Reinicie o programa.</li>
+<li>Abra <a data-file="Fiber2D_demo.cppipe" href="../../if-docs/Fiber2D_demo.cppipe" download="Fiber2D_demo.cppipe">demo/Fiber2D_demo.cppipe</a>. Em <strong>Images</strong>, adicione apenas <a data-file="2B_D9_ROI2.tif" href="../../if-docs/2B_D9_ROI2.tif" download="2B_D9_ROI2.tif">tests/fixtures/2B_D9_ROI2.tif</a>. Escolha uma pasta de saída vazia.</li>
+<li>Entre em <strong>Test Mode</strong>. Ative a exibição do módulo <strong>IdentifyFibers</strong> e avance com <strong>Step</strong> até ver o resultado. Compare os três locais que você escolheu.</li>
+<li>Saia do modo de teste e use <strong>Analyze Images</strong>. Abra <code>Image.csv</code> para ver o resumo e <code>Fibers.csv</code> para examinar cada trajetória. Neste exemplo, espere <strong>105 objetos</strong> e comprimento médio de <strong>45,502 px</strong>.</li>
+</ol>
+<p>Para montar seu próprio pipeline, adicione <strong>Object Processing → IdentifyFibers</strong> depois de definir o canal em <strong>NamesAndTypes</strong>. Selecione um canal em tons de cinza com fibras claras sobre fundo escuro. Acrescente <strong>ExportToSpreadsheet</strong> para gerar tabelas e <strong>SaveImages</strong> para salvar as imagens que desejar.</p>
+<h3 id="topic0">Leia a imagem antes de olhar a contagem</h3>
+<p><img alt="Painel do CellProfiler com a imagem original, o realce, as regiões, as linhas centrais e as medidas" data-image="representative.png" src="../../if-docs/representative.png"></p>
+<p><em>Exemplo visual de outro campo.</em> A captura mostra 79 objetos com larguras esperadas de 1 a 4 px. O arquivo de demonstração acima usa outra imagem.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Painel</th>
+<th>Pergunta a fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Input fiber image</strong></td>
+<td>Onde a fibra começa e termina? Existe um intervalo escuro entre as vizinhas?</td>
+</tr>
+<tr class="even">
+<td><strong>Sato enhancement</strong></td>
+<td>O realce mantém o trecho fraco? Duas fibras próximas viraram uma faixa única?</td>
+</tr>
+<tr class="odd">
+<td><strong>Centerlines</strong></td>
+<td>A linha colorida chega à ponta certa depois do cruzamento?</td>
+</tr>
+<tr class="even">
+<td><strong>Fiber regions</strong></td>
+<td>A região acompanha a linha central ou inclui parte da vizinha?</td>
+</tr>
+</tbody>
+</table>
+<p>Uma linha central correta pode ter uma região mal delimitada. Isso afeta a intensidade atribuída à fibra, mesmo que o comprimento esteja correto. A contagem do painel considera toda a área analisada, inclusive o que está fora do zoom.</p>
+</section><div class="jump"><a href="../../pt/"><small>Página anterior</small>Visão geral</a><a href="../../pt/2d/"><small>Próxima página</small>Segmentação 2D</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Comparação interativa, busca e calculadora requerem JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

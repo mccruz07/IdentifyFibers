@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medidas e CSV · IdentifyFibers 1.0</title><meta name="description" content="Com o nome padrão Fibers, cada linha de Fibers.csv descreve um objeto e cada linha de Image.csv resume uma imagem ou um volume. Use ImageNumber e ObjectNumber juntos para localizar uma fibra. O número">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/metrics/"><link rel="alternate" hreflang="es" href="../../es/metrics/"><link rel="alternate" hreflang="en" href="../../en/metrics/"></head>
+<body data-root="../../" data-language="pt" data-topic="metrics">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../pt/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/metrics/" lang="pt">PT</a><a href="../../es/metrics/" lang="es">ES</a><a href="../../en/metrics/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../pt/">Visão geral</a><a href="../../pt/start/">Primeiros passos</a><a href="../../pt/2d/">Segmentação 2D</a><a href="../../pt/compare/">Comparar métodos</a><a href="../../pt/3d/">Calibração 3D</a><a href="../../pt/masks/">Regiões e máscaras</a><a href="../../pt/troubleshoot/">Solução de problemas</a><a href="../../pt/metrics/">Medidas e CSV</a><a href="../../pt/orientation/">Orientação e FFT</a><a href="../../pt/methods/">Processamento</a><a href="../../pt/cite/">Como citar</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../pt/">IdentifyFibers / Documentação</a><div><button id="copyurl" title="Copiar link" aria-label="Copiar link"><span>Copiar link</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Medidas e CSV</h1><section><p>Com o nome padrão <strong>Fibers</strong>, cada linha de <code>Fibers.csv</code> descreve um objeto e cada linha de <code>Image.csv</code> resume uma imagem ou um volume. Use <code>ImageNumber</code> e <code>ObjectNumber</code> juntos para localizar uma fibra. O número do objeto pode mudar entre execuções.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Pergunta</th>
+<th>Coluna 2D</th>
+<th>Coluna 3D</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantos objetos foram aceitos?</td>
+<td><code>Count_Fibers</code></td>
+<td><code>Count_Fibers</code></td>
+</tr>
+<tr class="even">
+<td>Quanto mede o caminho ao longo da fibra?</td>
+<td><code>Fiber_CenterlineLength</code> em px</td>
+<td><code>Fiber3D_PathLength_um</code> em µm</td>
+</tr>
+<tr class="odd">
+<td>Qual é a distância reta entre as pontas?</td>
+<td><code>Fiber_EndToEndLength</code> em px</td>
+<td><code>Fiber3D_EndToEnd_um</code> em µm</td>
+</tr>
+<tr class="even">
+<td>Quanto a trajetória se aproxima de uma reta?</td>
+<td><code>Fiber_Straightness</code></td>
+<td><code>Fiber3D_Straightness</code></td>
+</tr>
+<tr class="odd">
+<td>Qual é a largura aparente média?</td>
+<td><code>Fiber_WidthMean</code> em px</td>
+<td><code>Fiber3D_ApparentWidth_um</code> em µm</td>
+</tr>
+<tr class="even">
+<td>Qual é a intensidade média da região?</td>
+<td><code>Fiber_IntensityMean</code></td>
+<td><code>Fiber3D_IntensityMean</code></td>
+</tr>
+<tr class="odd">
+<td>Quanto sinal foi atribuído à região?</td>
+<td><code>Fiber_IntensityIntegrated</code></td>
+<td><code>Fiber3D_IntensityIntegrated</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comprimento.</strong> No exemplo 2D com Otsu, <code>FiberSummary_MeanCenterlineLength</code> vale 45,502 px e <code>FiberSummary_MeanLength</code> vale 46,693 px. O segundo resume <code>Fiber_Length</code>, o eixo maior da região. Para medir uma curva, use a primeira coluna. Se os pixels forem quadrados, multiplique a trajetória em px pelo tamanho do pixel em µm. Em 3D, <code>Fiber3D_VoxelPathLength_um</code> acompanha os passos entre voxels. <code>Fiber3D_PathLength_um</code> acompanha a curva suavizada.</p>
+<p><strong>Forma e largura.</strong> A retidão divide a distância entre pontas pelo comprimento da trajetória. Quanto mais perto de 1, mais reta a fibra. Em 2D, <code>Fiber_Tortuosity</code> é a razão inversa quando definida. <code>Fiber_CurvatureMean</code> e <code>Fiber_CurvatureMaximum</code> medem mudanças de direção por unidade de comprimento. São sensíveis à amostragem. A largura deriva da distância ao fundo da máscara antes da divisão em regiões. Cruzamentos, desfoque e feixes podem aumentá-la.</p>
+<p><strong>Intensidade e tamanho da região.</strong> Cada pixel ou voxel atribuído pertence a um objeto. A intensidade integrada soma o sinal de entrada nesses pontos. Compare aquisições com exposição, ganho e amostragem compatíveis. Para medir área em 2D, aplique <strong>MeasureObjectSizeShape</strong> a <strong>Fibers</strong>. Em 3D, consulte <code>Fiber3D_Volume_um3</code>.</p>
+<p><strong>Vizinhança em 2D.</strong> <code>Fiber_NearestCentroidDistance</code> mede a distância ao centroide mais próximo na mesma região, mesmo fora do raio. <code>Fiber_Isolated</code> indica ausência de vizinhos dentro do raio. <code>Fiber_NeighborAlignment</code> resume a semelhança de orientação com esses vizinhos.</p>
+<h3 id="topic0">Resumos e imagens de saída</h3>
+<ul>
+<li>Para comprimento total, use <code>FiberSummary_TotalCenterlineLength</code> em 2D e <code>FiberSummary_TotalPathLength_um</code> em 3D. Com <strong>Within objects</strong>, veja também <code>Children_Fibers_Count</code> na tabela das regiões e <code>Parent_</code> seguido do nome da região na tabela das fibras.</li>
+<li>Em 3D, <code>FiberSummary_MeanObjectIntensity</code> dá o mesmo peso a cada fibra. <code>FiberSummary_TotalIntegratedIntensity</code> soma o sinal de todas as regiões atribuídas. <code>FiberSummary_TotalVolume_um3</code> soma os volumes. Sem fibras, os totais são zero e as médias e medianas ficam indefinidas (<code>NaN</code>).</li>
+<li>Examine <code>Fiber3D_TouchesImageEdge</code> e <code>Fiber3D_FallbackTrace</code>. O primeiro indica contato com a borda da aquisição. O segundo identifica uma rota alternativa. Confira essas trajetórias antes de interpretar comprimentos extremos.</li>
+<li>Em 2D, <code>FiberSkeleton</code> inclui trajetórias anteriores ao filtro de comprimento. Em 3D, mostra as linhas centrais aceitas. O exemplo 2D salva essa imagem. Para guardar também o realce, o diagnóstico ou o relatório, configure <strong>SaveImages</strong> para cada saída.</li>
+<li>Compare métodos 2D em execuções separadas. Dois módulos no mesmo pipeline podem gravar resumos nas mesmas colunas. Em 3D, nomes personalizados de objetos aparecem como sufixos nos resumos. Use nomes distintos para objetos e imagens.</li>
+</ul>
+</section><div class="jump"><a href="../../pt/troubleshoot/"><small>Página anterior</small>Solução de problemas</a><a href="../../pt/orientation/"><small>Próxima página</small>Orientação e FFT</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Comparação interativa, busca e calculadora requerem JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

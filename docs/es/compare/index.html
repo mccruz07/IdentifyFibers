@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparar métodos · IdentifyFibers 1.0</title><meta name="description" content="Use la imagen de la primera prueba. Compare demo/Fiber2D_demo.cppipe, demo/Fiber2D_hysteresis.cppipe y demo/Fiber2D_ridge.cppipe en carpetas de salida separadas. Método Objetos Longitud media Cobertur">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/compare/"><link rel="alternate" hreflang="es" href="../../es/compare/"><link rel="alternate" hreflang="en" href="../../en/compare/"></head>
+<body data-root="../../" data-language="es" data-topic="compare">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../es/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/compare/" lang="pt">PT</a><a href="../../es/compare/" lang="es">ES</a><a href="../../en/compare/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../es/">Vista general</a><a href="../../es/start/">Primeros pasos</a><a href="../../es/2d/">Segmentación 2D</a><a href="../../es/compare/">Comparar métodos</a><a href="../../es/3d/">Calibración 3D</a><a href="../../es/masks/">Regiones y máscaras</a><a href="../../es/troubleshoot/">Solución de problemas</a><a href="../../es/metrics/">Medidas y CSV</a><a href="../../es/orientation/">Orientación y FFT</a><a href="../../es/methods/">Procesamiento</a><a href="../../es/cite/">Cómo citar</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../es/">IdentifyFibers / Documentación</a><div><button id="copyurl" title="Copiar enlace" aria-label="Copiar enlace"><span>Copiar enlace</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Comparar métodos</h1><section><p>Use la imagen de la primera prueba. Compare <a data-file="Fiber2D_demo.cppipe" href="../../if-docs/Fiber2D_demo.cppipe" download="Fiber2D_demo.cppipe">demo/Fiber2D_demo.cppipe</a>, <a data-file="Fiber2D_hysteresis.cppipe" href="../../if-docs/Fiber2D_hysteresis.cppipe" download="Fiber2D_hysteresis.cppipe">demo/Fiber2D_hysteresis.cppipe</a> y <a data-file="Fiber2D_ridge.cppipe" href="../../if-docs/Fiber2D_ridge.cppipe" download="Fiber2D_ridge.cppipe">demo/Fiber2D_ridge.cppipe</a> en carpetas de salida separadas.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Método</th>
+<th style="text-align: right;">Objetos</th>
+<th style="text-align: right;">Longitud media</th>
+<th style="text-align: right;">Cobertura</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Otsu</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">45,502 px</td>
+<td style="text-align: right;">77,6 %</td>
+</tr>
+<tr class="even">
+<td>Directional hysteresis</td>
+<td style="text-align: right;">221</td>
+<td style="text-align: right;">48,094 px</td>
+<td style="text-align: right;">81,2 %</td>
+</tr>
+<tr class="odd">
+<td>Ridge hysteresis</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">36,112 px</td>
+<td style="text-align: right;">65,7 %</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Siga la franja que desciende de izquierda a derecha.</strong> Donde se interrumpe el trazado de Otsu, ¿se ve señal en la imagen original? Amplíe la figura y compare el recorrido que siguió cada método.</p>
+<p><img alt="Compare el trazado de la fibra diagonal con los tres métodos de umbralización" data-image="compare.png" src="../../if-docs/compare.png"></p>
+<p><em>Los cuatro paneles muestran el mismo recorte. Los colores distinguen trayectorias dentro de cada panel y pueden cambiar de un método a otro. La tabla resume todo el campo.</em></p>
+<p>¿Qué método elegiría? Vuelva a las tres regiones marcadas. Con 225 objetos, ¿se recuperaron fibras antes invisibles para el programa o se dividieron fibras largas? Para decidir, siga cada línea de un extremo al otro y compruebe si aparecieron conexiones a través del fondo.</p>
+<p>La <strong>cobertura geométrica</strong> es el porcentaje de píxeles del esqueleto de la máscara que se encuentran a una distancia de hasta 2 px de una trayectoria aceptada. Al cambiar el método, cambia la máscara y, por tanto, la referencia. Dos trayectorias que intercambian su identidad en un cruce pueden tener una cobertura alta. Consulte <code>FiberUncoveredSkeleton</code> para localizar los tramos que conviene revisar. Los 2 px son una tolerancia de diagnóstico. No establecen una distancia mínima entre fibras.</p>
+</section><div class="jump"><a href="../../es/2d/"><small>Página anterior</small>Segmentación 2D</a><a href="../../es/3d/"><small>Página siguiente</small>Calibración 3D</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>La comparación interactiva, la búsqueda y la calculadora requieren JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/traces.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

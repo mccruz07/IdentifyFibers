@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D calibration · IdentifyFibers 1.0</title><meta name="description" content="Open demo/Fiber3D_demo.cppipe and load only demo/fiber_phantom.ome.tif. The synthetic volume contains three fibers. Two appear to cross in the XY projection. In the XZ view, you can see that they pass">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/3d/"><link rel="alternate" hreflang="es" href="../../es/3d/"><link rel="alternate" hreflang="en" href="../../en/3d/"></head>
+<body data-root="../../" data-language="en" data-topic="3d">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../en/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/3d/" lang="pt">PT</a><a href="../../es/3d/" lang="es">ES</a><a href="../../en/3d/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../en/">Overview</a><a href="../../en/start/">Getting started</a><a href="../../en/2d/">2D segmentation</a><a href="../../en/compare/">Compare methods</a><a href="../../en/3d/">3D calibration</a><a href="../../en/masks/">Regions and masks</a><a href="../../en/troubleshoot/">Troubleshooting</a><a href="../../en/metrics/">Measurements and CSV</a><a href="../../en/orientation/">Orientation and FFT</a><a href="../../en/methods/">Processing steps</a><a href="../../en/cite/">How to cite</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../en/">IdentifyFibers / Documentation</a><div><button id="copyurl" title="Copy link" aria-label="Copy link"><span>Copy link</span></button><button id="print" class="icon" title="Print page"></button></div></div><h1>3D calibration</h1><section><p>Open <a data-file="Fiber3D_demo.cppipe" href="../../if-docs/Fiber3D_demo.cppipe" download="Fiber3D_demo.cppipe">demo/Fiber3D_demo.cppipe</a> and load only <a data-file="fiber_phantom.ome.tif" href="../../if-docs/fiber_phantom.ome.tif" download="fiber_phantom.ome.tif">demo/fiber_phantom.ome.tif</a>. The synthetic volume contains three fibers. Two appear to cross in the XY projection. In the XZ view, you can see that they pass at different depths.</p>
+<p><img alt="XY projection, traced paths in XY and an XZ view of the synthetic volume" data-image="phantom_views.png" src="../../if-docs/phantom_views.png"></p>
+<h3 id="topic0">Convert the calibration once</h3>
+<p>Check the acquisition metadata for the distance between consecutive planes. In this example, each pixel measures 0.25 µm in X and Y, and the planes are 0.80 µm apart. Divide each dimension by the Y pixel size. For Z, the ratio is <strong>0.80 ÷ 0.25 = 3.2</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Where</th>
+<th>What to enter or check in this example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>NamesAndTypes</strong></td>
+<td>Set <strong>Process as 3D? → Yes</strong>. Under <strong>Relative pixel spacing</strong>, use X = 1, Y = 1 and Z = 3.2.</td>
+</tr>
+<tr class="even">
+<td><strong>IdentifyFibers</strong></td>
+<td>Set <strong>Image dimensionality → 3D volume</strong>. Enter <code>0.25</code> for <strong>Y pixel size (µm)</strong>. The initial zero indicates missing calibration.</td>
+</tr>
+<tr class="odd">
+<td><code>Image.csv</code></td>
+<td>Check <code>Fiber3D_VoxelSizeX_um</code>, <code>Fiber3D_VoxelSizeY_um</code> and <code>Fiber3D_VoxelSizeZ_um</code>. They should be 0.25, 0.25 and 0.80 µm, respectively.</td>
+</tr>
+</tbody>
+</table>
+<p>Use one channel and one time point per volume. If X and Y differ, calculate X/Y instead of assuming 1. Incorrect spacing can change both the path the software follows and the length it calculates.</p>
+<h3 id="topic1">What you should find</h3>
+<p>In the <strong>Sato + Otsu</strong> example, the path lengths are approximately <strong>19.25, 20.50 and 23.68 µm</strong>. The pipeline uses widths of 0.6–1.5 µm and a minimum length of 4 µm. A new module starts with widths of 0.5–2 µm and a minimum length of 3 µm. For your sample, choose settings that retain the smallest structures you want to measure.</p>
+<p>Under <strong>3D segmentation source</strong>, try <a data-file="Fiber3D_hysteresis.cppipe" href="../../if-docs/Fiber3D_hysteresis.cppipe" download="Fiber3D_hysteresis.cppipe">Sato + hysteresis</a> if a visible stretch disappears and <a data-file="Fiber3D_ridge.cppipe" href="../../if-docs/Fiber3D_ridge.cppipe" download="Fiber3D_ridge.cppipe">Sato + ridge hysteresis</a> if two fibers approach one another or a curve fades. Inspect the planes on either side of the break. The table summarizes the entire stack. The 3D examples export measurements. Add <strong>SaveImages</strong> to save the traced paths. <a href="../../en/cite/">How to cite the hysteresis modes</a>.</p>
+<p>For two real type I collagen volumes, use <a data-file="Fiber3D_gel_Rossen.cppipe" href="../../if-docs/Fiber3D_gel_Rossen.cppipe" download="Fiber3D_gel_Rossen.cppipe">demo/Fiber3D_gel_Rossen.cppipe</a> with the <a data-file="gel_sources.json" href="../../if-docs/gel_sources.json" download="gel_sources.json">two external TIFFs</a>. The calibration is specific to those files.</p>
+</section><div class="jump"><a href="../../en/compare/"><small>Previous page</small>Compare methods</a><a href="../../en/masks/"><small>Next page</small>Regions and masks</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Interactive comparison, search and calculator require JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

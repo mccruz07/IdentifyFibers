@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="286" viewBox="0 0 1110 286" role="img" aria-labelledby="title" xml:lang="en">
+<title id="title">A guide to reading centerlines</title>
+<rect width="1110" height="286" fill="#fff"/>
+<g font-family="Arial, sans-serif" fill="#103746">
+<g transform="translate(5,6)">
+<rect x="1" y="1" width="358" height="272" rx="12" fill="#f4f8f9" stroke="#cedde1"/>
+<text x="20" y="38" font-size="21" font-weight="700">Width and length</text>
+<text x="20" y="222" font-size="17">Measure width across the fiber.</text>
+<text x="20" y="248" font-size="17">Follow the curve to measure length.</text>
+</g>
+<g transform="translate(375,6)">
+<rect x="1" y="1" width="358" height="272" rx="12" fill="#f4f8f9" stroke="#cedde1"/>
+<text x="20" y="38" font-size="21" font-weight="700">Crossing</text>
+<text x="20" y="222" font-size="17">Two lines cross at a point.</text>
+<text x="20" y="248" font-size="17">Follow each line to both ends.</text>
+</g>
+<g transform="translate(745,6)">
+<rect x="1" y="1" width="358" height="272" rx="12" fill="#f4f8f9" stroke="#cedde1"/>
+<text x="20" y="38" font-size="21" font-weight="700">Shared segment</text>
+<text x="20" y="222" font-size="17">One line follows the shared segment.</text>
+<text x="20" y="248" font-size="17">Check each branch separately.</text>
+</g>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50 174 Q185 45 320 143" stroke="#b4dedc" stroke-width="43"/>
+  <path d="M50 174 Q185 45 320 143" stroke="#006e70" stroke-width="5"/>
+  <path d="M183 81 l5 43 M177 90 l6 -9 8 7 M180 117 l8 7 6 -9" stroke="#a33055" stroke-width="3.5"/>
+  <g stroke-width="8">
+    <path d="M425 180 L685 83" stroke="#006e70"/>
+    <path d="M444 83 L666 180" stroke="#b44d29"/>
+    <path d="M790 82 L882 132 H1057" stroke="#006e70"/>
+    <path d="M790 182 L881 132" stroke="#b44d29"/>
+  </g>
+  <g stroke="#465d6b" stroke-width="2.2">
+    <circle cx="555" cy="131.5" r="26" stroke-dasharray="5 5"/>
+    <path d="M888 155 v8 h169 v-8"/>
+  </g>
+</g></svg>

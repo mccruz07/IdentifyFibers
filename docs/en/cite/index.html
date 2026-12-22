@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to cite · IdentifyFibers 1.0</title><meta name="description" content="When reporting your analysis, give the software name and version (IdentifyFibers 1.0), the image dimensionality and the exact option you selected. Each option below names a combination of steps specif">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/cite/"><link rel="alternate" hreflang="es" href="../../es/cite/"><link rel="alternate" hreflang="en" href="../../en/cite/"></head>
+<body data-root="../../" data-language="en" data-topic="cite">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../en/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/cite/" lang="pt">PT</a><a href="../../es/cite/" lang="es">ES</a><a href="../../en/cite/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../en/">Overview</a><a href="../../en/start/">Getting started</a><a href="../../en/2d/">2D segmentation</a><a href="../../en/compare/">Compare methods</a><a href="../../en/3d/">3D calibration</a><a href="../../en/masks/">Regions and masks</a><a href="../../en/troubleshoot/">Troubleshooting</a><a href="../../en/metrics/">Measurements and CSV</a><a href="../../en/orientation/">Orientation and FFT</a><a href="../../en/methods/">Processing steps</a><a href="../../en/cite/">How to cite</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../en/">IdentifyFibers / Documentation</a><div><button id="copyurl" title="Copy link" aria-label="Copy link"><span>Copy link</span></button><button id="print" class="icon" title="Print page"></button></div></div><h1>How to cite</h1><section><p>When reporting your analysis, give the software name and version (<strong>IdentifyFibers 1.0</strong>), the image dimensionality and the exact option you selected. Each option below names a combination of steps specific to this plugin.</p>
+<p>The plugin applies the criterion described by <strong>Otsu (1979)</strong> to positive Sato responses. If any fall below the first threshold, it applies Otsu again to that subset to estimate the lower threshold. <strong>Canny (1986)</strong> described using two thresholds to follow edges. <strong>Steger (1998, Section 3.1)</strong> described linking points along a line using local direction. These papers provide methodological background. IdentifyFibers uses its own rules to select and connect fiber segments.</p>
+<ul>
+<li><strong>Directional hysteresis</strong> in 2D accepts weak signals connected to a strong signal by steps that follow the local fiber direction.</li>
+<li><strong>Ridge hysteresis</strong> in 2D also examines intensity profiles in the input image. If two peaks are separated by a dip, it restricts mask growth to help preserve that separation.</li>
+<li><strong>Sato + hysteresis</strong> in 3D propagates the mask through each voxel’s 26 neighbors without requiring local alignment at this step. <strong>Sato + ridge hysteresis</strong> also considers local contrast and physical spacing when looking for faint stretches or neighboring ridges.</li>
+</ul>
+<h3 id="topic0">References</h3>
+<p>IdentifyFibers 1.0 is an independent Python implementation that combines Sato enhancement with tracing inspired by FIRE (<em>Fiber Extraction</em>). The original FIRE method informed the tracing strategy. Numerical equivalence to CT-FIRE has not been established.</p>
+<ul>
+<li>Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). <a href="https://doi.org/10.1111/j.1365-2818.2008.02141.x" target="_blank" rel="noreferrer">An algorithm for extracting the network geometry of three-dimensional collagen gels</a>. <em>Journal of Microscopy</em>, 232, 463–475.</li>
+<li>Sato Y et al. (1998). <a href="https://doi.org/10.1016/S1361-8415%2898%2980009-1" target="_blank" rel="noreferrer">Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images</a>. <em>Medical Image Analysis</em>, 2, 143–168.</li>
+<li>Otsu N (1979). <a href="https://doi.org/10.1109/TSMC.1979.4310076" target="_blank" rel="noreferrer">A Threshold Selection Method from Gray-Level Histograms</a>. <em>IEEE Transactions on Systems, Man, and Cybernetics</em>, 9(1), 62–66.</li>
+<li>Canny J (1986). <a href="https://doi.org/10.1109/TPAMI.1986.4767851" target="_blank" rel="noreferrer">A Computational Approach to Edge Detection</a>. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, 8(6), 679–698.</li>
+<li>Steger C (1998). <a href="https://doi.org/10.1109/34.659930" target="_blank" rel="noreferrer">An Unbiased Detector of Curvilinear Structures</a>. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, 20(2), 113–125.</li>
+</ul>
+<p><a data-file="VALIDATION.md" href="../../if-docs/VALIDATION.md" download="VALIDATION.md">Tests and limitations</a> · <a data-file="NOTICE.txt" href="../../if-docs/NOTICE.txt" download="NOTICE.txt">Credits</a> · <a data-file="LICENSE_FIRE.txt" href="../../if-docs/LICENSE_FIRE.txt" download="LICENSE_FIRE.txt">FIRE license</a> · <a href="../../if-docs/LICENSE.txt">License</a></p>
+</section><div class="jump"><a href="../../en/methods/"><small>Previous page</small>Processing steps</a><a href="../../en/"><small>Next page</small>Overview</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Interactive comparison, search and calculator require JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

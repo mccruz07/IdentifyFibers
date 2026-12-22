@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · IdentifyFibers 1.0</title><meta name="description" content="Check the same places before and after each change. Set Show advanced settings? to Yes to see more controls. Hiding them preserves the values you set. What you see What to try first What to check next">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/troubleshoot/"><link rel="alternate" hreflang="es" href="../../es/troubleshoot/"><link rel="alternate" hreflang="en" href="../../en/troubleshoot/"></head>
+<body data-root="../../" data-language="en" data-topic="troubleshoot">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../en/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/troubleshoot/" lang="pt">PT</a><a href="../../es/troubleshoot/" lang="es">ES</a><a href="../../en/troubleshoot/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../en/">Overview</a><a href="../../en/start/">Getting started</a><a href="../../en/2d/">2D segmentation</a><a href="../../en/compare/">Compare methods</a><a href="../../en/3d/">3D calibration</a><a href="../../en/masks/">Regions and masks</a><a href="../../en/troubleshoot/">Troubleshooting</a><a href="../../en/metrics/">Measurements and CSV</a><a href="../../en/orientation/">Orientation and FFT</a><a href="../../en/methods/">Processing steps</a><a href="../../en/cite/">How to cite</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../en/">IdentifyFibers / Documentation</a><div><button id="copyurl" title="Copy link" aria-label="Copy link"><span>Copy link</span></button><button id="print" class="icon" title="Print page"></button></div></div><h1>Troubleshooting</h1><section><p>Check the same places before and after each change. Set <strong>Show advanced settings?</strong> to <strong>Yes</strong> to see more controls. Hiding them preserves the values you set.</p>
+<table>
+<thead>
+<tr class="header">
+<th>What you see</th>
+<th>What to try first</th>
+<th>What to check next</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A trace stops while the fiber is still visible</td>
+<td>Compare the enhancement with the original image. Try hysteresis before lowering the minimum length.</td>
+<td>Does the recovered path follow the signal? Does any connection cross a gap with no signal?</td>
+</tr>
+<tr class="even">
+<td>Two parallel fibers form one broad band</td>
+<td>Inspect intensity profiles across the fibers at several points. In 2D, try setting <strong>Closing radius</strong> to 0.</td>
+<td>If you keep seeing two peaks, try the ridge method. If you see only one, record the separation as uncertain.</td>
+</tr>
+<tr class="odd">
+<td>Two colors follow the same fiber</td>
+<td>Follow each color to both ends. In 3D, scroll through adjacent planes.</td>
+<td>A brief overlap may be a crossing. A long shared stretch may indicate a duplicate trace.</td>
+</tr>
+<tr class="even">
+<td>The centerline looks right, but the region extends into its neighbor</td>
+<td>In 2D, adjust <strong>Direction guidance for object boundaries</strong>.</td>
+<td>Check whether the boundary follows the signal. This setting leaves the path and mask-based width unchanged.</td>
+</tr>
+<tr class="odd">
+<td>Many small spots or short paths appear</td>
+<td>For isolated spots in 2D, raise the minimum area. For short paths, raise the minimum length.</td>
+<td>Check that you kept the short branches you want to measure.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="topic0">Advanced settings</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Setting and default</th>
+<th>How to choose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Maximum crossing deflection</strong> · 35° in 2D and 3D</td>
+<td>Lower it if a trace switches fibers at a crossing. Raise it if the trace leaves a visible curve. Check another crossing after the change.</td>
+</tr>
+<tr class="even">
+<td><strong>Number of enhancement scales</strong> · 4</td>
+<td>More scales sample intermediate widths more closely and take longer. If you set this to 1, the filter uses only the minimum width.</td>
+</tr>
+<tr class="odd">
+<td><strong>Closing radius</strong> · 1 px</td>
+<td>A larger radius fills small gaps and can join neighboring fibers. A smaller one preserves gaps.</td>
+</tr>
+<tr class="even">
+<td><strong>Minimum segmented area</strong> · 10 px²</td>
+<td>Removes small connected regions before tracing. A short branch attached to a large network counts as part of that network at this stage.</td>
+</tr>
+<tr class="odd">
+<td><strong>Minimum points for branch direction</strong> · 5</td>
+<td>More points smooth out irregularities. Fewer points follow tight bends more closely but also pick up noise. Local width affects how many points are used.</td>
+</tr>
+<tr class="even">
+<td><strong>Direction guidance for object boundaries</strong> · 1</td>
+<td>Raising it encourages the region to grow perpendicular to the path. Lowering it gives distance and intensity more influence. Zero turns off direction weighting.</td>
+</tr>
+<tr class="odd">
+<td><strong>Lower threshold bound</strong> and <strong>Upper threshold bound</strong> · 0 and 1</td>
+<td>Raise the lower bound to prevent very low automatic thresholds. Lower the upper bound to cap very high thresholds. These settings only affect values outside the limits.</td>
+</tr>
+<tr class="even">
+<td><strong>Neighbor search radius</strong> · 30 px</td>
+<td>A larger radius includes more centroids and reduces the number of isolated fibers. This only affects neighborhood measurements.</td>
+</tr>
+</tbody>
+</table>
+<p>Except for the deflection angle, the settings in this table apply only to 2D.</p>
+</section><div class="jump"><a href="../../en/masks/"><small>Previous page</small>Regions and masks</a><a href="../../en/metrics/"><small>Next page</small>Measurements and CSV</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Interactive comparison, search and calculator require JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>

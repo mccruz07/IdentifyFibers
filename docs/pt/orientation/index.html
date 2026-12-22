@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orientação e FFT · IdentifyFibers 1.0</title><meta name="description" content="Imagine duas populações do mesmo tamanho. Uma é horizontal e a outra é vertical. O alinhamento global pode ficar próximo de zero, embora cada população seja bem organizada. Antes de concluir que houve">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt" href="../../pt/orientation/"><link rel="alternate" hreflang="es" href="../../es/orientation/"><link rel="alternate" hreflang="en" href="../../en/orientation/"></head>
+<body data-root="../../" data-language="pt" data-topic="orientation">
+<a class="skip" href="#main"></a>
+<header>
+<button id="burger" class="icon"></button>
+<a id="brand" href="../../pt/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
+<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/orientation/" lang="pt">PT</a><a href="../../es/orientation/" lang="es">ES</a><a href="../../en/orientation/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
+</header>
+<div id="veil" hidden></div><aside id="side"><nav><a href="../../pt/">Visão geral</a><a href="../../pt/start/">Primeiros passos</a><a href="../../pt/2d/">Segmentação 2D</a><a href="../../pt/compare/">Comparar métodos</a><a href="../../pt/3d/">Calibração 3D</a><a href="../../pt/masks/">Regiões e máscaras</a><a href="../../pt/troubleshoot/">Solução de problemas</a><a href="../../pt/metrics/">Medidas e CSV</a><a href="../../pt/orientation/">Orientação e FFT</a><a href="../../pt/methods/">Processamento</a><a href="../../pt/cite/">Como citar</a></nav></aside>
+<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../pt/">IdentifyFibers / Documentação</a><div><button id="copyurl" title="Copiar link" aria-label="Copiar link"><span>Copiar link</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Orientação e FFT</h1><section><p>Imagine duas populações do mesmo tamanho. Uma é horizontal e a outra é vertical. O alinhamento global pode ficar próximo de zero, embora cada população seja bem organizada. Antes de concluir que houve perda de organização, examine a distribuição dos ângulos.</p>
+<p><strong>Fibras individuais em 2D.</strong> <code>Fiber_Orientation</code> descreve o eixo principal da trajetória. A horizontal corresponde a 0°, a vertical a 90° e o eixo Y cresce para baixo. Como uma fibra não tem uma ponta inicial biológica definida, 0° e 180° representam o mesmo eixo. <code>FiberSummary_AlignmentCoefficient</code> dá o mesmo peso a cada orientação válida. O valor se aproxima de 1 quando os eixos concordam. Se as direções se anularem, a média axial e <code>FiberSummary_OrientationSD</code> ficam indefinidas.</p>
+<p><strong>Imagem em 2D.</strong> A transformada rápida de Fourier (FFT) estima a orientação a partir da distribuição de potência do sinal original. A linha vermelha do gráfico marca a média axial ponderada. A barra mais alta pode estar em outro ângulo. Nos três testes de segmentação 2D, <code>FiberFFT_Orientation</code> foi 58,05° e <code>FiberFFT_Alignment</code> foi 0,530. A segmentação mudou, mas a imagem analisada pela FFT permaneceu a mesma.</p>
+<p>A FFT começa desligada em um módulo novo e está ligada nos exemplos 2D. A faixa inicial é 0,02 a 0,45 ciclos por pixel. Aumentar <strong>FFT minimum frequency</strong> reduz a contribuição de variações largas de fundo. Reduzir <strong>FFT maximum frequency</strong> exclui detalhes finos e parte do ruído. Em <strong>Within objects</strong>, as medidas por região são exportadas separadamente. <code>FiberFFTReport</code> e <code>FiberFFTDistribution</code> continuam mostrando o campo inteiro. Bordas de máscaras podem influenciar a orientação.</p>
+<p><strong>Trajetórias em 3D.</strong> <code>Fiber3D_Azimuth_deg</code> indica a direção do eixo projetado em XY. <code>Fiber3D_Inclination_deg</code> mede a inclinação com sinal em relação a esse plano. Uma fibra paralela a Z tem inclinação de 90° e azimute indefinido. Uma única direção resume a trajetória inteira, mesmo quando ela faz uma curva. Evite calcular a média aritmética dos azimutes.</p>
+</section><div class="jump"><a href="../../pt/metrics/"><small>Página anterior</small>Medidas e CSV</a><a href="../../pt/methods/"><small>Próxima página</small>Processamento</a></div></div></main>
+<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
+<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Comparação interativa, busca e calculadora requerem JavaScript.</p></noscript>
+<script src="../../if-docs/content.js"></script>
+<script src="../../if-docs/manual.js"></script>
+</body></html>
