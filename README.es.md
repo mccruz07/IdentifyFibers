@@ -4,6 +4,10 @@
 
 Trace fibras en una imagen de microscopía o en una pila Z y mida la longitud, la anchura aparente, la orientación y la intensidad de cada objeto. IdentifyFibers funciona en **CellProfiler 4.2.8** con las bibliotecas que ya incluye el programa. Combina el realce de Sato con un método de trazado inspirado en FIRE. No requiere MATLAB.
 
+**[Wiki em português](docs/wiki/pt-home.md) · [Wiki en español](docs/wiki/es-home.md) · [Wiki in English](docs/wiki/en-home.md)**
+
+Para buscar, comparar trazados y calcular el espaciado 3D, abra `docs/index.html` en el navegador tras extraer el ZIP.
+
 [Manual en español](docs/manual.es.md) · [Manual em português](docs/manual.pt-BR.md) · [English manual](docs/manual.en.md)
 
 ![Imagen de colágeno con las regiones en color, las líneas centrales y la tabla de medidas en CellProfiler](docs/assets/representative.png)

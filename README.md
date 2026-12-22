@@ -4,6 +4,10 @@
 
 Trace fibers in a microscopy image or Z-stack and measure the length, apparent width, orientation and intensity of each object. IdentifyFibers combines Sato enhancement with tracing inspired by FIRE. It runs in **CellProfiler 4.2.8** using the libraries that come with CellProfiler. No MATLAB installation is needed.
 
+**[Wiki em português](docs/wiki/pt-home.md) · [Wiki en español](docs/wiki/es-home.md) · [Wiki in English](docs/wiki/en-home.md)**
+
+Extract the ZIP and open `docs/index.html` in your browser to search, compare traces and calculate 3D spacing.
+
 [Manual em português](docs/manual.pt-BR.md) · [English manual](docs/manual.en.md) · [Manual en español](docs/manual.es.md)
 
 ![Collagen image in CellProfiler showing colored fiber regions, centerlines and the measurement table](docs/assets/representative.png)
