@@ -1,50 +1,46 @@
-# IdentifyFibers · 2D / 3D
+# IdentifyFibers 1.0
 
-The module supports **2D image** and **3D volume **. 
+[Português](README.pt-BR.md) · **English** · [Español](README.es.md)
 
-[Manual em português](README.pt-BR.md) · [2D manual](docs/manual.en.md)
+Trace fibers in a microscopy image or Z-stack and measure the length, apparent width, orientation and intensity of each object. IdentifyFibers combines Sato enhancement with tracing inspired by FIRE. It runs in **CellProfiler 4.2.8** using the libraries that come with CellProfiler. No MATLAB installation is needed.
 
-## Run the supplied test
+[Manual em português](docs/manual.pt-BR.md) · [English manual](docs/manual.en.md) · [Manual en español](docs/manual.es.md)
 
-1. Copy `active_plugins/identifyfibers.py` and the whole `active_plugins/identifyfibers_engine/` folder into a separate plugins directory. Select that directory in CellProfiler Preferences and restart the application. Keep your usual plugins directory for switching back.
-2. Open `demo/Fiber3D_demo.cppipe`. Add **only** `demo/fiber_phantom.ome.tif` to Images. Choose an output directory. Use Test Mode to inspect Z planes, then run Analyze Images to export CSVs.
-3. The phantom has three fibers, including two that cross in the XY projection at different depths. The expected path lengths, sorted by length, are approximately **19.25, 20.50 and 23.69 µm**. The numerical reference is in `demo/expected_fibers.csv`.
+![Collagen image in CellProfiler showing colored fiber regions, centerlines and the measurement table](docs/assets/representative.png)
 
-![Test volume in XY and XZ](demo/phantom_views.png)
+*How to read the figure.* Pick one fiber in the original image and follow its colored line in **Centerlines**. For length, check that the line reaches both ends. For intensity, look at **Fiber regions**. Has the region picked up part of a neighboring fiber? The screenshot shows 79 objects. The examples below use different images.
 
-## Calibrate and inspect a confocal stack
+## Install the plugin
 
-Use a grayscale Z-stack for one channel and one time point. Enable **Process as 3D** in NamesAndTypes and enter relative X, Y and Z spacing. For 0.25 µm XY pixels and a 0.80 µm Z interval, use X = 1, Y = 1 and Z = 3.2. In IdentifyFibers choose **3D volume (test candidate)** and enter **0.25** for Y pixel size (µm). Zero marks missing calibration. Confirm all three exported `Fiber3D_VoxelSize…_um` values in the image CSV. Set the spacing for each acquisition separately.
+1. Extract the ZIP. Keep `identifyfibers.py` and the complete `identifyfibers_engine` folder together inside `active_plugins`.
+2. In CellProfiler preferences, set **Plugins Directory** to the folder containing both items and restart CellProfiler.
+3. Look for **IdentifyFibers** under **Object Processing**. If you already use other plugins, copy both items into your existing plugins folder and restart. Keep any previous version elsewhere.
 
-| Setting | Interpretation |
-|---|---|
-| Minimum / maximum expected width (µm) | Choose the apparent widths you see in the original data. Decreasing the minimum can recover thin fibers and enhance noise. Increasing the maximum can favor thicker bundles and lengthens the neighborhood used to estimate branch direction. |
-| Threshold correction factor | Start at 1. Reduce it when visible weak segments disappear, or increase it to reject background. Inspect several planes for unintended bridges. |
-| Minimum traced length (µm) | A larger value removes shorter paths, including genuine short branches. The cutoff is applied after tracing. |
-| Maximum crossing deflection | Smaller angles favor straight continuation. Larger angles admit tighter curves and can switch identity at a junction. |
-| CellProfiler binary volume | Supply a registered binary image matching the input shape and spacing to define the foreground. The original grayscale input supplies intensity measurements. |
-| Within objects | Extract fibers independently inside each parent. A fiber crossing two parents is measured in pieces. |
+## Try an example
 
-## How the volume becomes a set of objects
+Open one pipeline and add **only the image in the same row** to the **Images** module. Choose an empty output folder, inspect the overlay in **Test Mode**, then run **Analyze Images** to write the CSV files.
 
-1. **Enhancement.** Valid intensities are scaled within the analysis region. The multiscale Sato tubular response uses a physical-coordinate Hessian and the geometric mean of the magnitudes of its two negative transverse eigenvalues. Otsu thresholds positive responses. When noise is estimable, a local contrast check on the original signal rejects trajectories with insufficient median support. External masks bypass the detection and contrast stages.
-2. **Centerlines.** Foreground uses 26-connectivity. Already thin digital lines are preserved. Lee thinning produces a graph in thicker structures. The nearest continuation to a straight line is matched first at junctions, with directions measured in physical space. Every branch is consumed at most once. When a whole component thins away, a distance-guided geodesic can recover an elongated tube. The fallback requires at least a 2:1 ratio between the two largest principal standard deviations. Its objects carry a flag.
-3. **Length.** Physical arc-length resampling and smoothing at the scale of one traversed voxel step reduce the bias of digital staircases. The endpoints of open paths are fixed. Both the resulting curve length and the unsmoothed voxel-step length are exported.
-4. **Voxel ownership.** Accepted centerlines seed a geodesic partition within each foreground component. Physical step length and changes in input intensity guide the boundary. Each voxel in a seeded component has one owner. A short rejected spur attached to an accepted component can still contribute to its assigned volume. Unseeded components remain background.
+| I want to try | Pipeline | Image | Expected result |
+|---|---|---|---|
+| A 2D image | [Fiber2D_demo.cppipe](demo/Fiber2D_demo.cppipe) | [2B_D9_ROI2.tif](tests/fixtures/2B_D9_ROI2.tif) | 105 objects, mean path length of 45.502 px |
+| A Z-stack | [Fiber3D_demo.cppipe](demo/Fiber3D_demo.cppipe) | [fiber_phantom.ome.tif](demo/fiber_phantom.ome.tif) | 3 paths measuring 19.25, 20.50 and 23.68 µm |
 
-## Measurements
+Use these values to check your installation. Before analyzing your own images, measure the width of an isolated fiber. For 3D images, also check the pixel size and Z spacing. The demo calibration applies to the example stack.
 
-All fiber features listed here carry the `Fiber3D_` prefix.
+[2D threshold](docs/manual.en.md#2-choose-the-scale-and-threshold-in-2d) · [3D calibration](docs/manual.en.md#3-calibrate-a-z-stack) · [Troubleshooting](docs/manual.en.md#5-troubleshoot-what-you-see) · [CSV columns](docs/manual.en.md#6-choose-the-measurement-that-answers-your-question)
 
-| Columns | Definition |
-|---|---|
-| `PathLength_um`, `VoxelPathLength_um`, `EndToEnd_um`, `Straightness` | Smoothed physical path length, raw digital path length, endpoint distance and endpoint distance divided by smoothed length. |
-| `Volume_um3`, `ApparentWidth_um` | Assigned voxel count times voxel volume; mean of twice the physical distance from the traced axis to background, with the exterior treated as background. Junctions, unresolved bundles and optical blur affect apparent width. |
-| `Azimuth_deg`, `Inclination_deg` | Principal trajectory axis. XY azimuth is modulo 180° (X right, Y increasing with rows). Inclination is signed relative to XY using that axial convention. A vertical fiber has undefined azimuth and 90° inclination. Both angles are undefined for a degenerate principal axis. |
-| `IntensityMean`, `IntensityIntegrated` | Mean and sum of the input values loaded by CellProfiler across the region. The sum uses voxel values directly. |
-| `TouchesImageEdge`, `FallbackTrace` | Flags for contact with a volume boundary and use of the alternate geodesic trace. |
-| `Location_Center_X/Y/Z` (standard CellProfiler names) | Region centroid in voxel indices. |
+## Which column should I use?
 
-Start with a crop containing an isolated fiber, a dense bundle and a projected crossing. Inspect the raw signal through Z. An unresolved bundle may have several possible biological interpretations. Fine axial details require adequate optical resolution and Z sampling. The FFT is a feature of the 2D workflow.
+| Question | 2D image | 3D volume |
+|---|---|---|
+| How long is the fiber along its curve? | `Fiber_CenterlineLength` in px | `Fiber3D_PathLength_um` in µm |
+| What is its mean apparent width? | `Fiber_WidthMean` in px | `Fiber3D_ApparentWidth_um` in µm |
+| What is the mean intensity in the region? | `Fiber_IntensityMean` | `Fiber3D_IntensityMean` |
 
-**Methodological reference.** Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). An algorithm for extracting the network geometry of three-dimensional collagen gels. *Journal of Microscopy* 232, 463–475. [DOI](https://doi.org/10.1111/j.1365-2818.2008.02141.x). This Python implementation combines FIRE-inspired continuation with Sato enhancement and graph-based extraction. [Attribution](NOTICE.txt).
+**Watch out for `Fiber_Length`.** It measures the major axis of the 2D region. For a curved fiber, this can differ considerably from the path length. If a bundle appears as one bright band, the image may not reveal how many fibers it contains.
+
+## Upgrading
+
+Version 1.0 uses module revision 16 and opens earlier pipelines. Check the dimensionality and calibration, then save a copy. To verify the plugin files, run `python verify_package.py` from the package root.
+
+[Tests and limitations](VALIDATION.md) · [Changes](CHANGELOG.md) · [FIRE attribution and reference](NOTICE.txt) · [BSD license](LICENSE) · [FIRE license](LICENSE_FIRE.txt)
