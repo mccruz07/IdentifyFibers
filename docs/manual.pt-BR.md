@@ -51,7 +51,7 @@ Os valores abaixo são os padrões de um módulo novo. Os parâmetros de largura
 
 ### Quando trocar o método
 
-Comece com **Otsu** em **Threshold method**. Se o fundo entrar na máscara, compare com **Li**. Se você vê a fibra atravessar um trecho fraco, experimente **Directional hysteresis**. Se houver duas cristas próximas ou uma curva que perde sinal, compare com **Ridge hysteresis**. Nos dois modos de histerese, uma região forte pode sustentar a inclusão de sinal mais fraco. O fator de correção atua nos dois limiares.
+Comece com **Otsu** em **Threshold method**. Se o fundo entrar na máscara, compare com **Li**. Se você vê a fibra atravessar um trecho fraco, experimente **Directional hysteresis**. Se houver duas cristas próximas ou uma curva que perde sinal, compare com **Ridge hysteresis**. Nos dois modos de histerese, uma região forte pode sustentar a inclusão de sinal mais fraco. O fator de correção atua nos dois limiares. [Como citar os modos de histerese](#como-citar-os-modos-de-histerese).
 
 **Manual** usa um corte no realce normalizado de 0 a 1, inicialmente 0,15. **Percentile** usa a posição na distribuição do realce, inicialmente o percentil 75. Valores maiores tornam a seleção mais restritiva. O percentil 75 não significa que 75% das fibras serão mantidas.
 
@@ -97,7 +97,7 @@ Use um canal e um instante por volume. Se X e Y forem diferentes, calcule X/Y em
 
 No exemplo com **Sato + Otsu**, os comprimentos são aproximadamente **19,25, 20,50 e 23,68 µm**. O pipeline usa larguras de 0,6 a 1,5 µm e comprimento mínimo de 4 µm. Um módulo novo começa com larguras de 0,5 a 2 µm e comprimento mínimo de 3 µm. Em sua amostra, ajuste esses valores à menor estrutura que deseja medir.
 
-Em **3D segmentation source**, compare [Sato + hysteresis](../demo/Fiber3D_hysteresis.cppipe) quando um trecho visível desaparece e [Sato + ridge hysteresis](../demo/Fiber3D_ridge.cppipe) quando duas fibras se aproximam ou uma curva perde intensidade. Percorra os planos anteriores e posteriores à falha. A tabela resume a pilha inteira. Os exemplos 3D exportam medições. Acrescente **SaveImages** se quiser salvar o traçado.
+Em **3D segmentation source**, compare [Sato + hysteresis](../demo/Fiber3D_hysteresis.cppipe) quando um trecho visível desaparece e [Sato + ridge hysteresis](../demo/Fiber3D_ridge.cppipe) quando duas fibras se aproximam ou uma curva perde intensidade. Percorra os planos anteriores e posteriores à falha. A tabela resume a pilha inteira. Os exemplos 3D exportam medições. Acrescente **SaveImages** se quiser salvar o traçado. [Como citar os modos de histerese](#como-citar-os-modos-de-histerese).
 
 Para trabalhar com dois volumes reais de colágeno tipo I, use [demo/Fiber3D_gel_Rossen.cppipe](../demo/Fiber3D_gel_Rossen.cppipe) e os [dois TIFFs externos](../demo/gel_sources.json). A calibração é específica desses arquivos.
 
@@ -203,11 +203,24 @@ Repita a inspeção em campos representativos de cada grupo, incluindo os de men
 
 Se o grupo tratado parecer ter fibras mais curtas, volte às regiões de sinal fraco. Se uma trajetória termina onde a intensidade cai e outra começa logo adiante, a fragmentação ainda pode explicar o resultado. Verifique essas interrupções antes de atribuir o encurtamento ao tratamento.
 
+### Como citar os modos de histerese
+
+Ao descrever a análise, informe **IdentifyFibers 1.0**, a dimensão da imagem e o nome exato da opção. Os nomes abaixo identificam combinações de etapas específicas deste plugin.
+
+O plugin aplica o critério de **Otsu (1979)** às respostas positivas do filtro de Sato. Quando há respostas abaixo do primeiro corte, aplica Otsu novamente a esse subconjunto para obter o limiar inferior. **Canny (1986)** descreveu o uso de dois limiares para acompanhar bordas. **Steger (1998, seção 3.1)** descreveu como ligar pontos de uma linha considerando a direção local. Esses trabalhos são antecedentes metodológicos. As regras de seleção e ligação das fibras são próprias do IdentifyFibers.
+
+- **Directional hysteresis** em 2D aceita trechos fracos conectados a um sinal forte por passos compatíveis com a direção local da fibra.
+- **Ridge hysteresis** em 2D também examina o perfil de intensidade da imagem de entrada. Se há um vale entre duas cristas, o módulo restringe o crescimento da máscara para evitar que esse vale seja preenchido.
+- **Sato + hysteresis** em 3D usa os 26 vizinhos de cada voxel para propagar a máscara, sem exigir alinhamento local nessa etapa. **Sato + ridge hysteresis** também avalia o contraste local e o espaçamento físico ao procurar trechos fracos ou cristas vizinhas.
+
 ### Referências
 
 O IdentifyFibers 1.0 é uma implementação independente em Python que combina o realce de Sato com o rastreamento inspirado no FIRE (*Fiber Extraction*). O método original fundamenta a estratégia de rastreamento. A equivalência numérica com o CT-FIRE não foi estabelecida.
 
 - Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). [An algorithm for extracting the network geometry of three-dimensional collagen gels](https://doi.org/10.1111/j.1365-2818.2008.02141.x). *Journal of Microscopy*, 232, 463–475.
 - Sato Y et al. (1998). [Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images](https://doi.org/10.1016/S1361-8415%2898%2980009-1). *Medical Image Analysis*, 2, 143–168.
+- Otsu N (1979). [A Threshold Selection Method from Gray-Level Histograms](https://doi.org/10.1109/TSMC.1979.4310076). *IEEE Transactions on Systems, Man, and Cybernetics*, 9(1), 62–66.
+- Canny J (1986). [A Computational Approach to Edge Detection](https://doi.org/10.1109/TPAMI.1986.4767851). *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 8(6), 679–698.
+- Steger C (1998). [An Unbiased Detector of Curvilinear Structures](https://doi.org/10.1109/34.659930). *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 20(2), 113–125.
 
 [Validação e limites](../VALIDATION.md#resultados-e-limites) · [Créditos](../NOTICE.txt) · [Licença do FIRE](../LICENSE_FIRE.txt)
