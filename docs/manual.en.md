@@ -1,188 +1,213 @@
-# IdentifyFibers user manual
+# IdentifyFibers 1.0
 
-**Sato + FIRE-inspired · Version 1.0.1 · 2D images**
+[Português](manual.pt-BR.md) · **English** · [Español](manual.es.md) · [Home](../README.md)
 
-[Português](manual.pt-BR.md) · [Repository home](../README.md)
+You want to know whether a treatment made the fibers shorter. The staining is also dimmer in the treated sample. If the software loses the signal halfway along a fiber, it may count two short fragments. **How can you tell a shorter fiber from a broken trace?**
 
-## Contents
+Pick an isolated fiber, a dim stretch and a crossing. Mark where you expect each fiber to end. Return to the same three places every time you change a setting. The control names in this guide match CellProfiler 4.2.8.
 
-- [Scope and scientific basis](#scope-and-scientific-basis)
-- [Quick start](#quick-start)
-- [Parameter adjustment](#parameter-adjustment)
-- [Processing stages](#processing-stages)
-- [Reading the outputs](#reading-the-outputs)
-- [Measurements and export](#measurements-and-export)
-- [Troubleshooting](#troubleshooting)
-- [Reproducibility and references](#reproducibility-and-references)
+**Jump to** · [First example](#1-run-your-first-example) · [2D threshold](#2-choose-the-scale-and-threshold-in-2d) · [3D calibration](#3-calibrate-a-z-stack) · [Masks](#4-use-a-region-or-a-mask) · [Troubleshooting](#5-troubleshoot-what-you-see) · [CSV columns](#6-choose-the-measurement-that-answers-your-question) · [Orientation](#7-interpret-orientation-and-alignment) · [Methods and references](#8-understand-the-processing-steps-and-document-your-analysis)
 
-## Scope and scientific basis
+## 1. Run your first example
 
-A collagen image can contain isolated fibers, intertwined bundles and crossing structures with similar fluorescence. Extracting an elongated object does not, by itself, establish that it represents one biological fiber. IdentifyFibers provides centerlines and pixel regions so that these two representations can be checked against the original signal.
+1. Extract the package. In CellProfiler preferences, select `active_plugins` as your plugins folder. Keep `identifyfibers.py` and the `identifyfibers_engine` folder together. Restart CellProfiler.
+2. Open [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe). In **Images**, add only [tests/fixtures/2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif). Choose an empty output folder.
+3. Enter **Test Mode**. Turn on the display for **IdentifyFibers** and click **Step** until you see the result. Inspect the three places you chose.
+4. Exit test mode and run **Analyze Images**. Open `Image.csv` for the summary and `Fibers.csv` to examine individual paths. Expect **105 objects** with a mean path length of **45.502 px** in this example.
 
-This plugin is **based on FIRE (Fiber Extraction)**, particularly the principles of seed selection within a network and directional extension of fiber paths described by Stein et al. [1]. It is an independent Python implementation for **2D**, with **Sato enhancement** [2] instead of curvelet preprocessing. It is neither the original FIRE/CT-FIRE software nor a numerically equivalent implementation. It does not reconstruct a 3D network from a 2D projection.
+To build your own pipeline, define the channel in **NamesAndTypes**, then add **Object Processing → IdentifyFibers**. Select a grayscale channel with bright fibers on a dark background. Add **ExportToSpreadsheet** to write tables and **SaveImages** for any images you want to keep.
 
-Only Sato + FIRE-inspired is exposed in the CellProfiler interface. No MATLAB or external tracing executable is required. The code uses scientific Python libraries available in the CellProfiler environment. See [installation](../README.md#install) and [validation limits](../VALIDATION.md).
+### Look at the image before you check the count
 
-## Quick start
+![CellProfiler display showing the original image, enhanced image, fiber regions, centerlines and measurements](assets/representative.png)
 
-1. Choose a grayscale image in which fibers are brighter than the background. If a previous module has changed intensities, the plugin measures that supplied image, not the original acquisition file.
-2. Choose **Entire image**, or **Within objects** with tissue regions already identified by another module. Parent boundaries clip fibers; they are not merely display regions.
-3. Set expected fiber widths in **pixels**, using several representative structures. Start from the apparent transverse thickness, not the length of the structure.
-4. Start with **Otsu**, correction factor **1**, minimum length **15 px**, and FFT off. These are software defaults, not validated biological thresholds.
-5. In test mode, inspect thin fibers, broad bundles, faint segments and junctions. Compare the original, enhancement, centerlines and regions at the same zoom.
-6. Adjust one parameter at a time. Keep settings consistent across a biological comparison once selected on representative images; do not tune each image to obtain a desired count.
-7. Add **ExportToSpreadsheet** for measurements and **SaveImages** for the named images. Save the pipeline and record the plugin version.
+*An example from a different field.* This screenshot shows 79 objects with expected widths set to 1–4 px.
 
-**Spatial scale.** The interface uses pixels. For an illustrative acquisition with 0.5 µm/pixel, 4 µm corresponds to 8 pixels. Convert measured lengths by the pixel size and areas by its square. The plugin does not automatically apply microscope metadata calibration. Use isotropic in-plane sampling; otherwise geometry in pixel coordinates is distorted.
-
-## Parameter adjustment
-
-![Width, length and overlap concepts](assets/geometry.en.svg)
-
-### Start with signal and size
-
-| Control | Default | Increasing the value | Decreasing the value |
-|---|---:|---|---|
-| Minimum expected fiber width | 1 px | Reduces emphasis on the finest structures; thin fibers can disappear. | Samples finer structures, including possible noise. |
-| Maximum expected fiber width | 8 px | Includes broader structures and bundles; may blur distinctions between neighboring fibers. | Concentrates enhancement on thinner structures; broad fibers may be missed. |
-| Threshold correction factor | 1 | Restricts Otsu/Li segmentation; removes weak signal but can interrupt fibers. | Retains faint segments but may also include background and false connections. |
-| Minimum fiber length | 15 px | Rejects more short paths, including genuine short fibers. | Preserves short branches and fragments, including possible noise. |
-
-The width limits select **enhancement scales**, not hard cutoffs on measured width. Increasing the maximum does not explicitly ask for longer fibers. Minimum length filters completed paths; it cannot repair gaps. If a long fiber becomes several short paths, raising minimum length can hide the failure rather than resolve it.
-
-**Practical tuning order:** first width range, then segmentation threshold, then continuity, then object boundaries. For a faint missing segment, compare correction factors such as 1.0 and 0.9 as a small trial, keeping all other values fixed. Retain the change only if the original image supports the added structure. These examples are starting experiments, not universal settings.
-
-### Choose the segmentation source
-
-| Method | Meaning and adjustment |
+| Panel | What to check |
 |---|---|
-| Otsu / Li | Estimate a threshold from positive Sato responses. Correction factor and lower/upper bounds apply. |
-| Manual | Uses a threshold in normalized enhancement, from 0 to 1; default 0.15. Higher excludes weaker signal; lower includes it and potentially background. |
-| Percentile | Uses an enhancement percentile; default 75. Higher generally retains fewer pixels. This is not a target percentage of fibers. |
-| CellProfiler binary image | Uses a same-size binary image, such as a Threshold output. Sato remains available for inspection but does not define segmentation. Closing and minimum component area still apply. |
+| **Input fiber image** | Where does the fiber start and end? Can you see a dark gap between neighboring fibers? |
+| **Sato enhancement** | Can you still see the dim stretch? Did two nearby fibers become one band? |
+| **Centerlines** | Does the colored line reach the right endpoint after the crossing? |
+| **Fiber regions** | Does each region follow its centerline, or does it include part of a neighboring fiber? |
 
-To analyze **without enhancement-driven segmentation**, generate a binary mask from your chosen input upstream and select **CellProfiler binary image**. This bypasses Sato as the segmentation source; it does not bypass tracing or region assignment. Keep the original grayscale signal as the fiber input if you want intensity measurements from that signal.
+A centerline can follow a fiber correctly even when the region extends too far. This can change the intensity assigned to the fiber while leaving its length unchanged. The displayed count includes the entire analysis area, even when you zoom in.
 
-### Advanced controls
+## 2. Choose the scale and threshold in 2D
 
-Hidden values remain active. Turning **Show advanced settings** off does not restore defaults.
+In the original image, measure across several isolated fibers at right angles to their long axes. If the fibers you want to measure are 2–5 px wide, try that range. Using the width of an entire bundle can make it harder to separate the fibers within it.
 
-| Control | Default | What increasing/decreasing changes biologically or geometrically |
+![Width is measured across a fiber. Path length follows its curve. A brief crossing differs from a shared segment](assets/geometry.en.svg)
+
+### Start with four settings
+
+The defaults below apply to a newly added module. The width settings guide enhancement. Measured widths can fall outside this range.
+
+| Setting | Default | What happens when you change it |
 |---|---:|---|
-| Number of enhancement scales | 4 | More scales sample the width interval more finely and take longer; fewer sample it more coarsely. More does not guarantee better separation. With 1, only the minimum scale is used. |
-| Closing radius | 1 px | Larger closing can fill small mask gaps, but also join neighboring fibers. Smaller preserves gaps; 0 disables closing. |
-| Minimum segmented area | 10 px² | Diagonal neighbors belong to the same component. Larger removes small isolated mask components; smaller retains them. This is applied before tracing and does not remove individual short fibers inside a connected network. |
-| Maximum crossing deflection | 35° | Larger permits sharper turns and possible switches at junctions; smaller favors straight continuation but can truncate curved fibers. |
-| Minimum points for branch direction | 5 | Larger smooths directional estimates but can miss tight bends; smaller follows local irregularities and noise. The actual window also depends on local width. |
-| Direction guidance for object boundaries | 1 | Larger favors transverse expansion from centerlines; smaller gives more relative influence to distance and input intensity. Zero removes the directional term. It neither changes paths nor creates a separating gap. |
-| Lower threshold bound | 0 | Raising the floor restricts very low Otsu/Li thresholds and can discard faint fibers. Lowering it permits lower thresholds. It acts only if the calculated value falls below the bound. |
-| Upper threshold bound | 1 | Lowering the ceiling limits high Otsu/Li thresholds and can retain weak signal/background. Raising it permits stricter thresholds. It acts only if the calculated value exceeds the bound. |
-| Neighbor search radius | 30 px | Larger includes more centroid neighbors and fewer isolated fibers; smaller measures a more local neighborhood. It never joins fibers or changes segmentation. |
-| FFT minimum frequency | 0.02 cycles/px | Raising it excludes broad spatial variations; lowering it includes larger-scale structure and possible background gradients. |
-| FFT maximum frequency | 0.45 cycles/px | Raising it includes finer detail and possible noise; lowering it removes high-frequency detail. Both FFT controls affect only the Fourier analysis. |
+| **Minimum expected fiber width** | 1 px | Raising it gives fine structures less weight. Lowering it can recover thin fibers along with noise. Below 1 px, the finest filter scale stays the same. |
+| **Maximum expected fiber width** | 8 px | Raising it favors broad structures and can merge neighbors. Lowering it helps keep fibers apart but can miss thick fibers. |
+| **Threshold correction factor** | 1 | Lowering it includes dim stretches and more background. Raising it removes background and can shorten fiber tips. Check for both effects. |
+| **Minimum fiber length** | 15 px | Raising it removes short paths, including real branches. Lowering it keeps more fragments. This filter acts after tracing. |
 
-Image/object name fields define output names, not biological thresholds. **FFT** is off by default; enable it for an additional image-based orientation measure. Keep its minimum frequency below its maximum.
+### When to switch methods
 
-## Processing stages
+Start with **Otsu** under **Threshold method**. If the mask includes background, compare it with **Li**. If you can follow a fiber through a dim stretch, try **Directional hysteresis**. For two nearby ridges or a curve that fades, try **Ridge hysteresis**. Both hysteresis methods use stronger signal to help retain weaker signal. The correction factor applies to both thresholds.
 
-The following describes this implementation, not a claim that every CT-FIRE stage has been reproduced.
+**Manual** sets a cutoff on the normalized enhancement scale from 0 to 1. The default is 0.15. **Percentile** uses a position in the distribution of enhancement values and defaults to the 75th percentile. Higher settings are more selective. The 75th percentile does not mean that 75% of fibers will be kept.
 
-```mermaid
-flowchart TD
-    A[Grayscale image and valid region] --> B[Sato multiscale response]
-    B --> C[Thresholded mask]
-    X[External binary mask] --> C
-    C --> D[Closing and component filtering]
-    D --> E[Distance map and seed selection]
-    E --> F[Directional tracing and path joining]
-    F --> G[Shared-path resolution and length filter]
-    G --> H[Unique pixel assignment]
-    A --> H
-    H --> I[Objects and measurements]
-    G --> J[Centerlines and coverage]
-```
+### Try three methods on the same image
 
-1. **Input and analysis region.** Nonfinite and masked-out pixels are excluded. Each parent object is processed independently in Within objects mode. Input intensity is retained for measurements.
-2. **Normalization and Sato enhancement.** Valid intensities are rescaled using the 1st and 99.5th percentiles, then Sato highlights bright elongated structures over the selected scales. The response is normalized again. If the two percentiles coincide, the available intensity range is used so that a fiber in a sparsely occupied field can still contribute. A constant region has zero contrast. The Gaussian scales are sampled between `max(0.5, minimum_width/2)` and `max(0.5, maximum_width/2)`. Consequently, width settings are practical scale guides, not calibrated diameter estimates.
-3. **Segmentation and mask cleanup.** Thresholding selects candidate foreground, or an external binary mask supplies it. Disk closing can connect small gaps, and connected components below minimum area are removed. These operations can alter topology before tracing; inspect their biological plausibility.
-4. **Distance map and nucleation.** Distance to the mask background identifies interior ridges. Local distance maxima provide seeds, with deterministic selection and fallback for components without a selected seed. A skeleton is not used to seed or extend the FIRE-inspired paths.
-5. **Directional extension and joining.** Paths grow in both directions from seeds, seeking local distance maxima on surrounding square perimeters. Candidate connections must remain inside foreground. Local direction and deflection restrict continuation; compatible path ends can be joined. This is the FIRE-inspired nucleation/extension part, with independent Python implementation choices.
-6. **Duplicate and shared-path resolution.** Similar retraces are suppressed. Long near-parallel shared runs are resolved using supported proximity, direction and continuity. One path retains the shared corridor; exclusive remaining arms may survive as separate paths if they meet the length criterion. Short crossings are treated differently from long duplicated runs. Nearby paths are not automatically merged solely because they touch. The plugin also checks slightly offset paths inside broad fibers, using local mask width and the original intensity. A transverse intensity valley protects resolved neighboring strands; a sustained change of side protects shallow crossings. Wider matches require a longer shared run. The winning path keeps the common segment, while exclusive arms are retained subject to the length filter. Some ambiguous duplicates can remain, especially where the image does not resolve individual strands.
-7. **Length filtering and object partition.** Paths below minimum length are rejected. Accepted centerlines seed a multi-source geodesic partition within foreground components containing an accepted path. Distance, changes in original intensity and a local directional term govern pixel assignment. Each assigned pixel receives exactly one object label; no artificial exclusion strip is introduced between objects. Isolated components without an accepted seed remain unassigned. In a retained connected component, pixels of a rejected short branch can still be assigned to another accepted fiber.
-8. **Measurement and quality control.** Path geometry, mask-based width, region intensity and centroid-based neighborhood measures are calculated. A separate skeleton of the segmented mask provides the geometric-coverage reference. Optional FFT uses the original image, independently of the object segmentation.
+Use the image from your first example. Run [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe), [demo/Fiber2D_hysteresis.cppipe](../demo/Fiber2D_hysteresis.cppipe) and [demo/Fiber2D_ridge.cppipe](../demo/Fiber2D_ridge.cppipe) in separate output folders.
 
-### Why use whole centerlines instead of centroids for division?
+| Method | Objects | Mean path length | Coverage |
+|---|---:|---:|---:|
+| Otsu | 105 | 45.502 px | 77.6% |
+| Directional hysteresis | 221 | 48.094 px | 81.2% |
+| Ridge hysteresis | 225 | 36.112 px | 65.7% |
 
-A centroid is one point and can lie far from a curved fiber. Using the whole centerline as the seed better represents the fiber's extent. Intensity and local direction then guide which nearby pixels belong to which seed. However, a partition cannot fix a wrong centerline identity: two paths following the same bright ridge must be addressed at the tracing/shared-path stage, not simply by changing region boundaries.
+**Follow the band that slopes down from left to right.** Where the Otsu trace breaks, can you see a signal in the original image? Zoom in and compare the route each method followed.
 
-## Reading the outputs
+![Compare the diagonal fiber across the three thresholding methods](assets/compare.png)
 
-| Output | Interpretation |
+*All four panels show the same crop. Colors distinguish paths within a panel and can change between methods. The table summarizes the entire field.*
+
+Which method would you choose? Go back to the three places you marked. The result with 225 objects might include fibers you missed before, or it might split long fibers into pieces. Follow each line from end to end and look for connections across the background.
+
+**Geometric coverage** is the percentage of pixels in the mask skeleton that lie within 2 px of an accepted path. When the method changes the mask, the reference skeleton changes too. Two paths can switch identities at a crossing and still give high coverage. Use `FiberUncoveredSkeleton` to find areas worth checking. The 2 px tolerance applies only to this diagnostic. It sets no minimum distance between fibers.
+
+## 3. Calibrate a Z-stack
+
+Open [demo/Fiber3D_demo.cppipe](../demo/Fiber3D_demo.cppipe) and load only [demo/fiber_phantom.ome.tif](../demo/fiber_phantom.ome.tif). The synthetic volume contains three fibers. Two appear to cross in the XY projection. In the XZ view, you can see that they pass at different depths.
+
+![XY projection, traced paths in XY and an XZ view of the synthetic volume](../demo/phantom_views.png)
+
+### Convert the calibration once
+
+Check the acquisition metadata for the distance between consecutive planes. In this example, each pixel measures 0.25 µm in X and Y, and the planes are 0.80 µm apart. Divide each dimension by the Y pixel size. For Z, the ratio is **0.80 ÷ 0.25 = 3.2**.
+
+| Where | What to enter or check in this example |
 |---|---|
-| Input fiber image | Signal supplied to the plugin. |
-| Sato enhancement / FiberEnhanced | Enhanced elongated structures; not the intensity-measurement image. |
-| Fiber regions / Fibers | Nonoverlapping labeled pixel regions. Similar colors do not establish identical labels. |
-| Centerlines | Accepted paths, colored by object identity. At an exactly shared display pixel, one color is drawn; the overlay alone cannot prove absence of path overlap. |
-| FiberSkeleton | Binary detected paths before minimum-length filtering, after shared-path handling. It is not an object-label image. |
-| FiberUncoveredSkeleton | Reference-mask skeleton pixels farther than 2 px from an accepted centerline. |
-| FiberFFTReport / FiberFFTDistribution | Optional whole-image Fourier report and distribution plot. These remain whole-image outputs in Within objects mode; parent FFT measurements are exported separately. |
+| **NamesAndTypes** | Set **Process as 3D? → Yes**. Under **Relative pixel spacing**, use X = 1, Y = 1 and Z = 3.2. |
+| **IdentifyFibers** | Set **Image dimensionality → 3D volume**. Enter `0.25` for **Y pixel size (µm)**. The initial zero indicates missing calibration. |
+| `Image.csv` | Check `Fiber3D_VoxelSizeX_um`, `Fiber3D_VoxelSizeY_um` and `Fiber3D_VoxelSizeZ_um`. They should be 0.25, 0.25 and 0.80 µm, respectively. |
 
-**Geometric coverage** is `100 × covered reference-skeleton pixels / all reference-skeleton pixels`, with a fixed **2 px** tolerance. It is undefined when no reference skeleton exists. This is neither a percentage of biological fibers recovered nor segmentation accuracy. An incorrect broad mask can have high coverage. Do not divide measurements by coverage or tune parameters solely to maximize it. The 2 px value is a diagnostic tolerance, not a minimum distance enforced between fibers.
+Use one channel and one time point per volume. If X and Y differ, calculate X/Y instead of assuming 1. Incorrect spacing can change both the path the software follows and the length it calculates.
 
-The measurement panel restores a bordered table with **Measurement / Mean–value / Unit**. Count covers all accepted fibers in the analysis, not only the displayed zoom. Shared-tail/segment repair counters count algorithmic corrections, not validated biological errors. The default analysis-settings panel is replaced by the FFT distribution when FFT is enabled.
+### What you should find
 
-![Representative IdentifyFibers output](assets/representative.png)
+In the **Sato + Otsu** example, the path lengths are approximately **19.25, 20.50 and 23.68 µm**. The pipeline uses widths of 0.6–1.5 µm and a minimum length of 4 µm. A new module starts with widths of 0.5–2 µm and a minimum length of 3 µm. For your sample, choose settings that retain the smallest structures you want to measure.
 
-Representative output selected for the first public release. This user-provided CellProfiler screenshot shows 79 objects, expected widths of 1–4 px, Otsu thresholding, minimum path length of 15 px and maximum deflection of 35°. These are example settings, not the plugin defaults or a validated biological fiber count. The underlying image and complete pipeline for this example are not included; the screenshot is not a reproducible benchmark. Separate regression evidence is documented in [VALIDATION.md](../VALIDATION.md).
+Under **3D segmentation source**, try [Sato + hysteresis](../demo/Fiber3D_hysteresis.cppipe) if a visible stretch disappears and [Sato + ridge hysteresis](../demo/Fiber3D_ridge.cppipe) if two fibers approach one another or a curve fades. Inspect the planes on either side of the break. The table summarizes the entire stack. The 3D examples export measurements. Add **SaveImages** to save the traced paths.
 
-## Measurements and export
+For two real type I collagen volumes, use [demo/Fiber3D_gel_Rossen.cppipe](../demo/Fiber3D_gel_Rossen.cppipe) with the [two external TIFFs](../demo/gel_sources.json). The calibration is specific to those files.
 
-| Field | Definition and interpretation |
+## 4. Use a region or a mask
+
+**I want to measure fibers in each tissue region.** Under **Analyze fibers in**, choose **Within objects**. In **Select parent objects**, choose the objects that define the regions. These objects must come from an earlier step in the pipeline and cannot overlap. A fiber that crosses two regions can contribute a segment to each. To follow it across the field, use **Entire image**.
+
+**I already have a binary mask.** Keep the grayscale image as the input for intensity measurements and select the mask in the separate field. Check that the images are aligned and have the same dimensions.
+
+| Mode | How the plugin uses the mask |
 |---|---|
-| `Count_Fibers` | Accepted object count; `Fibers` changes with the chosen object name. It is not a count of molecular collagen fibrils. |
-| `Fiber_CenterlineLength` | Sum of distances along the traced path, in pixels. The table's mean path length uses this field. |
-| `Fiber_Length` | Major-axis length of the final region. **Legacy naming:** not curved path length. `FiberSummary_TotalLength`, `MeanLength`, `MedianLength` and `StdLength` retain this major-axis definition. |
-| `Fiber_EndToEndLength` | Straight distance between path endpoints. |
-| `Fiber_Straightness` / `Fiber_Tortuosity` | End-to-end/path length and its reciprocal. Undefined ratios are exported as NaN where applicable. |
-| `Fiber_WidthMean`, `WidthMedian`, `WidthMaximum` | Twice the distance to mask background along the path, before region partition. At the image edge, the first pixel outside the field is treated as background. Width there describes the visible portion. Junctions or merged bundles can inflate width; dividing region pixels does not correct this width estimate. |
-| `Fiber_Orientation` | Principal direction of path coordinates, axial 0–180°. Horizontal is 0°, vertical 90°; image y increases downward. Curved fibers receive one global direction. |
-| `Fiber_IntensityMean`, `IntensityMaximum`, `IntensityIntegrated` | Original input signal over assigned region pixels; integrated intensity is their sum. In a projected crossing, the biological signal from different fibers cannot be uniquely separated from this image alone. |
-| `Fiber_CenterX`, `CenterY` | Final region centroid, not the midpoint of the traced path. |
-| `Fiber_NearestCentroidDistance` | Distance to the closest other fiber centroid in the same parent, irrespective of the neighborhood cutoff; NaN if none exists. |
-| `Fiber_NeighborAlignment` / `Fiber_Isolated` | Directional agreement with centroid neighbors inside the chosen radius; isolation indicates no such neighbors. No neighbor alignment is reported when undefined. |
-| `FiberSummary_AlignmentCoefficient` | Axial resultant across accepted fiber orientations: near 1 for shared direction, near 0 for dispersed or balanced perpendicular populations. It weights fibers equally, not by length. |
-| `FiberFFT_Orientation` / `FiberFFT_Alignment` | Power-weighted axial orientation and alignment of the original image within the frequency band. Different weighting means these need not match per-fiber statistics. |
+| **CellProfiler binary image** in 2D | The mask defines the foreground. Closing and area filtering still apply. To avoid both changes, set the closing radius to 0 and the minimum area to 1 px². You can still inspect the Sato enhancement. |
+| **CellProfiler binary volume** in 3D | The mask must have the same voxel spacing as the stack. The module skips enhancement and produces no `FiberEnhanced` image. Maximum width still helps estimate direction where fibers meet. |
 
-Use **MeasureObjectSizeShape** on Fibers if you need explicit region area measurements. In Within objects mode, exports also include parent links and child counts. Region areas/intensities have unique pixel ownership, but centerlines can intersect, and persistent duplicated trajectories can still bias path-based measurements.
+## 5. Troubleshoot what you see
 
-## Troubleshooting
+Check the same places before and after each change. Set **Show advanced settings?** to **Yes** to see more controls. Hiding them preserves the values you set.
 
-| Observation | First check and adjustment |
+| What you see | What to try first | What to check next |
+|---|---|---|
+| A trace stops while the fiber is still visible | Compare the enhancement with the original image. Try hysteresis before lowering the minimum length. | Does the recovered path follow the signal? Does any connection cross a gap with no signal? |
+| Two parallel fibers form one broad band | Inspect intensity profiles across the fibers at several points. In 2D, try setting **Closing radius** to 0. | If you keep seeing two peaks, try the ridge method. If you see only one, record the separation as uncertain. |
+| Two colors follow the same fiber | Follow each color to both ends. In 3D, scroll through adjacent planes. | A brief overlap may be a crossing. A long shared stretch may indicate a duplicate trace. |
+| The centerline looks right, but the region extends into its neighbor | In 2D, adjust **Direction guidance for object boundaries**. | Check whether the boundary follows the signal. This setting leaves the path and mask-based width unchanged. |
+| Many small spots or short paths appear | For isolated spots in 2D, raise the minimum area. For short paths, raise the minimum length. | Check that you kept the short branches you want to measure. |
+
+### Advanced settings
+
+| Setting and default | How to choose |
 |---|---|
-| Thin fibers disappear | Inspect the original signal and minimum width; test a smaller scale or slightly lower threshold if the signal supports it. |
-| Weak stretches break | Lower the Otsu/Li correction modestly and inspect background inclusion. Raising minimum length cannot reconnect them. |
-| Nearby fibers become a broad region | Check maximum width, threshold and closing. Test closing 0 before assuming the two structures form one fiber. |
-| One fiber has two centerlines | Inspect whether the paths share a long corridor or represent two resolved strands. Boundary-direction weight will not remove duplicated paths. The automatic identity check now also examines wider shared runs and transverse intensity valleys. If duplication persists, save the raw image and exact pipeline to reproduce that particular case. |
-| Good centerlines, unsuitable region boundary | Inspect the original intensity and mask, then vary direction guidance while holding tracing settings fixed. A blurred unresolved crossing may remain ambiguous. |
-| Many small detections | Distinguish real short fibers from noise; adjust minimum length or isolated component area accordingly. |
-| Low coverage | Inspect FiberUncoveredSkeleton; check missing faint branches, overstrict length filtering, segmentation errors and tracing failures. There is no universal target coverage. |
-| FFT and fiber alignment differ | They use different inputs/weighting. Check frequency limits, mask shape and image artifacts before interpreting the difference biologically. |
+| **Maximum crossing deflection** · 35° in 2D and 3D | Lower it if a trace switches fibers at a crossing. Raise it if the trace leaves a visible curve. Check another crossing after the change. |
+| **Number of enhancement scales** · 4 | More scales sample intermediate widths more closely and take longer. If you set this to 1, the filter uses only the minimum width. |
+| **Closing radius** · 1 px | A larger radius fills small gaps and can join neighboring fibers. A smaller one preserves gaps. |
+| **Minimum segmented area** · 10 px² | Removes small connected regions before tracing. A short branch attached to a large network counts as part of that network at this stage. |
+| **Minimum points for branch direction** · 5 | More points smooth out irregularities. Fewer points follow tight bends more closely but also pick up noise. Local width affects how many points are used. |
+| **Direction guidance for object boundaries** · 1 | Raising it encourages the region to grow perpendicular to the path. Lowering it gives distance and intensity more influence. Zero turns off direction weighting. |
+| **Lower threshold bound** and **Upper threshold bound** · 0 and 1 | Raise the lower bound to prevent very low automatic thresholds. Lower the upper bound to cap very high thresholds. These settings only affect values outside the limits. |
+| **Neighbor search radius** · 30 px | A larger radius includes more centroids and reduces the number of isolated fibers. This only affects neighborhood measurements. |
 
-### Image-supported duplicate-path correction
+Except for the deflection angle, the settings in this table apply only to 2D.
 
-The previous partial-overlap check used a fixed 1.5 px centerline distance. It could miss slightly offset retraces inside a broad fiber. The new check retains that narrow comparison and adds a width-dependent comparison, capped at 4 px. This broader comparison requires at least 12 px and three local widths of shared path, supported foreground connections, compatible directions and reciprocal path matching. A drop of more than 20% below the dimmer endpoint in the lightly smoothed transverse intensity profile vetoes that match. This is an algorithmic image-evidence criterion, not a calibrated biological threshold.
+## 6. Choose the measurement that answers your question
 
-A sustained side switch is treated as evidence of a crossing rather than a duplicate. Without usable intensity contrast, wider matching is disabled. No new controls are needed; existing pipeline settings remain compatible. The segmentation mask is not eroded, and no exclusion gap is inserted. The correction operates on path identity before the usual length filter and pixel partition. It does not establish how many biological fibers lie inside an unresolved or saturated bundle.
+With the default object name **Fibers**, each row in `Fibers.csv` describes one object. Each row in `Image.csv` summarizes one image or volume. Use `ImageNumber` and `ObjectNumber` together to locate a fiber. Object numbers can change between runs.
 
-See the [controlled tests and before/after microscopy comparison](../VALIDATION.md). A lower object count alone is not evidence of improvement: the revision can also preserve a crossing that an earlier rule incorrectly trimmed.
+| Question | 2D column | 3D column |
+|---|---|---|
+| How many objects were accepted? | `Count_Fibers` | `Count_Fibers` |
+| How long is the path along the fiber? | `Fiber_CenterlineLength` in px | `Fiber3D_PathLength_um` in µm |
+| How far apart are the endpoints in a straight line? | `Fiber_EndToEndLength` in px | `Fiber3D_EndToEnd_um` in µm |
+| How straight is the path? | `Fiber_Straightness` | `Fiber3D_Straightness` |
+| What is the mean apparent width? | `Fiber_WidthMean` in px | `Fiber3D_ApparentWidth_um` in µm |
+| What is the mean intensity of the region? | `Fiber_IntensityMean` | `Fiber3D_IntensityMean` |
+| How much signal was assigned to the region? | `Fiber_IntensityIntegrated` | `Fiber3D_IntensityIntegrated` |
 
-## Reproducibility and references
+**Length.** In the 2D Otsu example, `FiberSummary_MeanCenterlineLength` is 45.502 px and `FiberSummary_MeanLength` is 46.693 px. The second is the mean of `Fiber_Length`, the major axis of the region. For a curved path, use the first measurement. If your pixels are square, multiply the path length in pixels by the pixel size in µm. In 3D, `Fiber3D_VoxelPathLength_um` follows the steps between voxels. `Fiber3D_PathLength_um` follows the smoothed curve.
 
-Record image pixel size, preprocessing, input image name, parent regions, plugin version, complete pipeline settings and representative overlays. Keep acquisition and analysis settings comparable across groups. Use original image data, not a screenshot, when reporting an unresolved overlap. An annotated crossing and the saved `.cppipe` identify the exact failure more reliably than an overview alone.
+**Shape and width.** Straightness is the distance between endpoints divided by path length. Values closer to 1 indicate straighter fibers. In 2D, `Fiber_Tortuosity` is the reciprocal when defined. `Fiber_CurvatureMean` and `Fiber_CurvatureMaximum` measure changes in direction per unit length. Both are sensitive to sampling. Width comes from the distance to the mask background before the mask is divided into regions. Crossings, blur and bundles can increase the estimate.
 
-**Methods wording to adapt:** “Bright structures were analyzed in CellProfiler using IdentifyFibers [version], an independent 2D Python implementation combining Sato enhancement with FIRE-inspired tracing (Stein et al., 2008). Expected widths were [values] px, segmentation used [method and values], and paths shorter than [value] px were excluded.” Fill only parameters actually used; this is not a completed Methods statement.
+**Intensity and region size.** Each assigned pixel or voxel belongs to one object. Integrated intensity sums the input signal at those points. Compare images with similar exposure, gain and sampling. To measure area in 2D, apply **MeasureObjectSizeShape** to **Fibers**. In 3D, use `Fiber3D_Volume_um3`.
 
-1. **Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM.** An algorithm for extracting the network geometry of three-dimensional collagen gels. *Journal of Microscopy*. 2008;232(3):463–475. [doi:10.1111/j.1365-2818.2008.02141.x](https://doi.org/10.1111/j.1365-2818.2008.02141.x). Original FIRE reference; supports the methodological inspiration, not validation of this plugin.
-2. **Sato Y, Nakajima S, Shiraga N, Atsumi H, Yoshida S, Koller T, Gerig G, Kikinis R.** Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images. *Medical Image Analysis*. 1998;2(2):143–168. [doi:10.1016/S1361-8415(98)80009-1](https://doi.org/10.1016/S1361-8415(98)80009-1).
+**Neighbors in 2D.** `Fiber_NearestCentroidDistance` measures the distance to the closest other centroid in the same region, even if it falls outside the search radius. `Fiber_Isolated` indicates that no neighbors fall within the radius. `Fiber_NeighborAlignment` measures how closely the fiber's orientation matches those neighbors.
 
-Original FIRE copyright and license are retained in [LICENSE_FIRE.txt](../LICENSE_FIRE.txt); see [NOTICE.txt](../NOTICE.txt). The software is not endorsed by the original FIRE authors. Known validation limits and test instructions are in [VALIDATION.md](../VALIDATION.md).
+### Summaries and output images
+
+- For total length, use `FiberSummary_TotalCenterlineLength` in 2D and `FiberSummary_TotalPathLength_um` in 3D. With **Within objects**, look for `Children_Fibers_Count` in the region table and `Parent_` followed by the region object name in the fiber table.
+- In 3D, `FiberSummary_MeanObjectIntensity` gives each fiber equal weight. `FiberSummary_TotalIntegratedIntensity` sums the signal across all assigned regions. `FiberSummary_TotalVolume_um3` sums the volumes. With no fibers, totals are zero and means and medians are undefined (`NaN`).
+- Check `Fiber3D_TouchesImageEdge` and `Fiber3D_FallbackTrace`. The first flags contact with the edge of the acquired volume. The second flags an alternative path. Inspect these traces before interpreting unusually long or short lengths.
+- In 2D, `FiberSkeleton` includes paths before length filtering. In 3D, it shows the accepted centerlines. The 2D example saves this image. To keep the enhancement, diagnostic image or report as well, configure **SaveImages** for each output.
+- Compare 2D methods in separate runs. Two modules in the same pipeline can write summaries to the same columns. In 3D, custom object names appear as suffixes on summary fields. Give each object set and image a unique name.
+
+## 7. Interpret orientation and alignment
+
+Imagine two groups with the same number of fibers. One group runs horizontally and the other vertically. Overall alignment can be close to zero even when the fibers in each group are well aligned. Look at the distribution of angles before concluding that the network has become less organized.
+
+**Individual fibers in 2D.** `Fiber_Orientation` describes the principal axis of the path. Horizontal is 0°, vertical is 90° and Y increases downward. Either end of a fiber can be the starting point, so 0° and 180° represent the same axis. `FiberSummary_AlignmentCoefficient` gives each valid orientation equal weight. It approaches 1 when the axes agree. If the orientations cancel out, the mean axial orientation and `FiberSummary_OrientationSD` are undefined.
+
+**The 2D image.** The fast Fourier transform (FFT) estimates orientation from the distribution of power in the original signal. The red line marks the weighted axial mean. The tallest bar can fall at a different angle. In all three runs in section 2, `FiberFFT_Orientation` was 58.05° and `FiberFFT_Alignment` was 0.530. Changing the segmentation left the input to the FFT unchanged.
+
+FFT is off in a new module and on in the 2D examples. The default range is 0.02 to 0.45 cycles per pixel. Raising **FFT minimum frequency** reduces the contribution of broad background variations. Lowering **FFT maximum frequency** excludes fine detail and some noise. With **Within objects**, the plugin exports measurements for each region separately. `FiberFFTReport` and `FiberFFTDistribution` still show the whole field. Mask edges can affect the orientation estimate.
+
+**Paths in 3D.** `Fiber3D_Azimuth_deg` describes the direction of the axis projected onto the XY plane. `Fiber3D_Inclination_deg` gives the signed angle relative to that plane. A fiber parallel to Z has an inclination of 90° and an undefined azimuth. A single direction summarizes the whole path, even when it curves. Avoid taking the arithmetic mean of azimuths.
+
+## 8. Understand the processing steps and document your analysis
+
+### How the plugin turns an image into measurements
+
+1. **Select the signal.** The module uses the area inside the image mask and excludes nonfinite values. With **Within objects**, it processes each region separately. It retains the input signal for intensity measurements.
+2. **Enhance and segment.** The Sato filter highlights elongated structures at the selected widths. A threshold defines the mask. In 2D, closing and area filtering can change how branches connect. If you supply a mask, the module skips thresholding.
+3. **Trace paths.** In 2D, local maxima in the distance to the background provide starting points. Paths extend in both directions inside the mask. In 3D, the module extracts centerlines, organizes the branches into a graph and uses the physical spacing between voxels to assess continuity.
+4. **Resolve junctions.** Local direction helps the module decide which way to continue at a crossing. In 2D, paths that share a long stretch can be split to assign that stretch to one fiber. In ridge mode, the intensity profile helps distinguish two nearby ridges. Saturated or missing signal can leave fiber identity uncertain.
+5. **Divide the mask and measure.** After length filtering, the accepted centerlines guide the division of the mask. Distance and changes in intensity influence the boundaries. In 2D, local direction also contributes. Pixels from a rejected short branch may be assigned to a neighboring region if the two are connected.
+
+### Two cases to check in the original image
+
+**Why did the program pick up one faint fiber and miss another just as dim?** In 2D directional hysteresis, the higher threshold identifies possible starting points. The lower threshold lets the trace continue into weak signal if the direction agrees. A dim stretch attached to a bright fiber can enter the mask while an isolated fiber of the same intensity stays out. Check both cases if treatment changes the brightness of the label.
+
+**How does the plugin separate two curved fibers that touch?** Picture a U-shaped fiber. Its geometric center might lie in the empty space between its arms. That’s why the plugin uses whole centerlines to divide the region. If two lines appear to run together, check the intensity across them in several places. A persistent dip between two peaks supports the interpretation that there are two fibers. Saturation can make them impossible to distinguish.
+
+### Before you run a batch
+
+Repeat the inspection in representative fields from each group, including those with the weakest signal. Save the `.cppipe` pipeline, calibration, channel, preprocessing details and example overlays. Document ambiguous cases. Keep the analysis criteria comparable across groups.
+
+If the treated group appears to have shorter fibers, revisit the dim regions. When one trace stops where the signal fades and another begins just beyond it, fragmentation could still explain the result. Check for these breaks before attributing the difference in length to treatment.
+
+### References
+
+IdentifyFibers 1.0 is an independent Python implementation that combines Sato enhancement with tracing inspired by FIRE (*Fiber Extraction*). The original FIRE method informed the tracing strategy. Numerical equivalence to CT-FIRE has not been established.
+
+- Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). [An algorithm for extracting the network geometry of three-dimensional collagen gels](https://doi.org/10.1111/j.1365-2818.2008.02141.x). *Journal of Microscopy*, 232, 463–475.
+- Sato Y et al. (1998). [Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images](https://doi.org/10.1016/S1361-8415%2898%2980009-1). *Medical Image Analysis*, 2, 143–168.
+
+[Tests and limitations](../VALIDATION.md) · [Credits](../NOTICE.txt) · [FIRE license](../LICENSE_FIRE.txt)

@@ -1,0 +1,2 @@
+{"version": "RC9", "shape": [100, 1024, 1024], "count": 1, "path_um": 191.25, "response_bytes": 419430400, "peak_traced_MiB": 1601.442, "peak_process_ru_maxrss": 1225344}
+{"version": "1.0", "shape": [100, 1024, 1024], "count": 1, "path_um": 191.25, "response_bytes": 0, "peak_traced_MiB": 1100.966, "peak_process_ru_maxrss": 1123828}

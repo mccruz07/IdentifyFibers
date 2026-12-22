@@ -1,190 +1,213 @@
-# Manual de uso do IdentifyFibers
+# IdentifyFibers 1.0
 
-**Sato + FIRE-inspired · Versão 1.0.1 · Imagens 2D**
+**Português** · [English](manual.en.md) · [Español](manual.es.md) · [Início](../README.pt-BR.md)
 
-[English](manual.en.md) · [Página inicial](../README.pt-BR.md)
+Você quer saber se as fibras ficaram mais curtas depois de um tratamento. Na imagem tratada, a marcação também está mais fraca. Se o programa perder o sinal no meio de uma fibra, ele pode contar dois fragmentos curtos. **Como distinguir uma alteração na amostra de uma falha no traçado?**
 
-## Conteúdo
+Escolha uma fibra isolada, um trecho fraco e um cruzamento. Marque onde você espera encontrar as extremidades. Use esses mesmos três locais para avaliar cada ajuste. Os nomes em inglês neste manual são os que aparecem no CellProfiler 4.2.8.
 
-- [Escopo e base científica](#escopo-e-base-científica)
-- [Início rápido](#início-rápido)
-- [Ajuste dos parâmetros](#ajuste-dos-parâmetros)
-- [Etapas de processamento](#etapas-de-processamento)
-- [Interpretação das saídas](#interpretação-das-saídas)
-- [Medidas e exportação](#medidas-e-exportação)
-- [Resolução de problemas](#resolução-de-problemas)
-- [Reprodutibilidade e referências](#reprodutibilidade-e-referências)
+**Ir direto para** · [Primeiro teste](#1-faça-o-primeiro-teste) · [Limiar em 2D](#2-escolha-a-escala-e-o-limiar-em-2d) · [Calibração 3D](#3-calibre-uma-pilha-z) · [Máscaras](#4-use-uma-região-ou-uma-máscara) · [Solução de problemas](#5-corrija-o-problema-que-você-vê) · [Colunas do CSV](#6-escolha-a-medida-para-sua-pergunta) · [Orientação](#7-interprete-a-orientação-e-o-alinhamento) · [Método e referências](#8-entenda-o-processamento-e-registre-a-análise)
 
-## Escopo e base científica
+## 1. Faça o primeiro teste
 
-Uma imagem de colágeno pode conter fibras isoladas, feixes entrelaçados e estruturas que se cruzam com intensidade semelhante. A extração de um objeto alongado, por si só, não estabelece que ele corresponda a uma única fibra biológica. O IdentifyFibers fornece linhas centrais e regiões de pixels para que essas duas representações sejam confrontadas com o sinal original.
+1. Extraia o pacote. Nas preferências do CellProfiler, selecione `active_plugins` como pasta de plugins. Mantenha `identifyfibers.py` e a pasta `identifyfibers_engine` juntos. Reinicie o programa.
+2. Abra [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe). Em **Images**, adicione apenas [tests/fixtures/2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif). Escolha uma pasta de saída vazia.
+3. Entre em **Test Mode**. Ative a exibição do módulo **IdentifyFibers** e avance com **Step** até ver o resultado. Compare os três locais que você escolheu.
+4. Saia do modo de teste e use **Analyze Images**. Abra `Image.csv` para ver o resumo e `Fibers.csv` para examinar cada trajetória. Neste exemplo, espere **105 objetos** e comprimento médio de **45,502 px**.
 
-O plugin é **baseado no FIRE (Fiber Extraction)**, particularmente nos princípios de seleção de sementes no interior da rede e extensão direcional das trajetórias descritos por Stein et al. [1]. Trata-se de uma implementação Python independente para **2D**, com **realce Sato** [2] em lugar do pré-processamento por curvelets. Não é o FIRE/CT-FIRE original nem uma implementação com equivalência numérica demonstrada. Também não reconstrói uma rede tridimensional a partir de uma projeção 2D.
+Para montar seu próprio pipeline, adicione **Object Processing → IdentifyFibers** depois de definir o canal em **NamesAndTypes**. Selecione um canal em tons de cinza com fibras claras sobre fundo escuro. Acrescente **ExportToSpreadsheet** para gerar tabelas e **SaveImages** para salvar as imagens que desejar.
 
-A interface do CellProfiler oferece somente Sato + FIRE-inspired. Não requer MATLAB ou executável externo de rastreamento. O código utiliza bibliotecas científicas Python disponíveis no ambiente do CellProfiler. Consulte a [instalação](../README.pt-BR.md#instalação) e os [limites da validação](../VALIDATION.md).
+### Leia a imagem antes de olhar a contagem
 
-## Início rápido
+![Painel do CellProfiler com a imagem original, o realce, as regiões, as linhas centrais e as medidas](assets/representative.png)
 
-1. Escolha uma imagem em tons de cinza com fibras mais claras que o fundo. Se um módulo anterior alterou as intensidades, o plugin medirá essa imagem fornecida, e não o arquivo original da aquisição.
-2. Selecione **Entire image** ou **Within objects**, com regiões de tecido previamente identificadas. As bordas dos objetos parentais interrompem as fibras; não são apenas limites de visualização.
-3. Ajuste a faixa de espessuras esperadas em **pixels**, observando várias estruturas representativas. Use a espessura aparente transversal, não o comprimento da fibra.
-4. Comece com **Otsu**, fator de correção **1**, comprimento mínimo **15 px** e FFT desligada. São padrões do software, não limites biológicos validados.
-5. No modo de teste, inspecione fibras finas, feixes largos, trechos fracos e junções. Compare imagem original, realce, linhas centrais e regiões na mesma ampliação.
-6. Altere um parâmetro por vez. Após escolher os ajustes em imagens representativas, mantenha-os consistentes na comparação biológica; não ajuste cada imagem para obter uma contagem desejada.
-7. Adicione **ExportToSpreadsheet** para as medidas e **SaveImages** para as imagens nomeadas. Salve o pipeline e registre a versão do plugin.
+*Exemplo visual de outro campo.* A captura mostra 79 objetos com larguras esperadas de 1 a 4 px. O arquivo de demonstração acima usa outra imagem.
 
-**Escala espacial.** A interface utiliza pixels. Em uma aquisição ilustrativa com 0,5 µm/pixel, 4 µm correspondem a 8 pixels. Converta comprimentos pelo tamanho do pixel e áreas pelo quadrado desse fator. O plugin não aplica automaticamente a calibração dos metadados do microscópio. Utilize amostragem isotrópica no plano; caso contrário, a geometria em coordenadas de pixels estará distorcida.
-
-## Ajuste dos parâmetros
-
-![Conceitos de espessura, comprimento e sobreposição](assets/geometry.pt-BR.svg)
-
-### Comece pelo sinal e pelas dimensões
-
-Os nomes dos controles permanecem em inglês para corresponder à interface.
-
-| Controle | Padrão | Ao aumentar | Ao diminuir |
-|---|---:|---|---|
-| Minimum expected fiber width | 1 px | Reduz a ênfase nas estruturas mais finas; fibras delgadas podem desaparecer. | Amostra estruturas mais finas, incluindo possível ruído. |
-| Maximum expected fiber width | 8 px | Inclui estruturas mais largas e feixes; pode reduzir a distinção entre fibras vizinhas. | Concentra o realce em estruturas mais finas; fibras largas podem ser perdidas. |
-| Threshold correction factor | 1 | Restringe a segmentação por Otsu/Li; remove sinal fraco, mas pode interromper fibras. | Preserva trechos fracos, mas pode incluir fundo e conexões falsas. |
-| Minimum fiber length | 15 px | Exclui mais trajetórias curtas, inclusive fibras curtas verdadeiras. | Preserva ramos curtos e fragmentos, incluindo possível ruído. |
-
-Os limites de espessura selecionam **escalas de realce**, e não cortes rígidos sobre a largura medida. Aumentar a largura máxima não solicita explicitamente fibras mais longas. O comprimento mínimo filtra trajetórias já construídas; não repara lacunas. Se uma fibra longa foi fragmentada em caminhos curtos, elevar esse mínimo pode ocultar a falha em vez de resolvê-la.
-
-**Ordem prática de ajuste:** primeiro a faixa de espessuras, depois o limiar de segmentação, a continuidade e, por último, as fronteiras dos objetos. Para um trecho fraco ausente, compare fatores como 1,0 e 0,9 em um pequeno teste, mantendo os demais valores. Aceite a alteração apenas se a imagem original sustentar a estrutura adicionada. Esses exemplos são ensaios iniciais, não configurações universais.
-
-### Escolha a origem da segmentação
-
-| Método | Significado e ajuste |
+| Painel | Pergunta a fazer |
 |---|---|
-| Otsu / Li | Estimam um limiar a partir das respostas positivas do Sato. Aplicam-se fator de correção e limites inferior/superior. |
-| Manual | Utiliza um limiar entre 0 e 1 no realce normalizado; padrão 0,15. Valores maiores excluem sinal fraco; menores o incluem, possivelmente com fundo. |
-| Percentile | Utiliza um percentil do realce; padrão 75. Aumentar geralmente preserva menos pixels. Não corresponde a uma porcentagem desejada de fibras. |
-| CellProfiler binary image | Utiliza uma imagem binária de mesmo tamanho, como a saída de Threshold. O Sato continua disponível para inspeção, mas não define a segmentação. Fechamento e área mínima de componentes ainda se aplicam. |
+| **Input fiber image** | Onde a fibra começa e termina? Existe um intervalo escuro entre as vizinhas? |
+| **Sato enhancement** | O realce mantém o trecho fraco? Duas fibras próximas viraram uma faixa única? |
+| **Centerlines** | A linha colorida chega à ponta certa depois do cruzamento? |
+| **Fiber regions** | A região acompanha a linha central ou inclui parte da vizinha? |
 
-Para analisar **sem segmentação determinada pelo realce**, produza uma máscara binária a partir da imagem desejada em um módulo anterior e selecione **CellProfiler binary image**. Essa opção substitui a origem da segmentação; não desativa o rastreamento ou a atribuição de regiões. Mantenha o sinal original em tons de cinza como entrada das fibras se quiser medir sua intensidade.
+Uma linha central correta pode ter uma região mal delimitada. Isso afeta a intensidade atribuída à fibra, mesmo que o comprimento esteja correto. A contagem do painel considera toda a área analisada, inclusive o que está fora do zoom.
+
+## 2. Escolha a escala e o limiar em 2D
+
+Na imagem original, meça a largura perpendicularmente ao eixo de várias fibras isoladas. Se as fibras de interesse têm de 2 a 5 px de espessura, experimente esse intervalo. Medir a largura do feixe inteiro pode dificultar a separação das fibras que o compõem.
+
+![A largura é medida de um lado ao outro. A trajetória segue a curva. Um cruzamento curto difere de um trecho compartilhado](assets/geometry.pt-BR.svg)
+
+### Comece com quatro ajustes
+
+Os valores abaixo são os padrões de um módulo novo. Os parâmetros de largura orientam o realce. Uma fibra pode ter largura medida fora desse intervalo.
+
+| Controle | Padrão | O que muda quando você ajusta |
+|---|---:|---|
+| **Minimum expected fiber width** | 1 px | Aumentar reduz a influência das estruturas finas. Diminuir pode recuperá-las, junto com ruído. Abaixo de 1 px, a escala mais fina do filtro permanece igual. |
+| **Maximum expected fiber width** | 8 px | Aumentar favorece estruturas largas e pode fundir vizinhas. Diminuir ajuda a preservar a separação, mas pode perder fibras grossas. |
+| **Threshold correction factor** | 1 | Diminuir inclui trechos fracos e mais fundo. Aumentar exclui fundo e pode encurtar as pontas. Examine os dois efeitos. |
+| **Minimum fiber length** | 15 px | Aumentar elimina trajetórias curtas, inclusive ramos reais. Diminuir retém fragmentos. Esse filtro é aplicado depois do traçado. |
+
+### Quando trocar o método
+
+Comece com **Otsu** em **Threshold method**. Se o fundo entrar na máscara, compare com **Li**. Se você vê a fibra atravessar um trecho fraco, experimente **Directional hysteresis**. Se houver duas cristas próximas ou uma curva que perde sinal, compare com **Ridge hysteresis**. Nos dois modos de histerese, uma região forte pode sustentar a inclusão de sinal mais fraco. O fator de correção atua nos dois limiares.
+
+**Manual** usa um corte no realce normalizado de 0 a 1, inicialmente 0,15. **Percentile** usa a posição na distribuição do realce, inicialmente o percentil 75. Valores maiores tornam a seleção mais restritiva. O percentil 75 não significa que 75% das fibras serão mantidas.
+
+### Um exercício com a mesma imagem
+
+Use a imagem do primeiro teste. Compare [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe), [demo/Fiber2D_hysteresis.cppipe](../demo/Fiber2D_hysteresis.cppipe) e [demo/Fiber2D_ridge.cppipe](../demo/Fiber2D_ridge.cppipe) em pastas de saída separadas.
+
+| Método | Objetos | Comprimento médio | Cobertura |
+|---|---:|---:|---:|
+| Otsu | 105 | 45,502 px | 77,6% |
+| Directional hysteresis | 221 | 48,094 px | 81,2% |
+| Ridge hysteresis | 225 | 36,112 px | 65,7% |
+
+**Siga a faixa que desce da esquerda para a direita.** Onde o traçado de Otsu se interrompe, há sinal na imagem original? Amplie a figura e compare o caminho que cada método seguiu.
+
+![Compare o traçado da fibra diagonal nos três métodos de limiarização](assets/compare.png)
+
+*Os quatro painéis mostram o mesmo recorte. As cores distinguem trajetórias dentro de cada painel e podem mudar de um método para outro. A tabela resume o campo inteiro.*
+
+Qual método você escolheria? Volte às três regiões marcadas. Com 225 objetos, você pode ter recuperado fibras que antes passavam despercebidas ou dividido fibras longas. Para decidir, siga cada linha entre as extremidades e observe se surgiram conexões através do fundo.
+
+**Cobertura geométrica** é a porcentagem dos pixels do esqueleto da máscara que ficam a até 2 px de uma trajetória aceita. A máscara muda com o método, portanto a referência também muda. Duas trajetórias que trocam de identidade em um cruzamento podem ter cobertura alta. Veja `FiberUncoveredSkeleton` para localizar trechos a revisar. Os 2 px são uma tolerância de diagnóstico. Não definem uma distância mínima entre fibras.
+
+## 3. Calibre uma pilha Z
+
+Abra [demo/Fiber3D_demo.cppipe](../demo/Fiber3D_demo.cppipe) e carregue apenas [demo/fiber_phantom.ome.tif](../demo/fiber_phantom.ome.tif). O volume sintético contém três fibras. Na projeção XY, duas delas parecem se cruzar. Na vista XZ, você consegue ver que passam em profundidades diferentes.
+
+![Projeção XY, trajetórias em XY e vista XZ do volume sintético](../demo/phantom_views.png)
+
+### Converta a calibração uma vez
+
+Consulte os metadados da aquisição. Use a distância entre os planos sucessivos. Neste exemplo, cada pixel mede 0,25 µm em X e Y e os planos estão separados por 0,80 µm. Divida cada dimensão pelo tamanho de Y. Para Z, a razão é **0,80 ÷ 0,25 = 3,2**.
+
+| Onde | O que informar para este exemplo |
+|---|---|
+| **NamesAndTypes** | **Process as 3D? → Yes**. Em **Relative pixel spacing**, use X = 1, Y = 1 e Z = 3.2. |
+| **IdentifyFibers** | **Image dimensionality → 3D volume**. Em **Y pixel size (µm)**, digite `0.25`. O valor inicial zero indica que falta a calibração. |
+| `Image.csv` | Confira `Fiber3D_VoxelSizeX_um`, `Fiber3D_VoxelSizeY_um` e `Fiber3D_VoxelSizeZ_um`. Devem ser 0,25, 0,25 e 0,80 µm, respectivamente. |
+
+Use um canal e um instante por volume. Se X e Y forem diferentes, calcule X/Y em vez de assumir 1. Um erro de espaçamento pode mudar tanto o caminho escolhido quanto o comprimento calculado.
+
+### O que você deve encontrar
+
+No exemplo com **Sato + Otsu**, os comprimentos são aproximadamente **19,25, 20,50 e 23,68 µm**. O pipeline usa larguras de 0,6 a 1,5 µm e comprimento mínimo de 4 µm. Um módulo novo começa com larguras de 0,5 a 2 µm e comprimento mínimo de 3 µm. Em sua amostra, ajuste esses valores à menor estrutura que deseja medir.
+
+Em **3D segmentation source**, compare [Sato + hysteresis](../demo/Fiber3D_hysteresis.cppipe) quando um trecho visível desaparece e [Sato + ridge hysteresis](../demo/Fiber3D_ridge.cppipe) quando duas fibras se aproximam ou uma curva perde intensidade. Percorra os planos anteriores e posteriores à falha. A tabela resume a pilha inteira. Os exemplos 3D exportam medições. Acrescente **SaveImages** se quiser salvar o traçado.
+
+Para trabalhar com dois volumes reais de colágeno tipo I, use [demo/Fiber3D_gel_Rossen.cppipe](../demo/Fiber3D_gel_Rossen.cppipe) e os [dois TIFFs externos](../demo/gel_sources.json). A calibração é específica desses arquivos.
+
+## 4. Use uma região ou uma máscara
+
+**Quero medir as fibras dentro de cada região de tecido.** Em **Analyze fibers in**, selecione **Within objects** e escolha os objetos que delimitam as regiões em **Select parent objects**. Eles precisam estar definidos antes do IdentifyFibers e não podem se sobrepor. Uma fibra que atravessa duas regiões pode contribuir com um segmento em cada uma. Para seguir a fibra pelo campo, use **Entire image**.
+
+**Já tenho uma máscara binária.** Mantenha a imagem em tons de cinza como entrada para medir a intensidade e forneça a máscara no campo separado. Confira se as imagens têm o mesmo tamanho e estão alinhadas.
+
+| Modo | O que acontece com a máscara |
+|---|---|
+| **CellProfiler binary image** em 2D | A máscara define o primeiro plano. O fechamento e o filtro de área continuam ativos. Use raio 0 e área mínima 1 px² para evitar essas duas alterações. O realce Sato continua disponível para inspeção. |
+| **CellProfiler binary volume** em 3D | A máscara precisa ter o mesmo espaçamento da pilha. O módulo pula o realce e não produz `FiberEnhanced`. A largura máxima ainda ajuda a estimar a direção nos encontros entre fibras. |
+
+## 5. Corrija o problema que você vê
+
+Compare os mesmos pontos antes e depois de cada mudança. Em **Show advanced settings?**, escolha **Yes** para ver os controles adicionais. Ao escondê-los, você mantém os valores configurados.
+
+| O que você vê | Primeiro teste | O que conferir em seguida |
+|---|---|---|
+| Uma fibra termina no meio de um trecho visível | Compare o realce com a imagem original. Teste a histerese antes de reduzir o comprimento mínimo. | A trajetória recuperada segue o sinal? Alguma ligação atravessou uma região sem sinal? |
+| Duas paralelas formam uma faixa larga | Examine perfis de intensidade perpendiculares às fibras em vários pontos. Em 2D, teste **Closing radius** em 0. | Se dois picos persistem, compare o modo Ridge. Se só há um pico, registre a separação como incerta. |
+| Duas cores percorrem a mesma fibra | Siga cada uma até as duas pontas e, em 3D, percorra os planos vizinhos. | Um encontro breve pode ser um cruzamento. Um trecho longo compartilhado pode indicar duplicação. |
+| A linha está certa, mas a região invade a vizinha | Em 2D, ajuste **Direction guidance for object boundaries**. | A fronteira deve acompanhar o sinal. Esse ajuste preserva a trajetória e a largura estimada na máscara. |
+| Há muitos pontos ou trechos curtos | Para manchas isoladas em 2D, aumente a área mínima. Para trajetórias curtas, aumente o comprimento mínimo. | Confira se os ramos curtos de interesse continuam presentes. |
 
 ### Controles avançados
 
-Os valores ocultos permanecem ativos. Desligar **Show advanced settings** não restaura os padrões.
-
-| Controle | Padrão | Efeito biológico ou geométrico de aumentar/diminuir |
-|---|---:|---|
-| Number of enhancement scales | 4 | Mais escalas amostram a faixa de espessuras com maior detalhe e exigem mais tempo; menos escalas tornam essa amostragem mais grosseira. Mais escalas não garantem melhor separação. Com 1, somente a escala mínima é utilizada. |
-| Closing radius | 1 px | Um fechamento maior pode preencher pequenas falhas, mas também unir fibras vizinhas. Diminuir preserva separações; 0 desativa o fechamento. |
-| Minimum segmented area | 10 px² | Pixels vizinhos na diagonal pertencem ao mesmo componente. Aumentar remove componentes pequenos e isolados da máscara; diminuir os preserva. Atua antes do rastreamento e não exclui individualmente fibras curtas dentro de uma rede conectada. |
-| Maximum crossing deflection | 35° | Aumentar permite curvas mais acentuadas e possíveis trocas de fibra nas junções; diminuir favorece continuidade reta, mas pode interromper fibras curvas. |
-| Minimum points for branch direction | 5 | Aumentar suaviza a estimativa direcional, mas pode perder curvas fechadas; diminuir acompanha irregularidades locais e ruído. A janela efetiva também depende da largura local. |
-| Direction guidance for object boundaries | 1 | Aumentar favorece expansão transversal às linhas centrais; diminuir dá maior influência relativa à distância e à intensidade de entrada. Zero remove o termo direcional. Não altera trajetórias nem cria uma faixa de exclusão. |
-| Lower threshold bound | 0 | Elevar o piso restringe limiares Otsu/Li muito baixos e pode excluir fibras fracas. Reduzi-lo permite limiares menores. Atua somente quando o valor calculado fica abaixo desse limite. |
-| Upper threshold bound | 1 | Reduzir o teto limita limiares Otsu/Li altos e pode preservar sinal fraco/fundo. Elevá-lo permite maior restrição. Atua somente quando o valor calculado ultrapassa esse limite. |
-| Neighbor search radius | 30 px | Aumentar inclui mais vizinhos por distância entre centroides e reduz o número de isoladas; diminuir mede uma vizinhança mais local. Nunca une fibras nem altera a segmentação. |
-| FFT minimum frequency | 0,02 ciclos/px | Aumentar exclui variações espaciais amplas; diminuir inclui estruturas de maior escala e possíveis gradientes de fundo. |
-| FFT maximum frequency | 0,45 ciclos/px | Aumentar inclui detalhes finos e possível ruído; diminuir remove detalhes de alta frequência. Ambos os controles afetam apenas a análise de Fourier. |
-
-Os campos de nome de imagem/objeto definem as saídas, não limites biológicos. A **FFT** vem desligada; ative-a para uma medida adicional de orientação baseada na imagem. Mantenha a frequência mínima abaixo da máxima.
-
-## Etapas de processamento
-
-A descrição abaixo corresponde a esta implementação e não afirma que todas as etapas do CT-FIRE foram reproduzidas.
-
-```mermaid
-flowchart TD
-    A[Imagem em tons de cinza e região válida] --> B[Resposta Sato em múltiplas escalas]
-    B --> C[Máscara por limiarização]
-    X[Máscara binária externa] --> C
-    C --> D[Fechamento e filtro de componentes]
-    D --> E[Mapa de distância e seleção de sementes]
-    E --> F[Rastreamento direcional e união de caminhos]
-    F --> G[Resolução de trechos comuns e filtro de comprimento]
-    G --> H[Atribuição exclusiva de pixels]
-    A --> H
-    H --> I[Objetos e medidas]
-    G --> J[Linhas centrais e cobertura]
-```
-
-1. **Entrada e região de análise.** Pixels não finitos ou excluídos pela máscara são desconsiderados. Em Within objects, cada objeto parental é processado independentemente. A intensidade de entrada é preservada para as medidas.
-2. **Normalização e realce Sato.** As intensidades válidas são reescaladas pelos percentis 1 e 99,5; o Sato destaca estruturas claras e alongadas nas escalas selecionadas. A resposta é normalizada novamente. Quando os dois percentis coincidem, utiliza-se a faixa de intensidades observada para preservar o sinal de fibras que ocupam uma fração pequena do campo. Uma região constante tem contraste zero. As escalas gaussianas são amostradas entre `max(0.5, minimum_width/2)` e `max(0.5, maximum_width/2)`. Portanto, os controles de espessura orientam a escala do realce, sem constituir estimativas calibradas de diâmetro.
-3. **Segmentação e tratamento da máscara.** A limiarização seleciona o primeiro plano candidato, ou uma máscara binária externa o fornece. O fechamento com disco pode conectar pequenas lacunas, e componentes abaixo da área mínima são removidos. Essas operações podem alterar a topologia antes do rastreamento; sua plausibilidade biológica deve ser inspecionada.
-4. **Mapa de distância e nucleação.** A distância ao fundo da máscara evidencia regiões internas. Máximos locais fornecem sementes, com seleção determinística e uma alternativa para componentes sem semente selecionada. Um skeleton não é utilizado para iniciar ou estender as trajetórias FIRE-inspired.
-5. **Extensão direcional e união.** As trajetórias crescem em duas direções a partir das sementes, buscando máximos locais de distância em perímetros quadrados ao redor da posição atual. As conexões candidatas devem permanecer no primeiro plano. Direção local e deflexão restringem a continuidade; extremidades compatíveis podem ser unidas. Essa é a parte de nucleação/extensão inspirada no FIRE, com escolhas próprias da implementação Python.
-6. **Resolução de duplicatas e trechos compartilhados.** Rastreamentos muito semelhantes são suprimidos. Trechos longos, próximos e aproximadamente paralelos são resolvidos considerando suporte na máscara, direção e continuidade. Uma trajetória conserva o trecho comum; os braços exclusivos restantes podem sobreviver como caminhos separados se cumprirem o comprimento mínimo. Cruzamentos curtos são tratados de maneira diferente de percursos longos duplicados. Trajetórias próximas não são automaticamente unidas apenas por se tocarem. O plugin também examina caminhos ligeiramente deslocados dentro de fibras largas, utilizando a largura local da máscara e a intensidade original. Um vale transversal de intensidade protege estruturas vizinhas resolvidas; uma mudança sustentada de lado protege cruzamentos em ângulo pequeno. Correspondências mais largas exigem um trecho comum mais longo. A trajetória escolhida conserva o segmento comum, e os braços exclusivos são preservados, sujeitos ao filtro de comprimento. Algumas duplicatas ambíguas podem permanecer, sobretudo quando a imagem não resolve as estruturas individuais.
-7. **Filtro de comprimento e divisão dos objetos.** Caminhos menores que o mínimo são rejeitados. As linhas centrais aceitas servem como sementes de uma divisão geodésica com múltiplas origens, restrita aos componentes de primeiro plano que contêm uma trajetória aceita. Distância, mudanças na intensidade original e um termo direcional local governam a atribuição. Cada pixel atribuído recebe um único rótulo; não se introduz uma faixa artificial de exclusão entre objetos. Componentes isolados sem semente aceita permanecem sem atribuição. Em um componente conectado preservado, pixels de um ramo curto rejeitado ainda podem ser atribuídos a outra fibra aceita.
-8. **Medidas e controle de qualidade.** São calculadas geometria das trajetórias, largura baseada na máscara, intensidade das regiões e vizinhança entre centroides. Um esqueleto separado da máscara segmentada fornece a referência da cobertura geométrica. A FFT opcional utiliza a imagem original, independentemente da segmentação dos objetos.
-
-### Por que dividir a partir das linhas centrais inteiras, e não dos centroides?
-
-O centroide é um único ponto e pode ficar distante de partes de uma fibra curva. A linha central inteira representa melhor a extensão da fibra como semente. Intensidade e direção local orientam, então, quais pixels vizinhos pertencem a cada trajetória. Entretanto, uma divisão de pixels não corrige uma identidade de trajetória incorreta: dois caminhos sobre a mesma estrutura precisam ser tratados no rastreamento ou na resolução de trechos compartilhados, e não apenas pela alteração das fronteiras dos objetos.
-
-## Interpretação das saídas
-
-| Saída | Interpretação |
+| Controle e padrão | Como decidir |
 |---|---|
-| Input fiber image | Sinal fornecido ao plugin. |
-| Sato enhancement / FiberEnhanced | Estruturas alongadas realçadas; não é a imagem utilizada para medir intensidade. |
-| Fiber regions / Fibers | Regiões de pixels rotuladas sem sobreposição. Cores semelhantes não estabelecem identidade de rótulo. |
-| Centerlines | Trajetórias aceitas, coloridas pela identidade do objeto. Em um pixel de visualização exatamente compartilhado, uma cor é desenhada; a sobreposição visual sozinha não comprova ausência de caminhos sobrepostos. |
-| FiberSkeleton | Caminhos binários detectados antes do filtro de comprimento mínimo, após o tratamento dos trechos compartilhados. Não é uma imagem de rótulos de objetos. |
-| FiberUncoveredSkeleton | Pixels do esqueleto de referência da máscara a mais de 2 px de uma linha central aceita. |
-| FiberFFTReport / FiberFFTDistribution | Relatório e distribuição de Fourier opcionais para a imagem inteira. Continuam sendo saídas da imagem inteira em Within objects; as medidas FFT por objeto parental são exportadas separadamente. |
+| **Maximum crossing deflection** · 35° em 2D e 3D | Reduza se a linha troca de fibra num cruzamento. Aumente se ela abandona uma curva visível. Reveja outro cruzamento após o ajuste. |
+| **Number of enhancement scales** · 4 | Mais escalas amostram melhor as larguras intermediárias e aumentam o tempo. Com 1, só a largura mínima define a escala. |
+| **Closing radius** · 1 px | Aumentar preenche pequenas lacunas e pode unir vizinhas. Diminuir preserva separações. |
+| **Minimum segmented area** · 10 px² | Elimina componentes pequenos antes do traçado. Um ramo curto ligado a uma rede grande pertence à rede nessa etapa. |
+| **Minimum points for branch direction** · 5 | Mais pontos suavizam irregularidades. Menos pontos acompanham melhor curvas fechadas e também o ruído. A largura local influencia a janela. |
+| **Direction guidance for object boundaries** · 1 | Aumentar favorece a expansão perpendicular à trajetória. Diminuir dá mais peso à distância e à intensidade. Zero desativa a contribuição da direção. |
+| **Lower threshold bound** e **Upper threshold bound** · 0 e 1 | Elevar o piso impede limiares automáticos muito baixos. Reduzir o teto limita os muito altos. Só há efeito se o valor ficar fora desses limites. |
+| **Neighbor search radius** · 30 px | Aumentar inclui mais centroides e reduz o número de fibras isoladas. O raio só afeta as medidas de vizinhança. |
 
-A **cobertura geométrica** é `100 × pixels cobertos do esqueleto de referência / todos os pixels desse esqueleto`, com tolerância fixa de **2 px**. É indefinida quando não existe esqueleto de referência. Não representa a porcentagem de fibras biológicas recuperadas nem a acurácia da segmentação. Uma máscara larga e incorreta pode apresentar cobertura alta. Não divida medidas pela cobertura nem ajuste os parâmetros apenas para maximizá-la. Os 2 px são uma tolerância diagnóstica, não uma distância mínima imposta entre fibras.
+Com exceção do ângulo de desvio, os controles dessa tabela são do fluxo 2D.
 
-O painel de medidas utiliza uma tabela com bordas e colunas **Measurement / Mean–value / Unit**. A contagem abrange todas as fibras aceitas na análise, não apenas a área ampliada. Os contadores de reparos de extremidades/segmentos compartilhados indicam correções algorítmicas, não erros biológicos validados. Quando ativada, a distribuição FFT substitui o painel de configurações.
+## 6. Escolha a medida para sua pergunta
 
-![Resultado representativo do IdentifyFibers](assets/representative.png)
+Com o nome padrão **Fibers**, cada linha de `Fibers.csv` descreve um objeto e cada linha de `Image.csv` resume uma imagem ou um volume. Use `ImageNumber` e `ObjectNumber` juntos para localizar uma fibra. O número do objeto pode mudar entre execuções.
 
-Resultado representativo selecionado para a primeira versão pública. A captura do CellProfiler fornecida pelo usuário mostra 79 objetos, larguras esperadas de 1–4 px, limiarização por Otsu, comprimento mínimo de 15 px e deflexão máxima de 35°. São ajustes do exemplo, não os padrões do plugin nem uma contagem biológica validada. A imagem de origem e o pipeline completo desse exemplo não acompanham o pacote; a captura não constitui um benchmark reproduzível. As evidências de regressão estão documentadas separadamente em [VALIDATION.md](../VALIDATION.md).
+| Pergunta | Coluna 2D | Coluna 3D |
+|---|---|---|
+| Quantos objetos foram aceitos? | `Count_Fibers` | `Count_Fibers` |
+| Quanto mede o caminho ao longo da fibra? | `Fiber_CenterlineLength` em px | `Fiber3D_PathLength_um` em µm |
+| Qual é a distância reta entre as pontas? | `Fiber_EndToEndLength` em px | `Fiber3D_EndToEnd_um` em µm |
+| Quanto a trajetória se aproxima de uma reta? | `Fiber_Straightness` | `Fiber3D_Straightness` |
+| Qual é a largura aparente média? | `Fiber_WidthMean` em px | `Fiber3D_ApparentWidth_um` em µm |
+| Qual é a intensidade média da região? | `Fiber_IntensityMean` | `Fiber3D_IntensityMean` |
+| Quanto sinal foi atribuído à região? | `Fiber_IntensityIntegrated` | `Fiber3D_IntensityIntegrated` |
 
-## Medidas e exportação
+**Comprimento.** No exemplo 2D com Otsu, `FiberSummary_MeanCenterlineLength` vale 45,502 px e `FiberSummary_MeanLength` vale 46,693 px. O segundo resume `Fiber_Length`, o eixo maior da região. Para medir uma curva, use a primeira coluna. Se os pixels forem quadrados, multiplique a trajetória em px pelo tamanho do pixel em µm. Em 3D, `Fiber3D_VoxelPathLength_um` acompanha os passos entre voxels. `Fiber3D_PathLength_um` acompanha a curva suavizada.
 
-| Campo | Definição e interpretação |
-|---|---|
-| `Count_Fibers` | Contagem de objetos aceitos; `Fibers` acompanha o nome escolhido para os objetos. Não corresponde à contagem de fibrilas moleculares de colágeno. |
-| `Fiber_CenterlineLength` | Soma das distâncias ao longo da trajetória, em pixels. O comprimento médio mostrado na tabela utiliza esse campo. |
-| `Fiber_Length` | Comprimento do eixo maior da região final. **Nome legado:** não é o comprimento percorrido por uma fibra curva. `FiberSummary_TotalLength`, `MeanLength`, `MedianLength` e `StdLength` mantêm essa definição de eixo maior. |
-| `Fiber_EndToEndLength` | Distância reta entre as extremidades da trajetória. |
-| `Fiber_Straightness` / `Fiber_Tortuosity` | Razão distância entre extremidades/comprimento do caminho e sua recíproca. Razões indefinidas são exportadas como NaN quando aplicável. |
-| `Fiber_WidthMean`, `WidthMedian`, `WidthMaximum` | Duas vezes a distância ao fundo da máscara ao longo da trajetória, antes da divisão das regiões. Na borda da imagem, o primeiro pixel fora do campo é tratado como fundo. A largura nessa posição descreve a porção visível. Junções ou feixes unidos podem aumentar a estimativa; dividir os pixels dos objetos não corrige essa largura. |
-| `Fiber_Orientation` | Direção principal das coordenadas da trajetória, axial entre 0 e 180°. Horizontal corresponde a 0° e vertical a 90°; o eixo y da imagem cresce para baixo. Fibras curvas recebem uma direção global. |
-| `Fiber_IntensityMean`, `IntensityMaximum`, `IntensityIntegrated` | Sinal de entrada original nos pixels atribuídos à região; a intensidade integrada é sua soma. Em um cruzamento projetado, não é possível separar de maneira única o sinal biológico de cada fibra apenas com essa imagem. |
-| `Fiber_CenterX`, `CenterY` | Centroide da região final, não o ponto médio do caminho traçado. |
-| `Fiber_NearestCentroidDistance` | Distância ao centroide de outra fibra mais próxima no mesmo objeto parental, independentemente do limite de vizinhança; NaN se não houver outra fibra. |
-| `Fiber_NeighborAlignment` / `Fiber_Isolated` | Concordância direcional com vizinhas cujos centroides estão dentro do raio escolhido; isolamento indica ausência dessas vizinhas. O alinhamento de vizinhança não é informado quando indefinido. |
-| `FiberSummary_AlignmentCoefficient` | Resultante axial entre orientações das fibras aceitas: próxima de 1 quando compartilham direção, próxima de 0 quando dispersas ou em populações perpendiculares equilibradas. Todas as fibras têm o mesmo peso, sem ponderação pelo comprimento. |
-| `FiberFFT_Orientation` / `FiberFFT_Alignment` | Orientação axial e alinhamento ponderados pela potência da imagem original na faixa de frequências. Essa ponderação distinta permite diferenças em relação às estatísticas por fibra. |
+**Forma e largura.** A retidão divide a distância entre pontas pelo comprimento da trajetória. Quanto mais perto de 1, mais reta a fibra. Em 2D, `Fiber_Tortuosity` é a razão inversa quando definida. `Fiber_CurvatureMean` e `Fiber_CurvatureMaximum` medem mudanças de direção por unidade de comprimento. São sensíveis à amostragem. A largura deriva da distância ao fundo da máscara antes da divisão em regiões. Cruzamentos, desfoque e feixes podem aumentá-la.
 
-Utilize **MeasureObjectSizeShape** sobre Fibers para obter medidas explícitas de área das regiões. Em Within objects, as exportações também incluem vínculos parentais e contagens de objetos filhos. Áreas e intensidades regionais têm atribuição exclusiva de pixels, mas linhas centrais podem se cruzar, e trajetórias duplicadas persistentes ainda podem introduzir viés nas medidas baseadas em caminhos.
+**Intensidade e tamanho da região.** Cada pixel ou voxel atribuído pertence a um objeto. A intensidade integrada soma o sinal de entrada nesses pontos. Compare aquisições com exposição, ganho e amostragem compatíveis. Para medir área em 2D, aplique **MeasureObjectSizeShape** a **Fibers**. Em 3D, consulte `Fiber3D_Volume_um3`.
 
-## Resolução de problemas
+**Vizinhança em 2D.** `Fiber_NearestCentroidDistance` mede a distância ao centroide mais próximo na mesma região, mesmo fora do raio. `Fiber_Isolated` indica ausência de vizinhos dentro do raio. `Fiber_NeighborAlignment` resume a semelhança de orientação com esses vizinhos.
 
-| Observação | Primeiro exame e ajuste |
-|---|---|
-| Fibras finas desaparecem | Confira o sinal original e a largura mínima; teste escala menor ou limiar ligeiramente mais baixo, se houver suporte no sinal. |
-| Trechos fracos ficam interrompidos | Reduza modestamente o fator Otsu/Li e inspecione a inclusão de fundo. Elevar o comprimento mínimo não reconecta esses trechos. |
-| Fibras próximas formam uma região larga | Confira largura máxima, limiar e fechamento. Teste fechamento 0 antes de assumir que as duas estruturas formam uma fibra. |
-| Uma fibra apresenta duas linhas centrais | Verifique se os caminhos compartilham um trecho longo ou representam duas estruturas resolvidas. O peso direcional das fronteiras não remove trajetórias duplicadas. A verificação automática de identidade agora também examina trechos compartilhados mais largos e vales transversais de intensidade. Se a duplicação persistir, salve imagem original e pipeline exato para reproduzir esse caso específico. |
-| Linhas centrais adequadas, fronteira regional inadequada | Inspecione intensidade original e máscara; depois varie a orientação das fronteiras mantendo o rastreamento fixo. Um cruzamento borrado e não resolvido pode continuar ambíguo. |
-| Muitas detecções pequenas | Distinga fibras curtas reais de ruído; ajuste comprimento mínimo ou área de componentes isolados conforme o problema. |
-| Cobertura baixa | Examine FiberUncoveredSkeleton; procure ramos fracos ausentes, filtro de comprimento restritivo, erros de segmentação e falhas de rastreamento. Não há uma cobertura-alvo universal. |
-| FFT e alinhamento das fibras diferem | Utilizam entradas/ponderações distintas. Confira faixa de frequência, formato da máscara e artefatos antes de interpretar biologicamente a diferença. |
+### Resumos e imagens de saída
 
-### Correção de trajetórias duplicadas com apoio da intensidade
+- Para comprimento total, use `FiberSummary_TotalCenterlineLength` em 2D e `FiberSummary_TotalPathLength_um` em 3D. Com **Within objects**, veja também `Children_Fibers_Count` na tabela das regiões e `Parent_` seguido do nome da região na tabela das fibras.
+- Em 3D, `FiberSummary_MeanObjectIntensity` dá o mesmo peso a cada fibra. `FiberSummary_TotalIntegratedIntensity` soma o sinal de todas as regiões atribuídas. `FiberSummary_TotalVolume_um3` soma os volumes. Sem fibras, os totais são zero e as médias e medianas ficam indefinidas (`NaN`).
+- Examine `Fiber3D_TouchesImageEdge` e `Fiber3D_FallbackTrace`. O primeiro indica contato com a borda da aquisição. O segundo identifica uma rota alternativa. Confira essas trajetórias antes de interpretar comprimentos extremos.
+- Em 2D, `FiberSkeleton` inclui trajetórias anteriores ao filtro de comprimento. Em 3D, mostra as linhas centrais aceitas. O exemplo 2D salva essa imagem. Para guardar também o realce, o diagnóstico ou o relatório, configure **SaveImages** para cada saída.
+- Compare métodos 2D em execuções separadas. Dois módulos no mesmo pipeline podem gravar resumos nas mesmas colunas. Em 3D, nomes personalizados de objetos aparecem como sufixos nos resumos. Use nomes distintos para objetos e imagens.
 
-A comparação anterior de sobreposições parciais utilizava uma distância fixa de 1,5 px entre linhas centrais. Isso podia deixar passar rastreamentos ligeiramente deslocados dentro de uma fibra larga. A nova regra mantém essa comparação estreita e acrescenta uma comparação proporcional à largura, limitada a 4 px. A comparação ampliada exige um trecho comum de pelo menos 12 px e três larguras locais, conexões sustentadas pela máscara, direções compatíveis e correspondência recíproca entre caminhos. Uma queda superior a 20% em relação à extremidade menos intensa do perfil transversal, após suavização leve, impede essa correspondência. É um critério algorítmico de evidência na imagem, não um limite biológico calibrado.
+## 7. Interprete a orientação e o alinhamento
 
-Uma mudança sustentada de lado é tratada como evidência de cruzamento, em vez de duplicata. Sem contraste de intensidade utilizável, a comparação ampliada é desativada. Não há novos controles; os pipelines existentes permanecem compatíveis. A máscara de segmentação não é erodida e não se insere uma faixa de exclusão. A correção atua sobre a identidade das trajetórias antes do filtro habitual de comprimento e da divisão de pixels. Ela não estabelece quantas fibras biológicas existem em um feixe não resolvido ou saturado.
+Imagine duas populações do mesmo tamanho. Uma é horizontal e a outra é vertical. O alinhamento global pode ficar próximo de zero, embora cada população seja bem organizada. Antes de concluir que houve perda de organização, examine a distribuição dos ângulos.
 
-Consulte os [testes controlados e a comparação antes/depois na imagem de microscopia](../VALIDATION.md). Uma contagem menor, isoladamente, não comprova melhora: a revisão também pode preservar um cruzamento que a regra anterior cortava indevidamente.
+**Fibras individuais em 2D.** `Fiber_Orientation` descreve o eixo principal da trajetória. A horizontal corresponde a 0°, a vertical a 90° e o eixo Y cresce para baixo. Como uma fibra não tem uma ponta inicial biológica definida, 0° e 180° representam o mesmo eixo. `FiberSummary_AlignmentCoefficient` dá o mesmo peso a cada orientação válida. O valor se aproxima de 1 quando os eixos concordam. Se as direções se anularem, a média axial e `FiberSummary_OrientationSD` ficam indefinidas.
 
-## Reprodutibilidade e referências
+**Imagem em 2D.** A transformada rápida de Fourier (FFT) estima a orientação a partir da distribuição de potência do sinal original. A linha vermelha do gráfico marca a média axial ponderada. A barra mais alta pode estar em outro ângulo. Nos três testes da seção 2, `FiberFFT_Orientation` foi 58,05° e `FiberFFT_Alignment` foi 0,530. A segmentação mudou, mas a imagem analisada pela FFT permaneceu a mesma.
 
-Registre tamanho do pixel, pré-processamento, nome da imagem de entrada, regiões parentais, versão do plugin, configurações completas do pipeline e sobreposições representativas. Mantenha aquisição e análise comparáveis entre grupos. Utilize dados de imagem originais, não uma captura de tela, ao relatar uma sobreposição não resolvida. Um cruzamento anotado e o arquivo `.cppipe` identificam a falha com maior precisão que uma visão geral isolada.
+A FFT começa desligada em um módulo novo e está ligada nos exemplos 2D. A faixa inicial é 0,02 a 0,45 ciclos por pixel. Aumentar **FFT minimum frequency** reduz a contribuição de variações largas de fundo. Reduzir **FFT maximum frequency** exclui detalhes finos e parte do ruído. Em **Within objects**, as medidas por região são exportadas separadamente. `FiberFFTReport` e `FiberFFTDistribution` continuam mostrando o campo inteiro. Bordas de máscaras podem influenciar a orientação.
 
-**Formulação de Métodos para adaptar:** “As estruturas claras foram analisadas no CellProfiler com o IdentifyFibers [versão], implementação Python independente em 2D que combina realce Sato e rastreamento inspirado no FIRE (Stein et al., 2008). As larguras esperadas foram [valores] px, a segmentação utilizou [método e valores], e trajetórias menores que [valor] px foram excluídas.” Preencha somente os parâmetros efetivamente utilizados; esse modelo não é uma descrição metodológica concluída.
+**Trajetórias em 3D.** `Fiber3D_Azimuth_deg` indica a direção do eixo projetado em XY. `Fiber3D_Inclination_deg` mede a inclinação com sinal em relação a esse plano. Uma fibra paralela a Z tem inclinação de 90° e azimute indefinido. Uma única direção resume a trajetória inteira, mesmo quando ela faz uma curva. Evite calcular a média aritmética dos azimutes.
 
-1. **Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM.** An algorithm for extracting the network geometry of three-dimensional collagen gels. *Journal of Microscopy*. 2008;232(3):463–475. [doi:10.1111/j.1365-2818.2008.02141.x](https://doi.org/10.1111/j.1365-2818.2008.02141.x). Referência original do FIRE; fundamenta a inspiração metodológica, não a validação deste plugin.
-2. **Sato Y, Nakajima S, Shiraga N, Atsumi H, Yoshida S, Koller T, Gerig G, Kikinis R.** Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images. *Medical Image Analysis*. 1998;2(2):143–168. [doi:10.1016/S1361-8415(98)80009-1](https://doi.org/10.1016/S1361-8415(98)80009-1).
+## 8. Entenda o processamento e registre a análise
 
-Copyright e licença originais do FIRE estão preservados em [LICENSE_FIRE.txt](../LICENSE_FIRE.txt); consulte [NOTICE.txt](../NOTICE.txt). O software não é endossado pelos autores originais do FIRE. Os limites conhecidos da validação e as instruções de teste estão em [VALIDATION.md](../VALIDATION.md).
+### Como a imagem vira uma medida
+
+1. **Selecionar o sinal.** O módulo considera a máscara válida e exclui valores não finitos. Em **Within objects**, processa cada região separadamente. Conserva o sinal de entrada para medir intensidade.
+2. **Realçar e segmentar.** O filtro de Sato destaca estruturas alongadas nas larguras escolhidas. O limiar define a máscara. Em 2D, o fechamento e o filtro de área podem modificar a conexão entre os ramos. Uma máscara fornecida pelo usuário substitui a limiarização.
+3. **Traçar os caminhos.** Em 2D, máximos de distância ao fundo fornecem pontos de partida. As trajetórias avançam nas duas direções, seguindo o interior da máscara. Em 3D, o módulo extrai linhas centrais, organiza os ramos em um grafo e avalia a continuidade usando o espaçamento físico entre voxels.
+4. **Resolver encontros.** A direção local ajuda a escolher a continuação em um cruzamento. Em 2D, trajetórias que repetem um trecho longo podem ser divididas para atribuir esse trecho a uma única fibra. No modo Ridge, o perfil de intensidade ajuda a distinguir duas cristas próximas. Sinal saturado ou ausente pode deixar a identidade indeterminada.
+5. **Dividir e medir.** Depois de filtrar por comprimento, as linhas aceitas orientam a divisão da máscara. A distância e as mudanças de intensidade influenciam a fronteira. Em 2D, a direção local também contribui. Um ramo curto rejeitado pode deixar pixels atribuídos à região vizinha se ambos estiverem conectados.
+
+### Dois casos para conferir na imagem original
+
+**Por que uma fibra fraca aparece e outra, igualmente fraca, fica de fora?** Na histerese direcional em 2D, o limiar mais alto identifica possíveis pontos de partida. O mais baixo permite continuar o traçado pelo sinal fraco quando a direção é compatível. Um trecho ligado a uma fibra brilhante pode entrar na máscara enquanto uma fibra isolada com o mesmo brilho fica de fora. Confira as duas situações se o tratamento alterar a intensidade da marcação.
+
+**Como dividir duas fibras curvas que se tocam?** Imagine uma fibra em U. Seu centro geométrico pode cair no espaço vazio entre os braços. Por isso, o módulo usa as linhas centrais inteiras para dividir a região. Se duas linhas parecem seguir juntas, examine a intensidade de lado a lado em vários pontos. Um vale persistente entre dois picos favorece a interpretação de duas fibras. Se o sinal saturar, talvez não seja possível distingui-las.
+
+### Antes de analisar o lote
+
+Repita a inspeção em campos representativos de cada grupo, incluindo os de menor sinal. Salve o pipeline `.cppipe`, a calibração, o canal, o pré-processamento e exemplos das sobreposições. Registre os casos ambíguos. Mantenha os critérios de análise comparáveis entre os grupos.
+
+Se o grupo tratado parecer ter fibras mais curtas, volte às regiões de sinal fraco. Se uma trajetória termina onde a intensidade cai e outra começa logo adiante, a fragmentação ainda pode explicar o resultado. Verifique essas interrupções antes de atribuir o encurtamento ao tratamento.
+
+### Referências
+
+O IdentifyFibers 1.0 é uma implementação independente em Python que combina o realce de Sato com o rastreamento inspirado no FIRE (*Fiber Extraction*). O método original fundamenta a estratégia de rastreamento. A equivalência numérica com o CT-FIRE não foi estabelecida.
+
+- Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). [An algorithm for extracting the network geometry of three-dimensional collagen gels](https://doi.org/10.1111/j.1365-2818.2008.02141.x). *Journal of Microscopy*, 232, 463–475.
+- Sato Y et al. (1998). [Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images](https://doi.org/10.1016/S1361-8415%2898%2980009-1). *Medical Image Analysis*, 2, 143–168.
+
+[Validação e limites](../VALIDATION.md#resultados-e-limites) · [Créditos](../NOTICE.txt) · [Licença do FIRE](../LICENSE_FIRE.txt)
