@@ -27,7 +27,7 @@ Abra um dos pipelines e adicione **somente a imagem da mesma linha** ao módulo 
 
 Esses valores ajudam a conferir a instalação. Antes de usar a sua imagem, meça a largura de uma fibra isolada. Em 3D, confira também o tamanho do pixel e a distância entre planos Z. A calibração da demonstração vale para a pilha de exemplo.
 
-[Limiar em 2D](docs/manual.pt-BR.md#2-escolha-a-escala-e-o-limiar-em-2d) · [Calibração 3D](docs/manual.pt-BR.md#3-calibre-uma-pilha-z) · [Solução de problemas](docs/manual.pt-BR.md#5-corrija-o-problema-que-você-vê) · [Colunas do CSV](docs/manual.pt-BR.md#6-escolha-a-medida-para-sua-pergunta)
+[Limiar em 2D](docs/manual.pt-BR.md#2-escolha-a-escala-e-o-limiar-em-2d) · [Calibração 3D](docs/manual.pt-BR.md#3-calibre-uma-pilha-z) · [Solução de problemas](docs/manual.pt-BR.md#5-corrija-o-problema-que-você-vê) · [Colunas do CSV](docs/manual.pt-BR.md#6-escolha-a-medida-para-sua-pergunta) · [Como citar os modos de histerese](docs/manual.pt-BR.md#como-citar-os-modos-de-histerese)
 
 ## Qual coluna devo usar?
 

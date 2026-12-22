@@ -27,7 +27,7 @@ Abra uno de los pipelines y añada al módulo **Images** solo **la imagen de la 
 
 Estos valores sirven para comprobar la instalación. Antes de analizar su propia imagen, mida la anchura de una fibra aislada. En 3D, compruebe también el tamaño del píxel y la distancia entre planos Z. La calibración del ejemplo corresponde a la pila de demostración.
 
-[Umbral en 2D](docs/manual.es.md#2-elija-la-escala-y-el-umbral-en-2d) · [Calibración 3D](docs/manual.es.md#3-calibre-una-pila-z) · [Solución de problemas](docs/manual.es.md#5-corrija-el-problema-que-observa) · [Columnas del CSV](docs/manual.es.md#6-elija-la-medida-que-responde-a-su-pregunta)
+[Umbral en 2D](docs/manual.es.md#2-elija-la-escala-y-el-umbral-en-2d) · [Calibración 3D](docs/manual.es.md#3-calibre-una-pila-z) · [Solución de problemas](docs/manual.es.md#5-corrija-el-problema-que-observa) · [Columnas del CSV](docs/manual.es.md#6-elija-la-medida-que-responde-a-su-pregunta) · [Cómo citar los modos de histéresis](docs/manual.es.md#cómo-citar-los-modos-de-histéresis)
 
 ## ¿Qué columna debo usar?
 

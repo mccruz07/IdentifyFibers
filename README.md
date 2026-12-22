@@ -27,7 +27,7 @@ Open one pipeline and add **only the image in the same row** to the **Images** m
 
 Use these values to check your installation. Before analyzing your own images, measure the width of an isolated fiber. For 3D images, also check the pixel size and Z spacing. The demo calibration applies to the example stack.
 
-[2D threshold](docs/manual.en.md#2-choose-the-scale-and-threshold-in-2d) · [3D calibration](docs/manual.en.md#3-calibrate-a-z-stack) · [Troubleshooting](docs/manual.en.md#5-troubleshoot-what-you-see) · [CSV columns](docs/manual.en.md#6-choose-the-measurement-that-answers-your-question)
+[2D threshold](docs/manual.en.md#2-choose-the-scale-and-threshold-in-2d) · [3D calibration](docs/manual.en.md#3-calibrate-a-z-stack) · [Troubleshooting](docs/manual.en.md#5-troubleshoot-what-you-see) · [CSV columns](docs/manual.en.md#6-choose-the-measurement-that-answers-your-question) · [How to cite the hysteresis modes](docs/manual.en.md#how-to-cite-the-hysteresis-modes)
 
 ## Which column should I use?
 
