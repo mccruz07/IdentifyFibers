@@ -87,7 +87,7 @@ def response(a, sato, region, settings):
     return result
 
 
-def hysteresis(enhanced, region, settings):
+def hysteresis(enhanced, region, settings, cut_log=None):
     """Propagate upper-class seeds over contiguous above-Otsu support."""
     vals = enhanced[region]
     if not vals.size or np.ptp(vals) == 0:
@@ -105,6 +105,8 @@ def hysteresis(enhanced, region, settings):
         settings.threshold_lower,
         settings.threshold_upper,
     )
+    if cut_log is not None:
+        cut_log.append((float(low), float(high)))
     valid = region & (enhanced > 0)
     return ndi.binary_propagation(
         valid & (enhanced >= high),

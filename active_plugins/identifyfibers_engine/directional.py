@@ -357,7 +357,7 @@ def _supported_seeds(strong, possible, contrast, settings):
     return strong | new[groups]
 
 
-def hysteresis(response, region, settings, source, domain=None, evidence=None):
+def hysteresis(response, region, settings, source, domain=None, evidence=None, cut_log=None):
     """Estimate both thresholds from the ROI. Do not extrapolate past gaps."""
     valid = region & np.isfinite(response) & (response > 0)
     values = response[valid]
@@ -368,6 +368,8 @@ def hysteresis(response, region, settings, source, domain=None, evidence=None):
     low = threshold_otsu(remainder) if remainder.size else high
     low, high = np.clip(np.array([low, high]) * settings.threshold_correction,
                         settings.threshold_lower, settings.threshold_upper)
+    if cut_log is not None:
+        cut_log.append((float(low), float(high)))
     if evidence is not None:
         evidence["low"] = low
     strong = valid & (response >= high)

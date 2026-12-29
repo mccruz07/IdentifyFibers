@@ -4,6 +4,7 @@ The caller passes the original signal separately to the measurement engine.
 No range fitting, normalisation, resampling or reference masks are used here.
 """
 import numpy as np
+from .sampling20 import _xy_ratio
 
 PROBABILITY = "Fiber probability map"
 
@@ -34,22 +35,6 @@ def probability_mask(values, cutoff, domain=None):
         if roi is not None:
             output[k] &= roi
     return output
-
-
-def _xy_ratio(image):
-    # Some 2D providers also return their stack's Z spacing. Only the
-    # lateral ratio matters for a pair of planar images.
-    msg = "Expected finite positive Y and X spacing for signal and probability map."
-    try:
-        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-            lateral = np.asarray(image.spacing, dtype=float)[-2:]
-            ratio = lateral[0] / lateral[1]
-    except (TypeError, IndexError, ValueError) as exc:
-        raise ValueError(msg) from exc
-    if (lateral.shape != (2,) or not np.isfinite(lateral).all() or
-            np.any(lateral <= 0) or not np.isfinite(ratio) or ratio <= 0):
-        raise ValueError(msg)
-    return ratio
 
 
 def external_foreground(module, workspace, image, domain, get_spacing=None):

@@ -1,53 +1,49 @@
-"""IdentifyFibers 1.0.1
-========================
+"""IdentifyFibers 2.0.0rc1
+=======================
 
-Trace bright fibers in a grayscale image or a calibrated Z-stack. Each
-pixel or voxel has one owner at most. Several fibers can still appear
-as one unresolved bundle.
+Trace bright fibers in a grayscale plane or a calibrated Z-stack.
 
 Getting started
 ---------------
 
-* 2D image. Measure an isolated fiber across its width in pixels.
-  Start with Ridge hysteresis. Try transverse support where two peaks
-  merge, and Coherence hysteresis for isolated filaments on grainy
-  backgrounds. Check faint branches after each change.
-* 3D volume. Enable Process as 3D in NamesAndTypes. For 0.25 µm XY
-  sampling and 0.80 µm between planes, set X = 1, Y = 1 and Z = 3.2.
-  Enter 0.25 µm as Y pixel size here. Use your own acquisition values.
-* Fiber probability map. Supply one registered foreground channel in
-  [0, 1]. Keep the original signal as the intensity input.
-* Test Mode can reuse recent Sato responses. Examine the same faint
-  bend, crossing and background after changing a setting.
+* In Test Mode, step through a representative image with Estimate per
+  image. Check a faint end, an isolated fiber and a crossing. A bundle
+  can look like one thick fiber. Run EstimateFiberWidths separately
+  to see where the widths were sampled without tracing.
+* To compare groups with one range, reselect IdentifyFibers after a
+  supported estimate, click Fix last estimate and save the pipeline.
+  Automatic thresholds still adapt to intensity. Set the shortest
+  biologically relevant length yourself. Review FiberSetup in Image
+  for the actual widths and any fallback.
+* In 2D start with Ridge hysteresis. Try transverse support for
+  neighboring peaks or Coherence hysteresis for isolated filaments.
+  Compare Oriented tracks at crossings of thin filaments.
+* For stacks enable Process as 3D in NamesAndTypes. For example,
+  0.25 µm square pixels and 0.80 µm steps give X = 1, Y = 1,
+  Z = 3.2 there and Y pixel size = 0.25 µm here. For rectangular
+  pixels enter the three spacings directly in this module. Check
+  Fiber3D voxel sizes in Image against acquisition records.
 
 Reading the measurements
 ------------------------
 
-* Use Fiber_CenterlineLength (2D, pixels) or Fiber3D_PathLength_um
-  for curved fibers. Fiber_Length is the 2D region's major axis.
-  Width depends on the mask. Check Fiber_TouchesAnalysisEdge or
-  Fiber3D_TouchesAnalysisEdge for clipping.
-* Geometric coverage reports the fraction of the 2D mask skeleton
-  within two pixels of accepted paths. Use FiberUncoveredSkeleton
-  or the optional review image to locate missed segments.
-* Inspect contacts with Fiber_ComponentPathCount above one,
-  Fiber_RidgePairWarning, Fiber_ContactRefined or shared centers.
-  In 3D follow Fiber3D_RejoiningPathCount across adjacent slices.
-* Fiber_StabilityScore measures sensitivity to a 2D threshold change.
-  A reproducible artifact can score 1. Check the original image.
-* Background clearance measures distance to accepted regions.
-  Check how much background remained after boundary censoring.
-* Export measurements with ExportToSpreadsheet. Optional 2D FFT
-  uses the original signal.
+* Export Fiber_CenterlineLength (px) or Fiber3D_PathLength_um for
+  curved paths. Fiber_Length is the 2D region's major axis.
+* Each labeled pixel or voxel belongs to one object. Two paths may
+  still meet. Inspect Fiber_RidgePairWarning or shared centers.
+  In 3D follow both paths on adjacent slices.
+* Geometric coverage measures the fraction of the 2D mask skeleton
+  within two pixels of accepted paths. Check FiberUncoveredSkeleton.
+  Fiber_StabilityScore tests sensitivity to a threshold change.
+  A reproducible artifact can score 1.
 
 Manuals and attribution
 -----------------------
 
 See docs/manual.en.md, docs/manual.pt-BR.md or docs/manual.es.md.
-For thin, isolated 2D filaments that cross, try Oriented tracks. This experimental detector measures different directions at the same pixel. Inspect the shared centers in the review image and compare with Coherence hysteresis.
-
-The default in this independent Python plugin combines Sato enhancement with tracing based
-on FIRE (Fiber Extraction). It runs without MATLAB.
+The default uses Sato enhancement with tracing based on FIRE (Fiber
+Extraction). This independent Python implementation requires no MATLAB
+or trained model.
 
 Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008).
 An algorithm for extracting the network geometry of three-dimensional collagen
@@ -397,7 +393,16 @@ class IdentifyFibers(Module):
             binary = thresholded.pixel_data
         elif self.threshold_method.value == PROBABILITY:
             binary, analysis_mask = external_foreground(self, workspace, input_image, analysis_mask)
-        result = analyze_fibers(input_image.pixel_data, labels, analysis_mask, settings, segmentation_mask=binary)
+        run_setup = None
+        if hasattr(self, "width_mode"):
+            from . import setup20
+            run_setup = setup20.prepare(self, workspace, input_image, analysis_mask, labels, None, settings)
+        if run_setup is not None:
+            settings = run_setup.cfg
+        result = analyze_fibers(
+            input_image.pixel_data, labels, analysis_mask, settings, segmentation_mask=binary,
+            cut_log=run_setup.cuts if run_setup is not None else None,
+        )
         measure_neighbors(result.fibers, self.neighbor_radius.value)
         objects = Objects()
         objects.segmented = result.label_image
@@ -466,6 +471,8 @@ class IdentifyFibers(Module):
             workspace.display_data.dimensions = input_image.dimensions
             workspace.display_data.summary_rows = self._make_summary_rows(result.fibers)
             workspace.display_data.setting_rows = self._make_setting_rows()
+        if run_setup is not None:
+            setup20.record(self, workspace, run_setup, suffix)
 
     @staticmethod
     def _linear_statistics(values):
@@ -574,35 +581,47 @@ class IdentifyFibers(Module):
         }
 
     def display(self, workspace, figure):
-        """Two-row overview with native text and FFT axes (no raster scaling)."""
+        """Keep the images usable in CellProfiler's default 640 × 480 window."""
+        import textwrap
+
         data = workspace.display_data
         figure.set_subplots((3, 2), dimensions=data.dimensions)
-        original_axes = figure.subplot_imshow_grayscale(
+        original = figure.subplot_imshow_grayscale(
             0, 0, data.input_image, title="Input fiber image")
-        figure.subplot_imshow_grayscale(
+        response = figure.subplot_imshow_grayscale(
             1, 0, data.enhanced, title=getattr(data, "enhancement_title", "Sato enhancement"),
-            sharexy=original_axes)
-        figure.subplot_imshow_color(
+            sharexy=original)
+        labels = figure.subplot_imshow_color(
             2, 0, data.fiber_overlay, title=f"Fiber regions (n={data.fiber_count})",
-            sharexy=original_axes)
-        figure.subplot_imshow_color(
-            0, 1, data.centerline_overlay, title="Centerlines", sharexy=original_axes)
+            sharexy=original)
+        paths = figure.subplot_imshow_color(
+            0, 1, data.centerline_overlay, title="Centerlines", sharexy=original)
         ax = figure.subplot(1, 1)
+        width, height = ax.figure.get_size_inches()
+        compact = width < 11 or height < 5.5
+        small = width < 6 or height < 3.9
+        note_size = 6.5 if small else 7.5 if compact else 8
+        if compact:
+            for panel in (original, response, labels, paths):
+                panel.title.set_fontsize(8 if small else 9)
+                panel.title.set_text(textwrap.fill(panel.get_title(), 21))
+                panel.tick_params(labelsize=7, pad=1, length=2)
         ax.set_axis_off()
-        ax.set_title("Fiber measurements", fontsize=11)
-        short_labels = {"Centerline length": "Mean path length",
+        ax.set_title("Fiber measurements", fontsize=9 if compact else 11)
+        short_labels = {"Centerline length": "Mean path" if compact else "Mean path length",
                         "Mean fiber width": "Mean width",
-                        "Fiber orientation (axial)": "Axial orientation",
+                        "Fiber orientation (axial)": "Axial angle" if compact else "Axial orientation",
                         "Axial alignment coefficient": "Alignment"}
-        table_rows = [[short_labels.get(label, label), value,
-                       {"pixels": "px", "degrees": "deg"}.get(unit, unit)]
+        units = {"pixels": "px", "degrees": "deg", "objects": "n" if compact else "objects"}
+        table_rows = [[short_labels.get(label, label), value, units.get(unit, unit)]
                       for label, value, unit in data.summary_rows]
         table = ax.table(cellText=table_rows,
-                         colLabels=["Measurement", "Mean / value", "Unit"],
-                         colWidths=[.50, .30, .20], cellLoc="left",
-                         bbox=[0., .26, 1., .64])
+                         colLabels=["Metric", "Value", "Unit"] if compact else
+                                   ["Measurement", "Mean / value", "Unit"],
+                         colWidths=[.48, .34, .18] if compact else [.50, .30, .20],
+                         cellLoc="left", bbox=[0., .32, 1., .64] if compact else [0., .26, 1., .64])
         table.auto_set_font_size(False)
-        table.set_fontsize(9)
+        table.set_fontsize(6 if small else 7.5 if compact else 9)
         for (row, col), cell in table.get_celld().items():
             cell.set_edgecolor("0.65")
             cell.set_linewidth(.6)
@@ -618,20 +637,43 @@ class IdentifyFibers(Module):
         contrast = getattr(data, "assigned_contrast", float("nan"))
         text = f"{contrast:.1f}%" if np.isfinite(contrast) else "n/a"
         coverage_text = f"{coverage:.1f}%" if np.isfinite(coverage) else "n/a"
-        ax.text(.01, .20, f"Geometric coverage (2 px): {coverage_text}\n"
-                f"Assigned contrast: {text}   Review: {getattr(data, 'junction_paths', 0)} paths\n"
-                f"Shared traces resolved (tails / segments): "
-                f"{getattr(data, 'resolved_shared_tails', 0)} / {getattr(data, 'resolved_shared_segments', 0)}",
-                transform=ax.transAxes, fontsize=8, color="0.35", va="top")
+        review = getattr(data, "junction_paths", 0)
+        tails = getattr(data, "resolved_shared_tails", 0)
+        spans = getattr(data, "resolved_shared_segments", 0)
+        if compact:
+            resolved = "Tails / spans" if small else "Resolved tails / spans"
+            qc = (f"Coverage (2 px)  {coverage_text}\n"
+                  f"Assigned contrast  {text}\n"
+                  f"Review  {review} paths\n"
+                  f"{resolved}  {tails} / {spans}")
+        else:
+            qc = (f"Geometric coverage (2 px): {coverage_text}\n"
+                  f"Assigned contrast: {text}   Review: {review} paths\n"
+                  f"Shared traces resolved (tails / segments): {tails} / {spans}")
+        # Long text must not shrink all three image columns in constrained_layout.
+        ax.text(.01, .28 if compact else .20, qc, transform=ax.transAxes,
+                fontsize=note_size, color="0.30", va="top",
+                linespacing=1.05, in_layout=False)
         ax = figure.subplot(2, 1)
         if data.fft_values is not None:
-            draw_distribution(ax, *data.fft_values, fontsize=9)
+            draw_distribution(ax, *data.fft_values, fontsize=7 if compact else 9)
         else:
             ax.set_axis_off()
-            ax.set_title("Analysis settings", fontsize=11)
-            for index, (key, value) in enumerate(data.setting_rows):
-                ax.text(0, .9 - .12 * index, f"{key}: {value}", transform=ax.transAxes, fontsize=9)
-
+            ax.set_title("Analysis settings", fontsize=9 if compact else 11)
+            limit = max(21, int(width * (3.9 if compact else 4.2)))
+            rows = []
+            for key, value in data.setting_rows:
+                text = f"{key}: {value}"
+                if len(text) > limit and len(value) <= limit:
+                    rows.append(f"{key}:\n{value}")
+                else:
+                    rows.append(textwrap.fill(text, limit, break_on_hyphens=False))
+            step = .94 / max(8, sum(row.count("\n") + 1 for row in rows))
+            y = .97
+            for row in rows:
+                ax.text(.01, y, row, transform=ax.transAxes, fontsize=6.5 if small else 8 if compact else 9,
+                        va="top", linespacing=1.05, in_layout=False)
+                y -= step * (row.count("\n") + 1)
 
     def _add_measurements(self, workspace, result, suffix):
         measurements = workspace.measurements

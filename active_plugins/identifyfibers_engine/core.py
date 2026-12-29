@@ -275,6 +275,11 @@ def _contrast_image(image, mask, settings):
 
 def _enhance(image: np.ndarray, mask: np.ndarray, settings: FiberSettings, signal=None) -> np.ndarray:
     normalized = _contrast_image(image, mask, settings) if signal is None else signal
+    # A constant ROI carries no ridge signal. Inverting a zero image before
+    # zero-padded Gaussian smoothing would create a false acquisition edge
+    # and could report thresholds even on a blank field.
+    if not np.any(normalized):
+        return normalized
     if settings.threshold_method == "ridge hysteresis":
         # A square-root transform stabilizes count-dependent variance.
         # It is for ridge detection only. Keep measurements in input units.
@@ -290,7 +295,7 @@ def _enhance(image: np.ndarray, mask: np.ndarray, settings: FiberSettings, signa
     return response
 
 
-def _segment(enhanced: np.ndarray, region: np.ndarray, settings: FiberSettings, source=None, evidence=None, signal=None) -> np.ndarray:
+def _segment(enhanced: np.ndarray, region: np.ndarray, settings: FiberSettings, source=None, evidence=None, signal=None, cut_log=None) -> np.ndarray:
     if settings.threshold_method in ("directional hysteresis", "ridge hysteresis"):
         from .directional import hysteresis, foreground_support, _ridge_support
         if source is None:
@@ -308,7 +313,7 @@ def _segment(enhanced: np.ndarray, region: np.ndarray, settings: FiberSettings, 
                 del background
             del foreground
         # Closing cannot introduce a bridge through an observed dark valley.
-        return _clean_mask(hysteresis(enhanced, region, settings, source, domain, evidence), domain, settings)
+        return _clean_mask(hysteresis(enhanced, region, settings, source, domain, evidence, cut_log), domain, settings)
     values = enhanced[region]
     values = values[np.isfinite(values)]
     if values.size == 0 or np.max(values) <= 0:
@@ -324,6 +329,8 @@ def _segment(enhanced: np.ndarray, region: np.ndarray, settings: FiberSettings, 
     else:
         threshold = settings.threshold_value
     threshold = float(np.clip(threshold * settings.threshold_correction, settings.threshold_lower, settings.threshold_upper))
+    if cut_log is not None:
+        cut_log.append((float(threshold), float(threshold)))
     binary = region & (enhanced >= threshold) & (enhanced > 0)
     return _clean_mask(binary, region, settings)
 
@@ -830,12 +837,15 @@ def analyze_fibers(
     mask: Optional[np.ndarray] = None,
     settings: Optional[FiberSettings] = None,
     segmentation_mask: Optional[np.ndarray] = None,
+    cut_log=None,
 ) -> FiberAnalysisResult:
     """Identify and measure fibers in a whole image or within labeled objects.
 
     When ``labels`` is supplied, every positive label is processed separately.
     Fibers crossing a parent boundary are clipped at that boundary. If labels
     is omitted, the valid mask is treated as one parent region with identifier 0.
+    A supplied cut_log list receives the actual (low, high) normalized
+    response cutoffs in each region where thresholds are computed.
     """
 
     settings = settings or FiberSettings()
@@ -936,7 +946,7 @@ def analyze_fibers(
         if oriented:
             from .tracks12 import trace
             enhanced, binary, paths, skipped = trace(
-                _contrast_image(image, region, settings), region, settings
+                _contrast_image(image, region, settings), region, settings, cut_log=cut_log
             )
             crowded += skipped
             evidence = None
@@ -950,14 +960,14 @@ def analyze_fibers(
             evidence = None
             if coherent:
                 enhanced = coherence.response(signal, enhanced, region, settings)
-                binary = _clean_mask(coherence.hysteresis(enhanced, region, settings), region, settings)
+                binary = _clean_mask(coherence.hysteresis(enhanced, region, settings, cut_log=cut_log), region, settings)
                 contrast_input = signal
                 noise = coherence.fluctuation(signal, region) if binary.any() else 0.
             elif segmentation_mask is None:
                 if transverse or (settings.tracing_method == "fire2d" and settings.reconstruct_crossings
                                   and settings.threshold_method == "ridge hysteresis"):
                     evidence = {}
-                binary = _segment(enhanced, region, settings, image, evidence, signal)
+                binary = _segment(enhanced, region, settings, image, evidence, signal, cut_log)
                 if transverse:
                     from .planar_transverse import refine as transverse_support
                     binary = transverse_support(binary, enhanced, region, settings, evidence)

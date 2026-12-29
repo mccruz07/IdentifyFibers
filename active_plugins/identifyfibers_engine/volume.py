@@ -633,7 +633,8 @@ def _rejoining_counts(paths):
     return counts
 
 
-def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binary=None):
+def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binary=None, cut_log=None):
+    """Optionally record normalized (low, high) cutoffs in cut_log for each evaluated ROI."""
     image = np.asarray(image)
     settings = settings or Settings3D()
     spacing = np.asarray(spacing, float)
@@ -736,6 +737,9 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                     low = threshold_otsu(weak) * settings.correction
                     allowed = roi & (response > 0) & (response >= low)
                 del weak
+            if cut_log is not None:
+                upper = float(high * settings.correction)
+                cut_log.append((float(low) if allowed is not None else upper, upper))
             del positives, response
             if foreground.any() and settings.ridge_hysteresis:
                 if not spatial_support(detection, roi):

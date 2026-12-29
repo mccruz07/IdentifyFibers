@@ -106,7 +106,8 @@ def schema(m, pipeline):
     if can_audit(m) and m.audit_stability.value:
         rows.extend((m.output_objects.value, "Fiber", k, COLTYPE_FLOAT) for k in STABILITY)
         rows.append(("Image", "FiberEvidence", "ThresholdChangePct" + suffix, COLTYPE_FLOAT))
-    return rows
+    from . import setup20
+    return rows + setup20.schema(m, vol, suffix)
 
 
 def review_image(result):

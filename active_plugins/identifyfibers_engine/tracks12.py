@@ -115,7 +115,7 @@ def _cutoffs(v, cfg):
     return np.clip(cuts * cfg.threshold_correction, cfg.threshold_lower, cfg.threshold_upper)
 
 
-def _detect(image, roi, cfg, tile=None):
+def _detect(image, roi, cfg, tile=None, cut_log=None):
     """Bound angular memory. All tiles share thresholds and a single graph."""
     width, fine, axial, dirs = geometry(cfg)
     pad = int(np.ceil(4 * axial))
@@ -150,6 +150,8 @@ def _detect(image, roi, cfg, tile=None):
         return enhanced, area, np.empty((0, 7)), 0., width
     enhanced /= scale
     low, high = _cutoffs(enhanced[roi], cfg)
+    if cut_log is not None:
+        cut_log.append((float(low), float(high)))
     area = (enhanced > 0) & (enhanced >= low) & roi
     candidates = []
     for target, outer, inside in windows():
@@ -413,8 +415,8 @@ def _empty_strips(image):
             ndi.minimum_filter1d(empty, 3, axis=1))
 
 
-def trace(image, roi, cfg):
-    enhanced, support, p, upper, width = _detect(np.sqrt(image), roi, cfg)
+def trace(image, roi, cfg, cut_log=None):
+    enhanced, support, p, upper, width = _detect(np.sqrt(image), roi, cfg, cut_log=cut_log)
     if not len(p):
         return enhanced, np.zeros_like(roi), [], 0
     blank = _empty_strips(image)
