@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentifyFibers 1.0.1 · CellProfiler 4.2.8 · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="index.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="index.pt-BR.html">PT</a><a hreflang="es" lang="es" title="Español" href="index.es.html">ES</a></nav></div></header>
+<main><div class="layout"><aside><small>IdentifyFibers</small><a href="index.pt-BR.html">Português</a><a href="index.html">English</a><a href="index.es.html">Español</a><hr><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></aside><article><h1 id="identifyfibers-101--cellprofiler-428">IdentifyFibers 1.0.1 · CellProfiler 4.2.8</h1>
+<p><a href="read-VALIDATION.html#português">Português</a> · <a href="read-VALIDATION.html#english">English</a> · <a href="read-VALIDATION.html#español">Español</a> · <a href="read-VALIDATION.html#commands">Commands</a></p>
+<p><a href="read-examples-Tracks-README.html">IRM 000 · Oriented tracks · 80 objects / objetos</a></p>
+<h2 id="português">Português</h2>
+<p>Comece com os <a href="read-examples-Workflow11-README.html#português">três controles de instalação</a>. Depois abra o <a href="read-examples-IRM-README.html#português">campo de microtúbulos</a>. O pipeline fornecido detecta 71 objetos. A anotação contém 65 máscaras. Essas contagens, isoladamente, não avaliam a correspondência de cada fibra. Para isso, usamos o Dice por instância com pareamento um a um.</p>
+<p>Na avaliação de 66 campos, o Dice individual médio foi 0,566 com Oriented tracks, 0,548 com Coherence e 0,191 com Ridge. O resultado depende da modalidade e da estrutura observada. Revise as regiões e os eixos ao mesmo tempo. Uma região com escore de estabilidade 1 pode estar fora das anotações. <a href="read-RELATORIO.html">Ver resultados e restrições</a></p>
+<p>Executamos o CellProfiler 4.2.8 em Linux. A auditoria recebida para macOS descreve a RC11. Os aplicativos nativos do macOS e do Windows ainda precisam de verificação com a 1.0.1. Compare as mesmas colunas e unidades antes de combinar dados obtidos em sistemas diferentes.</p>
+<h2 id="english">English</h2>
+<p>Start with the <a href="read-examples-Workflow11-README.html#english">three installation checks</a>, then open the <a href="read-examples-IRM-README.html#english">microtubule field</a>. The supplied pipeline detects 71 objects. There are 65 reference masks. Counts alone cannot establish which trace belongs to which fiber. We used one-to-one instance Dice for that question.</p>
+<p>Over 66 fields, mean instance Dice was 0.566 for Oriented tracks, 0.548 for Coherence and 0.191 for Ridge. The choice depends on the imaging modality and the structures. Check regions and centerlines together. A perfectly stable region can still miss all annotations. <a href="read-RELATORIO.html">Results and limitations in Portuguese</a></p>
+<p>We ran CellProfiler 4.2.8 on Linux. The separate native Mac audit covers RC11. Native macOS and Windows applications still need verification for 1.0.1. Compare the same columns and units before pooling data across systems.</p>
+<h2 id="español">Español</h2>
+<p>Empiece con las <a href="read-examples-Workflow11-README.html#español">tres pruebas de instalación</a> y abra el <a href="read-examples-IRM-README.html#español">campo de microtúbulos</a>. El pipeline detecta 71 objetos. La referencia contiene 65 máscaras. El recuento por sí solo no establece la identidad. Usamos el índice de Dice por instancia con correspondencia uno a uno.</p>
+<p>En 66 campos, el Dice individual medio fue de 0,566 con Oriented tracks, 0,548 con Coherence y de 0,191 con Ridge. La elección depende de la modalidad y de las estructuras observadas. Revise a la vez las regiones y los ejes. Una región con estabilidad 1 puede quedar fuera de las anotaciones. <a href="read-RELATORIO.html">Resultados y limitaciones en portugués</a></p>
+<p>Ejecutamos CellProfiler 4.2.8 en Linux. La auditoría recibida para Mac corresponde a la RC11. Falta verificar la versión 1.0.1 en las aplicaciones nativas de macOS y Windows. Compare las mismas columnas y unidades antes de agrupar datos de distintos sistemas.</p>
+<h2 id="release-checks--101">Release checks · 1.0.1</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Linux x86-64</th>
+<th style="text-align:right">Passed</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CellProfiler 4.2.8, Python 3.8.18</td>
+<td style="text-align:right">1,544</td>
+<td><code>skimage.graph</code> blocked</td>
+</tr>
+<tr>
+<td>CellProfiler 4.2.8, Python 3.9.25</td>
+<td style="text-align:right">1,544</td>
+<td>Standard imports</td>
+</tr>
+<tr>
+<td>Python 3.12, NumPy 1.26.4</td>
+<td style="text-align:right">1,420</td>
+<td>65 application-dependent tests skipped</td>
+</tr>
+<tr>
+<td>Python 3.12, NumPy 2.3.5</td>
+<td style="text-align:right">1,420</td>
+<td>65 application-dependent tests skipped</td>
+</tr>
+</tbody>
+</table></div>
+<p>These suites share tests. Each CellProfiler environment also ran 22 bundled workflows and one pipeline with two external gel inputs. The checker recorded 23 completed cases in each environment. We compared the fiber tables to the RC12 exports. The optional sensitivity workflow over 66 IRM fields checked 5,289 entries on 1,763 objects. The 89 undefined ranges are retained. They indicate missing correspondence. See <a href="read-verification-README.html">release records</a>.</p>
+<p>In the separate validation archive, the reruns match RC12 on 66 annotated microtubule fields in three modes, 12,641 skin patches in Oriented tracks and 25 DIADEM volumes or subvolumes in four configurations. The comparison omits elapsed times. These repeat runs test reproducibility. We had already examined these data during development. See the archived report for biological accuracy and the limitations by sample type.</p>
+<p>An equal count can hide switched identities. A comparison by object number can also overstate a numerical difference after renumbering. Inspect the overlays and match objects spatially before interpreting discrepancies. Mean width is apparent width and the assignment of a pixel to one region does not prove a unique biological identity.</p>
+<h2 id="commands">Commands</h2>
+<p>Extract the package first. Run the command from its top-level folder. Each launcher checks Otsu 2D, Ridge 2D and Continuity 3D. The Linux reference counts are <strong>105, 225 and 3</strong>. Both launchers accept an explicit executable. They use the installed application without a separate Python installation.</p>
+<h3 id="macos--cellprofilerapp">macOS · CellProfiler.app</h3>
+<pre><code class="language-bash">bash tools/check_app.sh
+</code></pre>
+<p>If the application is elsewhere, pass its path as the first argument. Both <code>cp</code> and <code>MacOS/cp</code> are supported as bundle executable names.</p>
+<h3 id="windows--powershell">Windows · PowerShell</h3>
+<pre><code class="language-powershell">.\tools\check_app.ps1 -Executable 'C:\Program Files\CellProfiler\CellProfiler.exe'
+</code></pre>
+<p>Use the actual executable path on your computer. If local policy blocks scripts, open the examples directly in CellProfiler.</p>
+<h3 id="linux--bash">Linux · Bash</h3>
+<pre><code class="language-bash">bash tools/check_app.sh &quot;$(command -v cellprofiler)&quot;
+</code></pre>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Exit · Código</th>
+<th>English</th>
+<th>Português</th>
+<th>Español</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Three object tables match Linux</td>
+<td>Três tabelas iguais às do Linux</td>
+<td>Tres tablas iguales a las de Linux</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Inspect logs, counts and files</td>
+<td>Confira registros, contagens e arquivos</td>
+<td>Revise registros, recuentos y archivos</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Same counts, CSV bytes differ</td>
+<td>Contagens iguais, CSV diferente</td>
+<td>Recuentos iguales, CSV diferente</td>
+</tr>
+</tbody>
+</table></div>
+<p>For code 2, use <code>python3 tools/compare_exports.py</code> with the output directory printed by the command. Keep both CSVs. The Otsu mean <strong>centerline</strong> length on Linux is about 45.502 px. The Mac result reported for RC11 was 45.547 px. Do not substitute major-axis length or assume that all discrepancies are rounding errors.</p>
+<h3 id="additional-checks-for-developers">Additional checks for developers</h3>
+<p>Use a Python environment with CellProfiler 4.2.8 and the test tools. Set a new output directory for each command. The last two scripts also accept <code>--executable</code> followed by a path to an installed application. Optional tools for validation are separate from the plugin.</p>
+<pre><code class="language-bash">python verify_package.py
+python -m pytest -q -rs
+python tools/check_pipelines.py demo-output --strict-hashes
+python tools/check_options.py . checks-output --strict
+python tools/check_workflow11.py workflow-output
+</code></pre>
+<p>The nine demo pipelines use bundled inputs. For the tenth, give <code>--gels</code> the directory containing the sources in <a href="files/demo/gel_sources.json" download>gel_sources.json</a>. The 3D gels have no reference tracing. They test execution and numerical repeatability. The eight <a href="read-examples-Checks-README.html">paired workflows</a> exercise settings inherited from RC10.</p>
+<h3 id="complete-local-check--verificação-completa--verificación-completa">Complete local check · Verificação completa · Verificación completa</h3>
+<p>Se houver um interpretador Python 3.8 ou posterior no computador, use uma das linhas abaixo dentro da pasta descompactada. O script utiliza somente a biblioteca padrão e chama o executável instalado em cada ensaio. As três verificações rápidas descritas acima continuam disponíveis mesmo sem Python separado.</p>
+<p>If you have Python 3.8 or later, use one command below. The standard-library checker runs your installed CellProfiler. Append <code>--gels &lt;directory&gt;</code> to include the two external images in an extra pipeline.</p>
+<p>Con Python 3.8 o posterior, elija la línea que corresponda a su sistema. El script utiliza la biblioteca estándar y ejecuta la aplicación instalada. Utilice un directorio nuevo para cada prueba.</p>
+<pre><code class="language-bash"># macOS
+python3 tools/check_native.py check-101 --executable /Applications/CellProfiler.app
+# Linux
+python3 tools/check_native.py check-101 --executable &quot;$(command -v cellprofiler)&quot;
+</code></pre>
+<pre><code class="language-powershell"># Windows
+py -3 tools\check_native.py check-101 --executable 'C:\Program Files\CellProfiler\CellProfiler.exe'
+</code></pre>
+<p>The checker verifies the plugin manifest, nine demo pipelines, two annotated IRM controls, eight paired examples and three workflows for probability maps and sensitivity. Inspect <code>check-101/native_results.json</code> for the system, counts, hashes and completion flag. Check the per-pipeline logs to confirm the version of the installed application. A complete run covers 22 pipelines, or 23 with the gel inputs. Exit 2 flags byte differences in demo object tables for review. Exit 1 indicates a failed check. The JSON file is local. No report or image is submitted.</p>
+</article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

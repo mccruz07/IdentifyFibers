@@ -1,4 +1,4 @@
-"""Build seven CellProfiler 4.2.8 pipelines and the synthetic OME-TIFF.
+"""Build ten CellProfiler 4.2.8 pipelines and the synthetic OME-TIFF.
 
 Run with --output-dir PATH to stage the examples elsewhere. An existing
 phantom is kept unless --rebuild-phantom is requested. The Rossen workflow
@@ -34,12 +34,15 @@ PLANAR_MODES = {
     "demo": "Otsu",
     "hysteresis": "Directional hysteresis",
     "ridge": "Ridge hysteresis",
+    "contact": "Ridge + contact check",
+    "transverse": "Ridge + transverse support",
 }
 VOLUME_MODES = {
     "demo": "Sato + Otsu",
     "hysteresis": "Sato + hysteresis",
     "ridge": "Sato + ridge hysteresis",
     "gel_Rossen": "Sato + ridge hysteresis",
+    "continuity": "Sato + continuity",
 }
 
 
@@ -96,6 +99,9 @@ def build_pipeline(output_dir, volume, variant):
     # Z/Y ratio for the gel stack through the public text representation.
     nt.z.value_text = str(z / y if volume else 1.0)
     mod = IdentifyFibers()
+    # Pin even the inactive controls of the archived example pipelines.
+    mod.threshold_method.value = PLANAR_MODES["demo"]
+    mod.vol_seg.value = VOLUME_MODES["demo"]
     mod.show_window = True
     mod.workflow.value = mod.VOLUME if volume else "2D image"
     mod.use_fft.value = not volume

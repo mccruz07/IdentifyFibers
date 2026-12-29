@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentifyFibers · 1.0.1 · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="index.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="index.pt-BR.html">PT</a><a hreflang="es" lang="es" title="Español" href="index.es.html">ES</a></nav></div></header>
+<main><div class="layout"><aside><small>IdentifyFibers</small><a href="index.pt-BR.html">Português</a><a href="index.html">English</a><a href="index.es.html">Español</a><hr><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></aside><article><h1 id="identifyfibers--101">IdentifyFibers · 1.0.1</h1>
+<p><a href="read-examples-Workflow11-README.html#português">Português</a> · <a href="read-examples-Workflow11-README.html#english">English</a> · <a href="read-examples-Workflow11-README.html#español">Español</a></p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pipeline</th>
+<th>Entrada · Input</th>
+<th style="text-align:right">Objetos · Objects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="files/examples/Workflow11/2D/Probability.cppipe" download>2D · Probability</a></td>
+<td><a href="downloads/examples-Workflow11-2D-input.zip" download>2D/input</a></td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><a href="files/examples/Workflow11/2D/Sensitivity.cppipe" download>2D · Sensitivity</a></td>
+<td><a href="downloads/examples-Workflow11-2D-input.zip" download>2D/input</a></td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><a href="files/examples/Workflow11/3D/Probability.cppipe" download>3D · Probability</a></td>
+<td><a href="downloads/examples-Workflow11-3D-input.zip" download>3D/input</a></td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="português">Português</h2>
+<p>Abra um pipeline no CellProfiler 4.2.8. Em <strong>Images</strong>, arraste os dois TIFFs da pasta de entrada correspondente. Escolha uma pasta de saída vazia para cada execução. Use <strong>Analyze Images</strong> para gravar as tabelas. As imagens são simulações com duas fibras de intensidades diferentes. Não é preciso instalar um classificador.</p>
+<p><strong>Probability.</strong> O canal <code>FiberScore</code> identifica as fibras. A intensidade vem de <code>FiberSignal</code>. Com corte 0,5, confira se os dois objetos têm intensidades médias próximas de 0,255 e 0,672. A primeira fibra é mais escura que o corte aplicado ao outro canal. Esse é o controle que permite perceber uma troca de canais. O corte de probabilidade não atua sobre o sinal original.</p>
+<p><strong>Sensitivity.</strong> No exemplo 2D, os dois objetos permanecem iguais nas variações de 5%. Confira em <code>Fibers.csv</code> o escore 1 e a amplitude 0 px. Veja a imagem RGB gravada com o sufixo <code>_Review</code>. As medidas de espaço ficam em <code>Image.csv</code>. Estes arquivos verificam o funcionamento do plugin. Para avaliar fibras biológicas, confira campos anotados. <a href="index.pt-BR.html">Manual</a></p>
+<h2 id="english">English</h2>
+<p>Open one pipeline in CellProfiler 4.2.8. Drag both TIFFs from the matching input folder into <strong>Images</strong>. Choose a fresh output folder for each run. Use <strong>Analyze Images</strong> to write the tables. The simulated fibers differ in brightness. No classifier installation is required.</p>
+<p><strong>Probability.</strong> The <code>FiberScore</code> channel locates the fibers. Intensity comes from <code>FiberSignal</code>. With the probability cutoff at 0.5, expect two mean intensities near 0.255 and 0.672. The first fiber is dimmer than the cutoff used on the other channel. This check helps detect a channel mix-up. The cutoff does not apply to the original signal.</p>
+<p><strong>Sensitivity.</strong> Both 2D regions stay unchanged under the 5% perturbations. Check for scores of 1 and ranges of 0 px in <code>Fibers.csv</code>. Open the RGB image ending in <code>_Review</code>. The space measurements appear in <code>Image.csv</code>. These examples verify operation. Assess biological performance on annotated fields. <a href="index.html">Manual</a></p>
+<h2 id="español">Español</h2>
+<p>Abra un pipeline en CellProfiler 4.2.8. Arrastre los dos TIFF de la carpeta correspondiente a <strong>Images</strong>. Use una carpeta de salida vacía para cada ejecución. Seleccione <strong>Analyze Images</strong> para guardar las tablas. Las fibras simuladas tienen intensidades distintas. No se necesita instalar un clasificador.</p>
+<p><strong>Probability.</strong> El canal <code>FiberScore</code> localiza las fibras. La intensidad procede de <code>FiberSignal</code>. Con un umbral de probabilidad de 0,5, las dos intensidades medias deben aproximarse a 0,255 y 0,672. La primera fibra es más tenue que el umbral aplicado al otro canal. Este control permite detectar un intercambio de canales. El umbral no se aplica a la señal original.</p>
+<p><strong>Sensitivity.</strong> Las dos regiones 2D se mantienen al variar el factor un 5 %. En <code>Fibers.csv</code>, compruebe que los índices valen 1 y los intervalos son de 0 px. Abra la imagen RGB con sufijo <code>_Review</code>. Las medidas del espacio aparecen en <code>Image.csv</code>. Estos archivos verifican el funcionamiento. Evalúe el rendimiento biológico con campos anotados. <a href="index.es.html">Manual</a></p>
+</article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

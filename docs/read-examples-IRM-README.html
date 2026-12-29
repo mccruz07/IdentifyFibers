@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One annotated field · Um campo anotado · Un campo anotado · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="index.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="index.pt-BR.html">PT</a><a hreflang="es" lang="es" title="Español" href="index.es.html">ES</a></nav></div></header>
+<main><div class="layout"><aside><small>IdentifyFibers</small><a href="index.pt-BR.html">Português</a><a href="index.html">English</a><a href="index.es.html">Español</a><hr><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></aside><article><h1 id="one-annotated-field--um-campo-anotado--un-campo-anotado">One annotated field · Um campo anotado · Un campo anotado</h1>
+<p><a href="files/examples/IRM/IRM_Coherence.cppipe" download>Pipeline</a> · <a href="files/examples/IRM/input/IRM_000_inverted.tif" download>Image</a> · <a href="files/examples/IRM/IRM_000_reference.npz" download>Reference masks</a></p>
+<h2 id="english">English</h2>
+<p>The small bright structures in this field are reconstituted microtubules. Open the pipeline in CellProfiler 4.2.8, drag only the TIFF from <code>input/</code> into <strong>Images</strong> and choose an empty output folder. In <strong>Test Mode</strong>, pick a short filament and a pair of touching filaments. Check both the centerline and the region. Run <strong>Analyze Images</strong> to export tables and a binary skeleton. Compare <strong>Coherence hysteresis</strong> with <strong>Ridge hysteresis</strong> in a second folder.</p>
+<p>The supplied TIFF is already inverted. Do not invert it again. Its intensities refer to the transformed green channel. The reference run detects <strong>71 objects</strong> and the annotation contains <strong>65 masks</strong>. Similar counts alone do not demonstrate correct pairing. This field was used during development. It is an installation check.</p>
+<h2 id="português">Português</h2>
+<p>As estruturas claras correspondem a microtúbulos reconstituídos. Abra o pipeline no CellProfiler 4.2.8, arraste somente o TIFF de <code>input/</code> para <strong>Images</strong> e escolha uma pasta de saída vazia. Em <strong>Test Mode</strong>, localize um microtúbulo curto e dois que se tocam. Examine o eixo e o contorno. Use <strong>Analyze Images</strong> para exportar as tabelas e o esqueleto binário. Compare <strong>Coherence hysteresis</strong> e <strong>Ridge hysteresis</strong> em pastas separadas.</p>
+<p>A imagem já está invertida. As intensidades referem-se ao canal verde transformado. A execução de referência detecta <strong>71 objetos</strong> e a anotação contém <strong>65 máscaras</strong>. A proximidade das contagens não comprova que cada objeto foi identificado corretamente. Este campo de desenvolvimento serve para conferir a instalação.</p>
+<h2 id="español">Español</h2>
+<p>Las estructuras brillantes corresponden a microtúbulos reconstituidos. Abra el pipeline en CellProfiler 4.2.8, arrastre solo el TIFF de <code>input/</code> a <strong>Images</strong> y elija una carpeta de salida vacía. En <strong>Test Mode</strong>, identifique un microtúbulo corto y dos que se toquen. Examine el eje y el contorno. Use <strong>Analyze Images</strong> para exportar las tablas y el esqueleto binario. Compare <strong>Coherence hysteresis</strong> y <strong>Ridge hysteresis</strong> en carpetas distintas.</p>
+<p>La imagen ya está invertida. Las intensidades corresponden al canal verde transformado. La ejecución de referencia detecta <strong>71 objetos</strong> y la anotación contiene <strong>65 máscaras</strong>. Dos recuentos parecidos no garantizan una identificación correcta. Este campo de desarrollo permite comprobar la instalación.</p>
+<h2 id="reference-data-and-credit">Reference data and credit</h2>
+<p>Koddenbrock M, Westerhoff J, Fachet D, Reber S, Gers FA, Rodner E. <a href="https://doi.org/10.1371/journal.pcbi.1013901">Synthetic data enables human-grade microtubule analysis with foundation models for segmentation</a>. <em>PLOS Computational Biology</em> (2026). <a href="https://huggingface.co/datasets/HTW-KI-Werkstatt/IRM-in-vitro-microtubules/tree/e369c376628b0157420a4f6e120bb69b302296a0">Real IRM dataset, HTW-KI-Werkstatt</a>. Image and masks adapted under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>. The source authors have not endorsed this plugin.</p>
+<p>Source row <code>irm_in_vitro_microtubules_0</code>. Green channel converted to float32 as <code>1 - G/255</code>, no resizing. Reference masks decoded without spatial changes into the boolean array <code>masks</code> in the NPZ file. The array has shape (65, 512, 512). Manual masks may overlap. The plugin assigns each region pixel to at most one object. The pipeline never reads the NPZ file.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th style="text-align:right">CellProfiler 4.2.8 reference run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Field size</td>
+<td style="text-align:right">512 × 512 px</td>
+</tr>
+<tr>
+<td>Width range and minimum length</td>
+<td style="text-align:right">1–8 px and 15 px</td>
+</tr>
+<tr>
+<td>Pixels in the exported skeleton</td>
+<td style="text-align:right">4555</td>
+</tr>
+<tr>
+<td>Region Dice, union of all masks</td>
+<td style="text-align:right">0.7536</td>
+</tr>
+<tr>
+<td>One-to-one instance Dice with unmatched objects penalized</td>
+<td style="text-align:right">0.5805</td>
+</tr>
+<tr>
+<td>Matched pairs at IoU ≥ 0.50</td>
+<td style="text-align:right">36</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last three rows require the separate validation scripts. The binary skeleton exported by the pipeline represents paths before final filtering. It cannot recover individual IDs.</p>
+</article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

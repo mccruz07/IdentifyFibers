@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2. Choose the scale and threshold in 2D · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-2.html" aria-current="page">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-2.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-2.html">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Chapters</summary><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html" aria-current="page">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></details>
+<aside><small>User guide</small><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html" aria-current="page">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Download plugin ↓</a></aside>
+<article><small>User guide / 02 · 08</small><h1 id="2-choose-the-scale-and-threshold-in-2d">2. Choose the scale and threshold in 2D</h1>
+<p>In the original image, measure across several isolated fibers at right angles to their long axes. If the fibers you want to measure are 2–5 px wide, try that range. Using the width of an entire bundle can make it harder to separate the fibers within it.</p>
+<p><img src="assets/geometry.en.svg" alt="Width is measured across a fiber. Path length follows its curve. A brief crossing differs from a shared segment" /></p>
+<h2 id="start-with-four-settings">Start with four settings</h2>
+<p>The defaults below apply to a newly added module. The width settings guide enhancement. Measured widths can fall outside this range.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align:right">Default</th>
+<th>What happens when you change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Minimum expected fiber width</strong></td>
+<td style="text-align:right">1 px</td>
+<td>Raising it gives fine structures less weight. Lowering it can recover thin fibers along with noise. Below 1 px, the finest filter scale stays the same.</td>
+</tr>
+<tr>
+<td><strong>Maximum expected fiber width</strong></td>
+<td style="text-align:right">8 px</td>
+<td>Raising it favors broad structures and can merge neighbors. Lowering it helps keep fibers apart but can miss thick fibers.</td>
+</tr>
+<tr>
+<td><strong>Threshold correction factor</strong></td>
+<td style="text-align:right">1</td>
+<td>Lowering it includes dim stretches and more background. Raising it removes background and can shorten fiber tips. Check for both effects.</td>
+</tr>
+<tr>
+<td><strong>Minimum fiber length</strong></td>
+<td style="text-align:right">15 px</td>
+<td>Raising it removes short paths, including real branches. Lowering it keeps more fragments. In Coherence hysteresis it also changes background estimation.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="when-to-switch-methods">When to switch methods</h2>
+<p>Start with <strong>Ridge hysteresis</strong> under <strong>Threshold method</strong>. Compare <strong>Otsu</strong> or <strong>Li</strong> for a uniform background. Try <strong>Directional hysteresis</strong> when you see a dim continuation. The correction factor scales both thresholds in all three 2D hysteresis modes. <a href="en-8.html#how-to-cite-the-hysteresis-modes">How to cite the hysteresis modes</a>.</p>
+<p><a href="read-examples-Tracks-README.html">Oriented tracks · 1.0.1</a></p>
+<p><strong>Does a trace switch to a neighboring filament?</strong> Open <strong>IRM_Oriented.cppipe</strong>. Add only the already inverted TIFF from <strong>examples/IRM/input</strong>. Run <strong>IRM_Coherence.cppipe</strong> on the same field in a different directory. The Linux controls return 80 and 71 objects, respectively, for 65 annotated masks. Use counts to check installation. Follow the two ends of one microtubule to check identity.</p>
+<p>Choose <strong>Oriented tracks</strong> in <strong>Threshold method</strong>. Measure width across an isolated filament. Increasing the widths favors thicker structures and may merge neighbors. Increasing <strong>Minimum fiber length</strong> also lengthens the filter and can hide bends. Reduce it for short fibers, then look for new fragments. <strong>Maximum crossing deflection</strong> limits changes in direction. Increase it cautiously when paths stop at bends. Change one setting at a time and verify on separate images.</p>
+<p>Under <strong>Show advanced settings</strong>, enable <strong>Create a 2D tracing review image?</strong>. White marks shared center pixels. Each region pixel still has one owner. <strong>Fiber_SharedCenterPixels</strong> counts the distinct pixels an accepted path shares with other accepted paths. <strong>FiberEvidence_CrowdedGroups</strong> counts competing groups with over 16 tips where additional joining was skipped. Zero does not guarantee correct identities.</p>
+<p><strong>Are there many short tracks in the granular background?</strong> Try <strong>Coherence hysteresis</strong> on isolated bright filaments. Follow a short fiber and two neighboring fibers before and after the change. This option worked well on <a href="read-examples-IRM-README.html">inverted microtubule images</a>. It often missed real signal in collagen and actin networks. A lower count alone cannot distinguish removal of background from loss of fibers.</p>
+<p>In this mode, <strong>Minimum fiber length</strong> also sets the scale for estimating the background and the span used to estimate direction. Changing it can move the boundary of a surviving object. Intensities come from the input. If you invert the image, the measurements refer to that inverted image.</p>
+<p><strong>Manual</strong> sets a cutoff on the normalized enhancement scale from 0 to 1. The default is 0.15. <strong>Percentile</strong> uses a position in the distribution of enhancement values and defaults to the 75th percentile. Higher settings are more selective. The 75th percentile does not mean that 75% of fibers will be kept.</p>
+<h2 id="try-three-methods-on-the-same-image">Try three methods on the same image</h2>
+<p>Use the image from your first example. Run <a href="files/demo/Fiber2D_demo.cppipe" download>demo/Fiber2D_demo.cppipe</a>, <a href="files/demo/Fiber2D_hysteresis.cppipe" download>demo/Fiber2D_hysteresis.cppipe</a> and <a href="files/demo/Fiber2D_ridge.cppipe" download>demo/Fiber2D_ridge.cppipe</a> in separate output folders.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align:right">Objects</th>
+<th style="text-align:right">Mean path length</th>
+<th style="text-align:right">Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Otsu</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">45.502 px</td>
+<td style="text-align:right">77.6%</td>
+</tr>
+<tr>
+<td>Directional hysteresis</td>
+<td style="text-align:right">221</td>
+<td style="text-align:right">48.094 px</td>
+<td style="text-align:right">81.2%</td>
+</tr>
+<tr>
+<td>Ridge hysteresis</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">36.112 px</td>
+<td style="text-align:right">65.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Follow the band that slopes down from left to right.</strong> Where the Otsu trace breaks, can you see a signal in the original image? Zoom in and compare the route each method followed.</p>
+<p><img src="assets/compare.png" alt="Compare the diagonal fiber across the three thresholding methods" /></p>
+<p><em>All four panels show the same crop. Colors distinguish paths within a panel and can change between methods. The table summarizes the entire field.</em></p>
+<p>Which method would you choose? Go back to the three places you marked. The result with 225 objects might include fibers you missed before, or it might split long fibers into pieces. Follow each line from end to end and look for connections across the background.</p>
+<p><strong>Geometric coverage</strong> is the percentage of pixels in the mask skeleton that lie within 2 px of an accepted path. When the method changes the mask, the reference skeleton changes too. Two paths can switch identities at a crossing and still give high coverage. Use <code>FiberUncoveredSkeleton</code> to find areas worth checking. The 2 px tolerance applies only to this diagnostic. It sets no minimum distance between fibers.</p>
+<h2 id="checking-a-contact-in-2d">Checking a contact in 2D</h2>
+<p>When collagen bundles touch, the mask may look right even if the trace from one bundle ends on the other. Choose two ends before the contact and follow each one to the opposite side. Compare the input, centerlines and regions. A projection can bring fibers at different depths together.</p>
+<p>Run <strong>Ridge hysteresis</strong> and save the result. In a copy of the pipeline select <strong>Threshold method → Ridge + contact check</strong>, leaving other settings unchanged. The plugin looks for four arms and two distinguishable intensity profiles through the contact. When the evidence supports two paths it refits them within the mask. Check the ends again. Object numbers can change between runs.</p>
+<ul>
+<li><strong>Fiber_ContactRefined</strong> is 1 for a refitted trace. A 0 also occurs when the contact was unresolved.</li>
+<li><strong>Fiber_SharedCenterlineFraction</strong> is the fraction of distinct center pixels also visited by another accepted trace within the same parent. A true crossing can yield a positive value. Parallel fibers can switch identity without sharing a pixel.</li>
+</ul>
+<p>Both <strong>Ridge + contact check</strong> and <strong>Ridge + transverse support</strong> export these two columns. Use them for review. Removing all marked traces could eliminate real crossings. Record the mode and use consistent review criteria across groups.</p>
+<p>Open the <a href="read-examples-Contact-README.html">contact example</a> to compare two distinguishable sources with coincident signals.</p>
+<h2 id="when-a-cross-section-can-separate-two-fibers">When a cross section can separate two fibers</h2>
+<p>Follow two collagen fibers that run side by side. Look across the bundle in the input image. Can you see two intensity peaks with a dip between them? If the dip persists along the bundle, try <a href="files/demo/Fiber2D_transverse.cppipe" download>Ridge + transverse support</a> under <strong>Threshold method</strong> in a copy of the pipeline. Keep the width range, correction factor and minimum length fixed. Check whether each line reaches the expected endpoints and stays within its own object.</p>
+<p>Include a faint, narrow fiber in your review. The same rule that detects a valley can thin the mask or remove a dim neighbor. In the actin fields, fewer pairs kept both labels. If your question concerns how much tissue is occupied by fibers, measure area agreement on annotated regions before choosing a mode.</p>
+<p>In the supplied 2D image, <strong>Ridge hysteresis</strong> finds 225 objects and transverse support finds 224. Similar counts can hide different boundaries. <a href="read-tools-COMPARE.html">Compare regions and centerlines</a>.</p>
+
+<nav class="pager"><a href="en-1.html"><small>← Previous</small>1. Run your first example</a><a href="en-3.html"><small>Next →</small>3. Calibrate a Z-stack</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

@@ -1,0 +1,63 @@
+{
+  "2D_contact": {
+    "counts": [
+      225
+    ],
+    "sha256": "aea8fa786068186bb8d8f3a338ce1ba9b0c2d8d1d1d72cf6f8bc00aeb4d2a032"
+  },
+  "2D_demo": {
+    "counts": [
+      105
+    ],
+    "sha256": "86a15e61fde4edc15c7c476c84249fcd47ba88b74958f87fbe0a7e2955476ac0"
+  },
+  "2D_hysteresis": {
+    "counts": [
+      221
+    ],
+    "sha256": "a608855c0e69b34e7eefa3a2abf9406caa8a735d4bb6f72ae3d2cf492b9be473"
+  },
+  "2D_ridge": {
+    "counts": [
+      225
+    ],
+    "sha256": "b6bd187c896f86f3c84a212fb32ccf175b4015f7bfee1e60eb69e420b780b5db"
+  },
+  "2D_transverse": {
+    "counts": [
+      224
+    ],
+    "sha256": "993b63839439ca22730f1e7f754506e73165456c25904c28b9810a84a70052c0"
+  },
+  "3D_continuity": {
+    "counts": [
+      3
+    ],
+    "sha256": "3eaa1eab18ddfd9165bb1a026ad594932ff6c06c4868bfd8fdc9760ba355cf4e"
+  },
+  "3D_demo": {
+    "counts": [
+      3
+    ],
+    "sha256": "4370237b715e20c27bde58a0331cb7cf320f4ed3bc8ba8ae5609482a669b76e4"
+  },
+  "3D_gel_Rossen": {
+    "counts": [
+      31,
+      60
+    ],
+    "sha256": "00162fb308cd4dc44fd0092b73df661185bb9b6d4feb177f22f27c4fe0a273d9"
+  },
+  "3D_hysteresis": {
+    "counts": [
+      3
+    ],
+    "sha256": "881efc4a890a0a49f6b813bb76ce9c1db2f635d393795cab1e866d31463d82a9"
+  },
+  "3D_ridge": {
+    "counts": [
+      3
+    ],
+    "sha256": "3eaa1eab18ddfd9165bb1a026ad594932ff6c06c4868bfd8fdc9760ba355cf4e"
+  }
+}

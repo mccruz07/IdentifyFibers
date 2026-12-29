@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1. Haga la primera prueba · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace fibras individuales en imágenes de microscopía y pilas Z calibradas. Compruebe el recorrido en la señal original antes de medir longitud, anchura o alineamiento.">
+<link rel="stylesheet" href="guide.css"><script src="search-es.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.es.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Buscar en el manual" id="lookup" placeholder="Buscar en el manual" type="search" aria-controls="hits"><div id="hits" data-empty="Sin resultados. Pruebe con el nombre de un parámetro." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-1.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-1.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-1.html" aria-current="page">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Capítulos</summary><a href="index.es.html">Inicio</a><a href="es-1.html" aria-current="page">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html">3. Calibre una pila Z</a><a href="es-4.html">4. Use una región o una máscara</a><a href="es-5.html">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a></details>
+<aside><small>Manual de uso</small><a href="index.es.html">Inicio</a><a href="es-1.html" aria-current="page">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html">3. Calibre una pila Z</a><a href="es-4.html">4. Use una región o una máscara</a><a href="es-5.html">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Descargar plugin ↓</a></aside>
+<article><small>Manual de uso / 01 · 08</small><h1 id="1-haga-la-primera-prueba">1. Haga la primera prueba</h1>
+<ol>
+<li>Descomprima el paquete. En las preferencias de CellProfiler, seleccione <code>active_plugins</code> como carpeta de plugins. Mantenga juntos el archivo <code>identifyfibers.py</code> y la carpeta <code>identifyfibers_engine</code>. Reinicie el programa.</li>
+<li>Abra <a href="files/demo/Fiber2D_demo.cppipe" download>demo/Fiber2D_demo.cppipe</a>. En <strong>Images</strong>, añada solo <a href="files/tests/fixtures/2B_D9_ROI2.tif" download>tests/fixtures/2B_D9_ROI2.tif</a>. Elija una carpeta de salida vacía.</li>
+<li>Entre en <strong>Test Mode</strong>. Active la visualización del módulo <strong>IdentifyFibers</strong> y avance con <strong>Step</strong> hasta ver el resultado. Compare los tres lugares que eligió.</li>
+<li>Salga del modo de prueba y use <strong>Analyze Images</strong>. Abra <code>Image.csv</code> para ver el resumen y <code>Fibers.csv</code> para examinar cada trayectoria. En este ejemplo, el resultado esperado es de <strong>105 objetos</strong> con una longitud media de <strong>45,502 px</strong>.</li>
+</ol>
+<p><strong>¿Qué referencia debo usar?</strong> Los ejemplos siguientes usan Linux. En un Mac con la RC9, Otsu también detectó 105 objetos, pero las medias comunicadas fueron 45,547 px para la línea central y 46,688 px para el eje mayor. Use los recuentos para verificar la instalación. Antes de combinar resultados de diferentes plataformas, compare las tablas por objeto y examine las líneas centrales.</p>
+<p><strong>Compruebe la instalación.</strong> Use el mismo TIFF con <a href="files/demo/Fiber2D_ridge.cppipe" download>Fiber2D_ridge</a>. La ejecución de referencia da <strong>225 objetos</strong>. El ejemplo anterior utiliza Otsu y por eso cambia el recuento. A continuación, abra únicamente <a href="files/demo/fiber_phantom.ome.tif" download>la pila sintética</a> con <a href="files/demo/Fiber3D_continuity.cppipe" download>Fiber3D_continuity</a>. Espere <strong>tres trayectorias</strong>. Estos recuentos sirven para verificar la instalación. No ajuste sus propias imágenes para reproducirlos.</p>
+<p>Para crear su propio pipeline, añada <strong>Object Processing → IdentifyFibers</strong> después de definir el canal en <strong>NamesAndTypes</strong>. Seleccione un canal en escala de grises con fibras claras sobre un fondo oscuro. Añada <strong>ExportToSpreadsheet</strong> para generar tablas y <strong>SaveImages</strong> para guardar las imágenes que le interesen.</p>
+<h2 id="examine-la-imagen-antes-de-mirar-el-recuento">Examine la imagen antes de mirar el recuento</h2>
+<p><img src="assets/representative.png" alt="Panel de CellProfiler con la imagen original, el realce, las regiones, las líneas centrales y las medidas" /></p>
+<p><em>Ejemplo visual de otro campo.</em> La captura muestra 79 objetos con anchuras esperadas de 1 a 4 px. El archivo de demostración anterior usa otra imagen.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>Pregunta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Input fiber image</strong></td>
+<td>¿Dónde empieza y termina la fibra? ¿Hay un espacio oscuro entre las fibras vecinas?</td>
+</tr>
+<tr>
+<td><strong>Sato enhancement</strong></td>
+<td>¿El realce conserva el tramo débil? ¿Dos fibras cercanas se ven ahora como una sola franja?</td>
+</tr>
+<tr>
+<td><strong>Centerlines</strong></td>
+<td>Después del cruce, ¿la línea de color llega al extremo correcto?</td>
+</tr>
+<tr>
+<td><strong>Fiber regions</strong></td>
+<td>¿La región sigue la línea central o incluye parte de la fibra vecina?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Aunque la línea central sea correcta, la región puede estar mal delimitada. Esto afecta a la intensidad atribuida a la fibra, incluso cuando la longitud es correcta. El recuento del panel abarca toda el área analizada, incluidas las zonas que quedan fuera de la vista ampliada.</p>
+
+<nav class="pager"><a href="index.es.html"><small>← Anterior</small>Inicio</a><a href="es-2.html"><small>Siguiente →</small>2. Elija la escala y el umbral en 2D</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.es.html">Inicio</a><a href="read-VALIDATION.html#español">Pruebas de la versión</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Créditos</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

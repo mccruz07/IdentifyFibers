@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6. Escolha a medida para sua pergunta · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace fibras individuais em imagens de microscopia e pilhas Z calibradas. Confira o percurso no sinal original antes de medir comprimento, largura ou alinhamento.">
+<link rel="stylesheet" href="guide.css"><script src="search-pt-BR.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.pt-BR.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Buscar no manual" id="lookup" placeholder="Buscar no manual" type="search" aria-controls="hits"><div id="hits" data-empty="Nenhum resultado. Tente o nome de um parâmetro." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-6.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-6.html" aria-current="page">PT</a><a hreflang="es" lang="es" title="Español" href="es-6.html">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Capítulos</summary><a href="index.pt-BR.html">Início</a><a href="pt-BR-1.html">1. Faça o primeiro teste</a><a href="pt-BR-2.html">2. Escolha a escala e o limiar em 2D</a><a href="pt-BR-3.html">3. Calibre uma pilha Z</a><a href="pt-BR-4.html">4. Use uma região ou uma máscara</a><a href="pt-BR-5.html">5. Corrija o problema que você vê</a><a href="pt-BR-6.html" aria-current="page">6. Escolha a medida para sua pergunta</a><a href="pt-BR-7.html">7. Interprete a orientação e o alinhamento</a><a href="pt-BR-8.html">8. Entenda o processamento e registre a análise</a></details>
+<aside><small>Manual de uso</small><a href="index.pt-BR.html">Início</a><a href="pt-BR-1.html">1. Faça o primeiro teste</a><a href="pt-BR-2.html">2. Escolha a escala e o limiar em 2D</a><a href="pt-BR-3.html">3. Calibre uma pilha Z</a><a href="pt-BR-4.html">4. Use uma região ou uma máscara</a><a href="pt-BR-5.html">5. Corrija o problema que você vê</a><a href="pt-BR-6.html" aria-current="page">6. Escolha a medida para sua pergunta</a><a href="pt-BR-7.html">7. Interprete a orientação e o alinhamento</a><a href="pt-BR-8.html">8. Entenda o processamento e registre a análise</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Baixar plugin ↓</a></aside>
+<article><small>Manual de uso / 06 · 08</small><h1 id="6-escolha-a-medida-para-sua-pergunta">6. Escolha a medida para sua pergunta</h1>
+<p>Com o nome padrão <strong>Fibers</strong>, cada linha de <code>Fibers.csv</code> descreve um objeto e cada linha de <code>Image.csv</code> resume uma imagem ou um volume. Use <code>ImageNumber</code> e <code>ObjectNumber</code> juntos para localizar uma fibra. O número do objeto pode mudar entre execuções.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pergunta</th>
+<th>Coluna 2D</th>
+<th>Coluna 3D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quantos objetos foram aceitos?</td>
+<td><code>Count_Fibers</code></td>
+<td><code>Count_Fibers</code></td>
+</tr>
+<tr>
+<td>Quanto mede o caminho ao longo da fibra?</td>
+<td><code>Fiber_CenterlineLength</code> em px</td>
+<td><code>Fiber3D_PathLength_um</code> em µm</td>
+</tr>
+<tr>
+<td>Qual é a distância reta entre as pontas?</td>
+<td><code>Fiber_EndToEndLength</code> em px</td>
+<td><code>Fiber3D_EndToEnd_um</code> em µm</td>
+</tr>
+<tr>
+<td>Quanto a trajetória se aproxima de uma reta?</td>
+<td><code>Fiber_Straightness</code></td>
+<td><code>Fiber3D_Straightness</code></td>
+</tr>
+<tr>
+<td>Qual é a largura aparente média?</td>
+<td><code>Fiber_WidthMean</code> em px</td>
+<td><code>Fiber3D_ApparentWidth_um</code> em µm</td>
+</tr>
+<tr>
+<td>Qual é a intensidade média da região?</td>
+<td><code>Fiber_IntensityMean</code></td>
+<td><code>Fiber3D_IntensityMean</code></td>
+</tr>
+<tr>
+<td>Quanto sinal foi atribuído à região?</td>
+<td><code>Fiber_IntensityIntegrated</code></td>
+<td><code>Fiber3D_IntensityIntegrated</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="como-conferir-um-caso-duvidoso">Como conferir um caso duvidoso</h2>
+<p><strong>Duas trajetórias passam pela mesma região?</strong> Em <code>Fibers.csv</code>, filtre <code>Fiber_ComponentPathCount</code> (2D) ou <code>Fiber3D_ComponentPathCount</code> (3D) por valores maiores que 1. O número indica quantos trajetos aceitos compartilham aquele componente conectado da máscara, incluindo o atual. Em 2D, se o trajeto fornece marcadores a mais de um componente, aparece o maior grupo. Volte à imagem original e siga cada braço até a outra extremidade. Em uma rede densa, muitos objetos podem receber o mesmo valor. O filtro serve para localizar encontros. Não exclua essas linhas automaticamente. Um valor de 1 também pode corresponder a um feixe que o microscópio não separou.</p>
+<p><strong>A máscara perdeu sinal?</strong> Confira <code>FiberQC_AssignedContrastPercent</code> em <code>Image.csv</code> (2D). Para fibras brilhantes, somamos o sinal que excede a mediana de cada região e calculamos a porcentagem desse total que ficou nos objetos. Cada pixel entra uma única vez. Um campo sem contraste produz um valor ausente. Ruído e sinal difuso também entram na soma. Compare configurações na mesma imagem. A cobertura do esqueleto pode chegar a 100% mesmo quando a máscara perdeu uma fibra inteira.</p>
+<p><strong>O centro é mais claro do que as duas laterais?</strong> Em 2D, no modo Coherence hysteresis, <code>Fiber_FlankSupportFraction</code> informa a fração dos pontos do trajeto em que há amostras válidas no centro e nas duas faixas laterais. Um valor de 1 indica que foi possível avaliar os dois lados ao longo de todo o trajeto. Uma máscara estreita pode deixar poucos perfis utilizáveis. Inspecione esses objetos antes de incluí-los. Essa fração descreve a amostragem e não estima a probabilidade de acerto.</p>
+<p><strong>Dois ramos se separam e voltam a se encontrar?</strong> Em 3D, <code>Fiber3D_RejoiningPathCount</code> conta os parceiros distintos para os quais as duas pontas de um trajeto aberto estão no outro, com pelo menos um ponto fora dele. Cada parceiro registra o par. Confira planos Z consecutivos para distinguir uma alça de uma falha na máscara. O indicador preserva os dois trajetos. O valor zero não descarta outros tipos de sobreposição.</p>
+<p><strong>Está comparando versões?</strong> Em uma junção 3D com duas direções igualmente plausíveis, esta versão calcula a diferença entre os índices dos voxels antes de aplicar a calibração. A escolha do ramo pode mudar. Use a mesma versão e calibração em todos os grupos e confira os planos originais.</p>
+<p><strong>Faltou uma fibra paralela de sinal fraco?</strong> Em 2D, com Ridge hysteresis e reconstrução de cruzamentos, <code>Fiber_RidgePairWarning</code> vale 1 quando os perfis transversais mostram duas cristas persistentes e faltam pontos de suporte para traçar as duas. Inspecione o objeto e os vizinhos na imagem original. O valor 0 inclui métodos e regiões onde a verificação não foi executada. Uma interrupção verdadeira também pode gerar esse aviso. Evite somar uma fibra à contagem com base nele. Diminuir o limiar pode unir os lados de uma lacuna.</p>
+<p><strong>A fibra foi cortada?</strong> O valor 1 em <code>Fiber_TouchesAnalysisEdge</code> (2D) ou <code>Fiber3D_TouchesAnalysisEdge</code> (3D) indica que a região atribuída toca o limite da imagem, uma amostra excluída ou o limite do objeto que delimita a análise. O contato ocorre por uma aresta do pixel ou uma face do voxel. Uma fibra pode acompanhar a borda sem ter sido cortada. Inspecione as pontas e compare a distribuição dos comprimentos com e sem os objetos sinalizados. O plugin mantém os dois grupos.</p>
+<p>Para montar uma lista de inspeção, coloque uma cópia de <code>Fibers.csv</code> na pasta extraída do plugin e execute <code>python tools/review_objects.py Fibers.csv review.csv</code>. Exporte as colunas de controle e o comprimento da trajetória. A lista mantém todos os identificadores e coloca os objetos sinalizados no início de cada imagem. Uma trajetória sem aviso ainda pode conter um erro.</p>
+<p><strong>Onde a fibra termina?</strong> Use <code>Fiber3D_PathLength_um</code> para o comprimento da linha central. Em <strong>Sato + ridge hysteresis</strong>, compare com <code>Fiber3D_HalfHeightLength_um</code>. Essa medida estima a distância ao longo do traçado até o ponto em que o contraste cai à metade do nível interno de cada ponta. É útil para fontes com sinal relativamente uniforme e término abrupto. Uma ponta arredondada pode parecer mais longa. Se o perfil for ambíguo, cortado ou muito fraco, a estimativa pode ficar ausente. Registre quantos valores faltaram. Os resumos e o filtro de comprimento continuam usando a linha central.</p>
+<p><strong>Comprimento.</strong> No exemplo 2D com Otsu, <code>FiberSummary_MeanCenterlineLength</code> vale 45,502 px e <code>FiberSummary_MeanLength</code> vale 46,693 px. O segundo resume <code>Fiber_Length</code>, o eixo maior da região. Para medir uma curva, use a primeira coluna. Se os pixels forem quadrados, multiplique a trajetória em px pelo tamanho do pixel em µm. Em 3D, <code>Fiber3D_VoxelPathLength_um</code> acompanha os passos entre voxels. <code>Fiber3D_PathLength_um</code> acompanha a curva suavizada.</p>
+<p><strong>Forma e largura.</strong> A retidão divide a distância entre pontas pelo comprimento da trajetória. Quanto mais perto de 1, mais reta a fibra. Em 2D, <code>Fiber_Tortuosity</code> é a razão inversa quando definida. <code>Fiber_CurvatureMean</code> e <code>Fiber_CurvatureMaximum</code> medem mudanças de direção por unidade de comprimento. São sensíveis à amostragem. A largura deriva da distância ao fundo da máscara antes da divisão em regiões. Cruzamentos, desfoque e feixes podem aumentá-la.</p>
+<p><strong>Intensidade e tamanho da região.</strong> Cada pixel ou voxel atribuído pertence a um objeto. A intensidade integrada soma o sinal de entrada nesses pontos. Compare aquisições com exposição, ganho e amostragem compatíveis. Para medir área em 2D, aplique <strong>MeasureObjectSizeShape</strong> a <strong>Fibers</strong>. Em 3D, consulte <code>Fiber3D_Volume_um3</code>.</p>
+<p><strong>Vizinhança em 2D.</strong> <code>Fiber_NearestCentroidDistance</code> mede a distância ao centroide mais próximo na mesma região, mesmo fora do raio. <code>Fiber_Isolated</code> indica ausência de vizinhos dentro do raio. <code>Fiber_NeighborAlignment</code> resume a semelhança de orientação com esses vizinhos.</p>
+<p><strong>Os trajetos são iguais, mas a intensidade mudou?</strong> Verifique a escala de leitura e compare os limites entre as regiões. Em 25 pilhas de 8 bits, a leitura pelo CellProfiler preservou os caminhos do motor executado com inteiros. Em 11 delas, alguns voxels passaram de um objeto a outro. Um voxel pesa mais na soma de uma região pequena. Mantenha a mesma forma de importação ao comparar os grupos.</p>
+<h2 id="resumos-e-imagens-de-saída">Resumos e imagens de saída</h2>
+<ul>
+<li>Para comprimento total, use <code>FiberSummary_TotalCenterlineLength</code> em 2D e <code>FiberSummary_TotalPathLength_um</code> em 3D. Com <strong>Within objects</strong>, veja também <code>Children_Fibers_Count</code> na tabela das regiões e <code>Parent_</code> seguido do nome da região na tabela das fibras.</li>
+<li>Em 3D, <code>FiberSummary_MeanObjectIntensity</code> dá o mesmo peso a cada fibra. <code>FiberSummary_TotalIntegratedIntensity</code> soma o sinal de todas as regiões atribuídas. <code>FiberSummary_TotalVolume_um3</code> soma os volumes. Sem fibras, os totais são zero e as médias e medianas ficam indefinidas (<code>NaN</code>).</li>
+<li>Examine <code>Fiber3D_TouchesImageEdge</code> e <code>Fiber3D_FallbackTrace</code>. O primeiro indica contato com a borda da aquisição. O segundo identifica uma rota alternativa. Confira essas trajetórias antes de interpretar comprimentos extremos.</li>
+<li>Em 2D, <code>FiberSkeleton</code> inclui trajetórias anteriores ao filtro de comprimento. Em 3D, mostra as linhas centrais aceitas. O exemplo 2D salva essa imagem. Para guardar também o realce, o diagnóstico ou o relatório, configure <strong>SaveImages</strong> para cada saída.</li>
+<li>Escolha nomes diferentes para os objetos e imagens de saída de cada módulo IdentifyFibers, inclusive nas opções ocultas. A primeira instância mantém os nomes anteriores das colunas. Nas seguintes, os resumos de imagem e de objetos parentais, o controle de qualidade e a FFT recebem o sufixo do objeto, por exemplo <code>_Actina</code>. Os nomes 3D personalizados continuam identificando os resumos. Módulos desativados entram na ordem. Confira as colunas usadas nas etapas seguintes ao atualizar, reordenar ou remover módulos.</li>
+</ul>
+
+<nav class="pager"><a href="pt-BR-5.html"><small>← Anterior</small>5. Corrija o problema que você vê</a><a href="pt-BR-7.html"><small>Próximo →</small>7. Interprete a orientação e o alinhamento</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.pt-BR.html">Início</a><a href="read-VALIDATION.html#português">Verificação da versão</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Créditos</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>
