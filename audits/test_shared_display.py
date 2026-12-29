@@ -63,6 +63,8 @@ def test_preflight_only_checks_relevant_widths_and_bounds(advanced):
     pipe.add_module(mod)
     mod.min_width.value=9
     mod.max_width.value=4
+    mod.validate_module(pipe)  # Inactive fields in automatic mode.
+    mod.width_mode.value="Fixed widths"
     with pytest.raises(ValidationError,match='width'):mod.validate_module(pipe)
     mod.min_width.value=4
     mod.threshold_lower.value=.6

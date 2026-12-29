@@ -122,11 +122,13 @@ def test_2d_settings_round_trip_from_revision14():
     m = IdentifyFibers()
     converted, revision = m.upgrade_settings(values, 14, m.module_name)
     assert (
-        revision == 18
+        revision == 19
         and converted[: len(values)] == values
         and len(converted) == len(m.settings())
     )
     assert converted[len(values)] == "2D image"
+    assert converted[-6:] == ["Fixed widths", "None", "No", "No", "0.0", "0.0"]
+    m.set_settings_from_values(values, 14, m.module_name)
     assert old.get_measurement_columns(None) == m.get_measurement_columns(None)
 
 

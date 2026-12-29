@@ -99,6 +99,8 @@ def build_pipeline(output_dir, volume, variant):
     # Z/Y ratio for the gel stack through the public text representation.
     nt.z.value_text = str(z / y if volume else 1.0)
     mod = IdentifyFibers()
+    mod.width_mode.value = "Fixed widths"
+    mod.record_setup.value = False
     # Pin even the inactive controls of the archived example pipelines.
     mod.threshold_method.value = PLANAR_MODES["demo"]
     mod.vol_seg.value = VOLUME_MODES["demo"]
