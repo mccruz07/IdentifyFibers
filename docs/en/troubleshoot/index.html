@@ -1,103 +1,168 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Troubleshooting · IdentifyFibers 1.0</title><meta name="description" content="Check the same places before and after each change. Set Show advanced settings? to Yes to see more controls. Hiding them preserves the values you set. What you see What to try first What to check next">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troubleshooting · IdentifyFibers 2.0.0rc1</title>
+<meta name="description" content="Did the survey have enough support? At least three valid profiles are required. In 2D single peaks must outnumber double peaks. These rules guard against sparse samples and poorly separ">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
-<link rel="alternate" hreflang="pt" href="../../pt/troubleshoot/"><link rel="alternate" hreflang="es" href="../../es/troubleshoot/"><link rel="alternate" hreflang="en" href="../../en/troubleshoot/"></head>
-<body data-root="../../" data-language="en" data-topic="troubleshoot">
-<a class="skip" href="#main"></a>
-<header>
-<button id="burger" class="icon"></button>
-<a id="brand" href="../../en/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
-<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/troubleshoot/" lang="pt">PT</a><a href="../../es/troubleshoot/" lang="es">ES</a><a href="../../en/troubleshoot/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
-</header>
-<div id="veil" hidden></div><aside id="side"><nav><a href="../../en/">Overview</a><a href="../../en/start/">Getting started</a><a href="../../en/2d/">2D segmentation</a><a href="../../en/compare/">Compare methods</a><a href="../../en/3d/">3D calibration</a><a href="../../en/masks/">Regions and masks</a><a href="../../en/troubleshoot/">Troubleshooting</a><a href="../../en/metrics/">Measurements and CSV</a><a href="../../en/orientation/">Orientation and FFT</a><a href="../../en/methods/">Processing steps</a><a href="../../en/cite/">How to cite</a></nav></aside>
-<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../en/">IdentifyFibers / Documentation</a><div><button id="copyurl" title="Copy link" aria-label="Copy link"><span>Copy link</span></button><button id="print" class="icon" title="Print page"></button></div></div><h1>Troubleshooting</h1><section><p>Check the same places before and after each change. Set <strong>Show advanced settings?</strong> to <strong>Yes</strong> to see more controls. Hiding them preserves the values you set.</p>
-<table>
+<link rel="alternate" hreflang="pt-BR" href="../../pt/troubleshoot/index.html"><link rel="alternate" hreflang="es" href="../../es/troubleshoot/index.html"><link rel="alternate" hreflang="en" href="../../en/troubleshoot/index.html">
+<noscript><style>#burger,#theme,#search,.crumb button,.viewer,.survey,.calc{display:none} @media(max-width:980px){aside#side{position:static;width:100%;transform:none;padding:8px}nav{display:flex;flex-direction:row;flex-wrap:wrap}nav h2,nav footer{display:none}}</style></noscript>
+<script src="../../if-docs/content.js" defer></script><script src="../../if-docs/search-en.js" defer></script><script src="../../if-docs/manual.js" defer></script></head><body data-root="../../" data-language="en" data-topic="troubleshoot">
+<a class="skip" href="#main">Skip to content</a>
+<header><button id="burger" class="icon" aria-label="Menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg></button>
+<a id="brand" href="../../en/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span title="Release candidate">2.0.0rc1</span></a>
+<div class="utilities"><button id="search" aria-label="Search the guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><span>Search the guide</span><kbd>Ctrl K</kbd></button>
+<div id="lang"><a href="../../pt/troubleshoot/index.html" hreflang="pt-BR" lang="pt-BR" title="Português">PT</a><a href="../../es/troubleshoot/index.html" hreflang="es" lang="es" title="Español">ES</a><a href="../../en/troubleshoot/index.html" hreflang="en" lang="en" title="English" aria-current="page">EN</a></div><button id="theme" class="icon" aria-label="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z"/></svg></button></div></header>
+<div id="veil" hidden></div><aside id="side"><nav aria-label="Interactive guide"><h2>Start here</h2><a href="../../en/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Overview</a>
+<a href="../../en/start/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4Q9 2 12 5Q15 2 21 4V20Q16 18 12 21Q8 18 3 20V4Z M12 5V21"/></svg>Getting started</a>
+<a href="../../en/preanalysis/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4V20M19 4V20M2 12H22M8 9L5 12L8 15M16 9L19 12L16 15"/></svg>Width survey</a>
+<h2>Image analysis</h2><a href="../../en/2d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10M14 6H21M4 12H15M19 12H21M4 18H6M10 18H21M10 4H14V8H10ZM15 10H19V14H15ZM6 16H10V20H6Z"/></svg>2D segmentation</a>
+<a href="../../en/compare/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2V22 M9 5H4Q2 5 2 7V17Q2 19 4 19H9 M15 5H20Q22 5 22 7V17Q22 19 20 19H15M5 15L9 11M15 10L21 16"/></svg>Compare methods</a>
+<a href="../../en/3d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7 12 2 22 7 12 12ZM2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>3D calibration</a>
+<a href="../../en/masks/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M8 8H16V16H8Z"/></svg>Regions and masks</a>
+<a href="../../en/troubleshoot/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17v.1"/></svg>Troubleshooting</a>
+<h2>Interpretation</h2><a href="../../en/metrics/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4H21V20H3ZM3 9H21M3 14H21M10 9V20"/></svg>Measurements and CSV</a>
+<a href="../../en/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientation and FFT</a>
+<h2>Reference</h2><a href="../../en/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Processing steps</a>
+<a href="../../en/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>How to cite</a>
+<footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repository</a>CellProfiler 4.2.8</footer></nav></aside>
+<main id="main" tabindex="-1"><noscript><p>Enable JavaScript to use the interactive tools.</p></noscript><div class="inner article">
+<div class="crumb"><a href="../../en/index.html">Interactive guide</a><div>
+<button id="copyurl" title="Copy link" aria-label="Copy link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 15L15 9M10 6L12 4A5 5 0 1 1 20 12L18 14M6 10L4 12A5 5 0 1 0 12 20L14 18"/></svg><span>Copy link</span></button>
+<button id="print" class="icon" title="Print page" aria-label="Print page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6ZM17 11H18"/></svg></button></div></div>
+<h1 id="5-troubleshoot-what-you-see">Troubleshoot what you see</h1>
+<section class="chapter">
+<h2 class="subhead" id="did-the-survey-have-enough-support">Did the survey have enough support?</h2>
+<p>At least three valid profiles are required. In 2D single peaks must outnumber double peaks. These rules guard against sparse samples and poorly separated neighbors. Multiple profiles can come from a single fiber.</p>
+<ul>
+<li><strong>Fallback</strong> means per-image setup used the standard range of 1–8 px in 2D or 0.5–2 µm in 3D. Check the channel and contrast before accepting this result.</li>
+<li>If the fallback falls entirely outside the lateral sampling or field size of a volume, analysis stops. An unsupported reference also stops analysis. Check units, select a different field or enter fixed widths.</li>
+<li><strong>Fix last estimate</strong> appears after a supported estimate in <strong>IdentifyFibers</strong> itself in <strong>Test Mode</strong>. Run it again if you changed a setting. The preview only exports measurements.</li>
+</ul>
+<p>Check the same places before and after each change. Set <strong>Show advanced settings?</strong> to <strong>Yes</strong> to see more controls. Hiding them preserves the values you set.</p>
+<div class="table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>What you see</th>
 <th>What to try first</th>
 <th>What to check next</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>A trace stops while the fiber is still visible</td>
 <td>Compare the enhancement with the original image. Try hysteresis before lowering the minimum length.</td>
 <td>Does the recovered path follow the signal? Does any connection cross a gap with no signal?</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Two parallel fibers form one broad band</td>
 <td>Inspect intensity profiles across the fibers at several points. In 2D, try setting <strong>Closing radius</strong> to 0.</td>
 <td>If you keep seeing two peaks, try the ridge method. If you see only one, record the separation as uncertain.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Two colors follow the same fiber</td>
 <td>Follow each color to both ends. In 3D, scroll through adjacent planes.</td>
 <td>A brief overlap may be a crossing. A long shared stretch may indicate a duplicate trace.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>The centerline looks right, but the region extends into its neighbor</td>
 <td>In 2D, adjust <strong>Direction guidance for object boundaries</strong>.</td>
 <td>Check whether the boundary follows the signal. This setting leaves the path and mask-based width unchanged.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Many small spots or short paths appear</td>
 <td>For isolated spots in 2D, raise the minimum area. For short paths, raise the minimum length.</td>
 <td>Check that you kept the short branches you want to measure.</td>
 </tr>
 </tbody>
-</table>
-<h3 id="topic0">Advanced settings</h3>
-<table>
+</table></div>
+<p><strong>How can I speed up a 2D run?</strong> If you need individual lengths and widths only, turn off <strong>Calculate image-based FFT orientation?</strong> and remove any <strong>SaveImages</strong> steps that require its outputs. Keep FFT on for whole-image orientation. Measurements are calculated immediately. Plots are normally drawn on first use. When the input copy and spectrum together exceed 64 MiB, the report is drawn immediately to release those arrays. Time the full pipeline, including any saved images. Downsampling can make nearby fibers indistinguishable. <a href="../../read-VALIDATION.html#english">Timings and checks</a></p>
+<h2 class="subhead" id="advanced-settings"><span id="topic0" class="old-anchor"></span>Advanced settings</h2>
+<div class="table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Setting and default</th>
 <th>How to choose</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Maximum crossing deflection</strong> · 35° in 2D and 3D</td>
 <td>Lower it if a trace switches fibers at a crossing. Raise it if the trace leaves a visible curve. Check another crossing after the change.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Number of enhancement scales</strong> · 4</td>
 <td>More scales sample intermediate widths more closely and take longer. If you set this to 1, the filter uses only the minimum width.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Closing radius</strong> · 1 px</td>
 <td>A larger radius fills small gaps and can join neighboring fibers. A smaller one preserves gaps.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Minimum segmented area</strong> · 10 px²</td>
 <td>Removes small connected regions before tracing. A short branch attached to a large network counts as part of that network at this stage.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Minimum points for branch direction</strong> · 5</td>
 <td>More points smooth out irregularities. Fewer points follow tight bends more closely but also pick up noise. Local width affects how many points are used.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Direction guidance for object boundaries</strong> · 1</td>
 <td>Raising it encourages the region to grow perpendicular to the path. Lowering it gives distance and intensity more influence. Zero turns off direction weighting.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Lower threshold bound</strong> and <strong>Upper threshold bound</strong> · 0 and 1</td>
 <td>Raise the lower bound to prevent very low automatic thresholds. Lower the upper bound to cap very high thresholds. These settings only affect values outside the limits.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Neighbor search radius</strong> · 30 px</td>
 <td>A larger radius includes more centroids and reduces the number of isolated fibers. This only affects neighborhood measurements.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Except for the deflection angle, the settings in this table apply only to 2D.</p>
-</section><div class="jump"><a href="../../en/masks/"><small>Previous page</small>Regions and masks</a><a href="../../en/metrics/"><small>Next page</small>Measurements and CSV</a></div></div></main>
-<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
-<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+<h2 class="subhead" id="the-count-can-stay-the-same-while-measured-length-changes">The count can stay the same while measured length changes</h2>
+<p>Open <strong>Parallel fibers</strong> in the <a href="../../files/examples/Checks/Inspect.html">local comparison</a>. Both panels contain two objects, but one line stops early. How would that affect a comparison of mean lengths if it happened only in the treated sample?</p>
+<p>Select <strong>Show advanced settings?</strong>. Use a copy of your pipeline, keep the same field and change one setting at a time. If you analyze <strong>Within objects</strong>, check the parent boundaries. A fiber that crosses one may be measured in fragments. <a href="../../read-examples-Checks-README.html">Repeat the examples</a>.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Option to try</th>
+<th>What to check on the original image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A path turns onto the other arm of an X</td>
+<td><strong>Reassess four-arm junctions?</strong></td>
+<td>Follow both sides of the contact. A Y can be a real branch. Review paths with <code>Fiber_JunctionRefined</code> equal to 1.</td>
+</tr>
+<tr>
+<td>One parallel path ends early</td>
+<td><strong>Separate parallel ridges with a valley?</strong></td>
+<td>Look for two peaks separated by a darker band in several cross-sections. A hollow structure can have this profile too. Review <code>Fiber_ValleyRefined</code> equal to 1.</td>
+</tr>
+<tr>
+<td>Aligned tips have faint signal between them</td>
+<td><strong>Link tips across weak signal?</strong></td>
+<td>Include an actual break as a control. Blur from two separate tips can mimic continuity. Sort by <code>Fiber_InferredLength</code>.</td>
+</tr>
+<tr>
+<td>Contrast fades progressively along Z</td>
+<td><strong>Compensate for contrast loss with depth?</strong></td>
+<td>Compare shallow and deep planes using a uniformly labeled control if available. Fluorophore abundance may change with depth for biological reasons.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where are the controls?</strong> In 2D the tip and junction checks require a grayscale analysis. The parallel check requires <strong>Ridge hysteresis</strong> or <strong>Ridge + contact check</strong>. Use <strong>Sato + ridge hysteresis</strong> or <strong>Sato + continuity</strong> in 3D. An enabled option stays visible when you close the advanced controls. Recheck stored selections after switching methods and switching back.</p>
+<p><strong>Which length should I use?</strong> In 2D, <code>Fiber_CenterlineLength</code> follows the whole path. For a linked object, <code>Fiber_ObservedLength</code> sums the observed arcs and <code>Fiber_InferredLength</code> measures the connector in pixels. Only observed length counts toward the minimum. A link can give two disconnected regions one ID without adding foreground pixels between them. Keep linking off for analyses requiring connected objects. For length directly supported by the signal, use the observed column and report the inferred fraction separately.</p>
+<p><strong>Width and intensity.</strong> When testing parallel fibers, <code>Fiber_AssignedWidthMean</code> estimates width inside the region assigned exclusively to each object. It is twice the mean distance to the outside of that region at the object's own centerline pixels. A width based on the entire foreground may include a neighbor. Intensity comes from original pixels or voxels. A change in the region boundary can change integrated values.</p>
+<p><strong>How can I check depth compensation?</strong> Detection reduces the contribution of brighter regions toward the dimmer supported end. It also subtracts a consistent background drift if it exceeds the noise envelope. <code>Fiber3D_DepthLogSlopePerUm</code> is the slope of log contrast per µm. A negative value indicates fading toward increasing Z. Zero means the algorithm abstained. <code>Fiber3D_DepthBackgroundRange</code> reports the range of the applied background offset in image intensity units. Estimates are shared within an analysis region and repeated on the corresponding object rows. Avoid counting those rows as independent replicates.</p>
+<p>The flags describe algorithm decisions. Inspect both ends and the intervening path to assess identity. Save the pipeline and report the enabled checks even if the final count looks correct.</p>
+</section>
+<div class="jump"><a href="../../en/masks/index.html"><small>← Previous page</small>Regions and masks</a><a href="../../en/metrics/index.html"><small>Next page →</small>Measurements and CSV</a></div></div></main>
+<dialog id="finder" aria-label="Search the guide"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Search the guide" placeholder="Search the guide">
+<button class="icon" id="quit" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
+<dialog id="light" aria-label="Enlarge"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>
 <div role="status" id="toast"></div>
-<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Interactive comparison, search and calculator require JavaScript.</p></noscript>
-<script src="../../if-docs/content.js"></script>
-<script src="../../if-docs/manual.js"></script>
 </body></html>

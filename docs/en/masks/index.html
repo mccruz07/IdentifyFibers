@@ -1,42 +1,97 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Regions and masks · IdentifyFibers 1.0</title><meta name="description" content="I want to measure fibers in each tissue region. Under Analyze fibers in, choose Within objects. In Select parent objects, choose the objects that define the regions. These objects must come from an ea">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regions and masks · IdentifyFibers 2.0.0rc1</title>
+<meta name="description" content="On a grayscale image the survey estimates a common range for the field, respecting the mask and selected parent area. During tracing, each eligible region can have a separate threshold.">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
-<link rel="alternate" hreflang="pt" href="../../pt/masks/"><link rel="alternate" hreflang="es" href="../../es/masks/"><link rel="alternate" hreflang="en" href="../../en/masks/"></head>
-<body data-root="../../" data-language="en" data-topic="masks">
-<a class="skip" href="#main"></a>
-<header>
-<button id="burger" class="icon"></button>
-<a id="brand" href="../../en/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
-<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/masks/" lang="pt">PT</a><a href="../../es/masks/" lang="es">ES</a><a href="../../en/masks/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
-</header>
-<div id="veil" hidden></div><aside id="side"><nav><a href="../../en/">Overview</a><a href="../../en/start/">Getting started</a><a href="../../en/2d/">2D segmentation</a><a href="../../en/compare/">Compare methods</a><a href="../../en/3d/">3D calibration</a><a href="../../en/masks/">Regions and masks</a><a href="../../en/troubleshoot/">Troubleshooting</a><a href="../../en/metrics/">Measurements and CSV</a><a href="../../en/orientation/">Orientation and FFT</a><a href="../../en/methods/">Processing steps</a><a href="../../en/cite/">How to cite</a></nav></aside>
-<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../en/">IdentifyFibers / Documentation</a><div><button id="copyurl" title="Copy link" aria-label="Copy link"><span>Copy link</span></button><button id="print" class="icon" title="Print page"></button></div></div><h1>Regions and masks</h1><section><p><strong>I want to measure fibers in each tissue region.</strong> Under <strong>Analyze fibers in</strong>, choose <strong>Within objects</strong>. In <strong>Select parent objects</strong>, choose the objects that define the regions. These objects must come from an earlier step in the pipeline and cannot overlap. A fiber that crosses two regions can contribute a segment to each. To follow it across the field, use <strong>Entire image</strong>.</p>
+<link rel="alternate" hreflang="pt-BR" href="../../pt/masks/index.html"><link rel="alternate" hreflang="es" href="../../es/masks/index.html"><link rel="alternate" hreflang="en" href="../../en/masks/index.html">
+<noscript><style>#burger,#theme,#search,.crumb button,.viewer,.survey,.calc{display:none} @media(max-width:980px){aside#side{position:static;width:100%;transform:none;padding:8px}nav{display:flex;flex-direction:row;flex-wrap:wrap}nav h2,nav footer{display:none}}</style></noscript>
+<script src="../../if-docs/content.js" defer></script><script src="../../if-docs/search-en.js" defer></script><script src="../../if-docs/manual.js" defer></script></head><body data-root="../../" data-language="en" data-topic="masks">
+<a class="skip" href="#main">Skip to content</a>
+<header><button id="burger" class="icon" aria-label="Menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg></button>
+<a id="brand" href="../../en/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span title="Release candidate">2.0.0rc1</span></a>
+<div class="utilities"><button id="search" aria-label="Search the guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><span>Search the guide</span><kbd>Ctrl K</kbd></button>
+<div id="lang"><a href="../../pt/masks/index.html" hreflang="pt-BR" lang="pt-BR" title="Português">PT</a><a href="../../es/masks/index.html" hreflang="es" lang="es" title="Español">ES</a><a href="../../en/masks/index.html" hreflang="en" lang="en" title="English" aria-current="page">EN</a></div><button id="theme" class="icon" aria-label="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z"/></svg></button></div></header>
+<div id="veil" hidden></div><aside id="side"><nav aria-label="Interactive guide"><h2>Start here</h2><a href="../../en/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Overview</a>
+<a href="../../en/start/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4Q9 2 12 5Q15 2 21 4V20Q16 18 12 21Q8 18 3 20V4Z M12 5V21"/></svg>Getting started</a>
+<a href="../../en/preanalysis/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4V20M19 4V20M2 12H22M8 9L5 12L8 15M16 9L19 12L16 15"/></svg>Width survey</a>
+<h2>Image analysis</h2><a href="../../en/2d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10M14 6H21M4 12H15M19 12H21M4 18H6M10 18H21M10 4H14V8H10ZM15 10H19V14H15ZM6 16H10V20H6Z"/></svg>2D segmentation</a>
+<a href="../../en/compare/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2V22 M9 5H4Q2 5 2 7V17Q2 19 4 19H9 M15 5H20Q22 5 22 7V17Q22 19 20 19H15M5 15L9 11M15 10L21 16"/></svg>Compare methods</a>
+<a href="../../en/3d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7 12 2 22 7 12 12ZM2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>3D calibration</a>
+<a href="../../en/masks/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M8 8H16V16H8Z"/></svg>Regions and masks</a>
+<a href="../../en/troubleshoot/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17v.1"/></svg>Troubleshooting</a>
+<h2>Interpretation</h2><a href="../../en/metrics/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4H21V20H3ZM3 9H21M3 14H21M10 9V20"/></svg>Measurements and CSV</a>
+<a href="../../en/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientation and FFT</a>
+<h2>Reference</h2><a href="../../en/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Processing steps</a>
+<a href="../../en/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>How to cite</a>
+<footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repository</a>CellProfiler 4.2.8</footer></nav></aside>
+<main id="main" tabindex="-1"><noscript><p>Enable JavaScript to use the interactive tools.</p></noscript><div class="inner article">
+<div class="crumb"><a href="../../en/index.html">Interactive guide</a><div>
+<button id="copyurl" title="Copy link" aria-label="Copy link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 15L15 9M10 6L12 4A5 5 0 1 1 20 12L18 14M6 10L4 12A5 5 0 1 0 12 20L14 18"/></svg><span>Copy link</span></button>
+<button id="print" class="icon" title="Print page" aria-label="Print page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6ZM17 11H18"/></svg></button></div></div>
+<h1 id="4-use-a-region-or-a-mask">Use a region or a mask</h1>
+<section class="chapter">
+<p>On a grayscale image the survey estimates a common range for the field, respecting the mask and selected parent area. During tracing, each eligible region can have a separate threshold. Supplying a binary mask or probability map as the segmentation source bypasses width estimation.</p>
+<p><strong>I want to measure fibers in each tissue region.</strong> Under <strong>Analyze fibers in</strong>, choose <strong>Within objects</strong>. In <strong>Select parent objects</strong>, choose the objects that define the regions. These objects must come from an earlier step in the pipeline and cannot overlap. A fiber that crosses two regions can contribute a segment to each. To follow it across the field, use <strong>Entire image</strong>.</p>
 <p><strong>I already have a binary mask.</strong> Keep the grayscale image as the input for intensity measurements and select the mask in the separate field. Check that the images are aligned and have the same dimensions.</p>
-<table>
+<div class="table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Mode</th>
 <th>How the plugin uses the mask</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>CellProfiler binary image</strong> in 2D</td>
 <td>The mask defines the foreground. Closing and area filtering still apply. To avoid both changes, set the closing radius to 0 and the minimum area to 1 px². You can still inspect the Sato enhancement.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>CellProfiler binary volume</strong> in 3D</td>
 <td>The mask must have the same voxel spacing as the stack. The module skips enhancement and produces no <code>FiberEnhanced</code> image. Maximum width still helps estimate direction where fibers meet.</td>
 </tr>
 </tbody>
-</table>
-</section><div class="jump"><a href="../../en/3d/"><small>Previous page</small>3D calibration</a><a href="../../en/troubleshoot/"><small>Next page</small>Troubleshooting</a></div></div></main>
-<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
-<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+</table></div>
+<h2 class="subhead" id="locate-fibers-on-a-probability-map-and-measure-their-original-signal">Locate fibers on a probability map and measure their original signal</h2>
+<p><strong>What does a probability map do?</strong> It supplies numbers between 0 and 1 on the same grid. IdentifyFibers applies the cutoff to that input and measures intensity in the original channel. It never fits or runs a prediction model. If you used a model outside the plugin, record it separately.</p>
+<p>A classifier can recognize a dim fiber even when its intensity changes along its length. To preserve that variation, select the original channel in <strong>Select the input fiber image</strong>. Load a second channel containing the probability that each pixel or voxel belongs to a fiber. Choose <strong>Fiber probability map</strong>, select that channel and set <strong>Minimum foreground probability</strong>. Try the <a href="../../read-examples-Workflow11-README.html#english">2D or 3D example</a>.</p>
+<p>Use finite grayscale values between 0 and 1. Check the values after loading. The map must be finite everywhere inside the intersection of both channel masks, even outside selected parent objects. A sample of 0.5 qualifies at a cutoff of 0.5. Choose a cutoff above 0 and up to 1. Raising it may separate neighbors or break a dim fiber. Lowering it may recover ends or join nearby fibers. Select a cutoff on calibration fields and keep it fixed when comparing groups. Do not use object IDs as probabilities. For a binary mask, choose the binary input mode.</p>
+<p>Register the channels first. Check one feature near the edge and another near the center. Dimensions, relative spacing and available crop metadata catch some errors. Two images of the same shape can still be shifted. Tracing uses the intersection of both masks. In 2D, closing is off, minimum area and length still apply, and you can inspect the enhancement. In 3D, the plugin skips enhancement. The global fast Fourier transform (FFT) still uses the original signal and its mask.</p>
+<h2 class="subhead" id="check-what-was-measured">Check what was measured</h2>
+<p>Open <strong>Show advanced settings?</strong> and select the outputs that address your question.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Option</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where did a trace stop?</td>
+<td><strong>Create a 2D tracing review image?</strong></td>
+<td>Save <code>FiberReview</code> with SaveImages. Green shows accepted regions, cyan shows centerlines and white marks shared centers. Yellow marks short rejected paths, magenta marks uncovered skeleton and gray shows other unassigned foreground. These states cannot tell you why every gap occurred.</td>
+</tr>
+<tr>
+<td>Does my result depend on the threshold?</td>
+<td><strong>Test sensitivity to the 2D threshold?</strong></td>
+<td>Automatic methods repeat the analysis at two correction factors. With a factor of 1 and a change of 5%, the factors are 0.95 and 1.05. If threshold bounds clip both tests, check that the effective cutoffs changed.</td>
+</tr>
+<tr>
+<td>How much room lies between regions?</td>
+<td><strong>Measure space between accepted fibers?</strong></td>
+<td>Read occupancy, the eligible fraction of background and the distance together. Missing faint fibers can increase the measured spacing.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each region, <code>Fiber_StabilityScore</code> is the smaller Dice index across both comparisons. Dice equals twice the intersection area divided by the sum of the areas. Regions must be each other's unique best match. If either match is missing or ambiguous, the score is zero and <code>Fiber_LengthRange_px</code> is undefined. Otherwise, the range is the longest minus the shortest centerline length across all three runs. Artifacts can score 1. This test measures sensitivity to one setting and costs two extra runs. Avoid using it alone to decide which fibers are real.</p>
+<p><code>FiberNetwork_OccupiedFraction</code> measures the fraction of valid area or volume occupied by accepted regions. For each background center, find the nearest center <strong>in an accepted region</strong>, within the same parent when applicable. Include its distance only if it is strictly below the distance to the nearest excluded or exterior center. <code>FiberNetwork_UncensoredVoidFraction</code> is the fraction of background that qualifies. <code>FiberNetwork_MeanVoidClearance_px</code> or <code>_um</code> pools eligible centers in pixels or micrometers. The mean is undefined if none qualify. The mask and field of view affect this result. It does not estimate pore diameter.</p>
+<p><strong>While adjusting settings.</strong> Test Mode can reuse Sato responses if the signal, domain and filter settings are unchanged. Compare the same locations as you change one setting at a time. The shared cache holds up to 64 MiB. Larger responses are recomputed. Later steps still run.</p>
+</section>
+<div class="jump"><a href="../../en/3d/index.html"><small>← Previous page</small>3D calibration</a><a href="../../en/troubleshoot/index.html"><small>Next page →</small>Troubleshooting</a></div></div></main>
+<dialog id="finder" aria-label="Search the guide"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Search the guide" placeholder="Search the guide">
+<button class="icon" id="quit" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
+<dialog id="light" aria-label="Enlarge"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>
 <div role="status" id="toast"></div>
-<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Interactive comparison, search and calculator require JavaScript.</p></noscript>
-<script src="../../if-docs/content.js"></script>
-<script src="../../if-docs/manual.js"></script>
 </body></html>

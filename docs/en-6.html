@@ -1,14 +1,136 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>6. Choose the measurement that answers your question · IdentifyFibers 1.0.1</title>
-<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
-<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
-<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<title>6. Choose the measurement that answers your question · IdentifyFibers 2.0.0rc1</title>
+<meta name="description" content="IdentifyFibers estimates apparent width from your image. Inspect the profiles in a plane or a calibrated Z-stack. Then choose whether to use one range across the study.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script><script src="survey.js" defer></script><script src="if-docs/legacy.js" data-route="en/metrics/" data-anchors="{&quot;1-run-your-first-example&quot;: &quot;en/start/&quot;, &quot;look-at-the-image-before-you-check-the-count&quot;: &quot;en/start/&quot;, &quot;2-choose-the-scale-and-threshold-in-2d&quot;: &quot;en/2d/&quot;, &quot;four-settings-that-change-your-result&quot;: &quot;en/2d/&quot;, &quot;when-to-switch-methods&quot;: &quot;en/2d/&quot;, &quot;checking-a-contact-in-2d&quot;: &quot;en/2d/&quot;, &quot;when-a-cross-section-can-separate-two-fibers&quot;: &quot;en/2d/&quot;, &quot;3-calibrate-a-z-stack&quot;: &quot;en/3d/&quot;, &quot;convert-the-calibration-once&quot;: &quot;en/3d/&quot;, &quot;what-you-should-find&quot;: &quot;en/3d/&quot;, &quot;does-the-bend-continue-when-the-signal-fades&quot;: &quot;en/3d/&quot;, &quot;4-use-a-region-or-a-mask&quot;: &quot;en/masks/&quot;, &quot;locate-fibers-on-a-probability-map-and-measure-their-original-signal&quot;: &quot;en/masks/&quot;, &quot;check-what-was-measured&quot;: &quot;en/masks/&quot;, &quot;5-troubleshoot-what-you-see&quot;: &quot;en/troubleshoot/&quot;, &quot;did-the-survey-have-enough-support&quot;: &quot;en/troubleshoot/&quot;, &quot;advanced-settings&quot;: &quot;en/troubleshoot/&quot;, &quot;the-count-can-stay-the-same-while-measured-length-changes&quot;: &quot;en/troubleshoot/&quot;, &quot;7-interpret-orientation-and-alignment&quot;: &quot;en/orientation/&quot;, &quot;8-understand-the-processing-steps-and-document-your-analysis&quot;: &quot;en/methods/&quot;, &quot;how-the-survey-chooses-scales&quot;: &quot;en/methods/&quot;, &quot;how-the-sato-modes-produce-measurements&quot;: &quot;en/methods/&quot;, &quot;two-cases-to-check-in-the-original-image&quot;: &quot;en/methods/&quot;, &quot;before-you-run-a-batch&quot;: &quot;en/methods/&quot;, &quot;overview&quot;: &quot;en/&quot;, &quot;try-three-methods-on-the-same-image&quot;: &quot;en/compare/&quot;, &quot;compare-with-annotations&quot;: &quot;en/compare/&quot;, &quot;how-to-cite-the-hysteresis-modes&quot;: &quot;en/cite/&quot;, &quot;references&quot;: &quot;en/cite/&quot;, &quot;what-to-report&quot;: &quot;en/cite/&quot;, &quot;width-survey&quot;: &quot;en/preanalysis/&quot;, &quot;where-do-the-widths-come-from&quot;: &quot;en/preanalysis/&quot;, &quot;when-should-i-use-the-same-widths&quot;: &quot;en/preanalysis/&quot;, &quot;survey-of-a-volume-with-two-simulated-fibers&quot;: &quot;en/preanalysis/&quot;}"></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v2.0.0rc1</b></a>
 <div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
 <nav><a hreflang="en" lang="en" title="English" href="en-6.html" aria-current="page">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-6.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-6.html">ES</a></nav></div></header>
 <main><div class="layout"><details class="mobile"><summary>Chapters</summary><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html" aria-current="page">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></details>
-<aside><small>User guide</small><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html" aria-current="page">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Download plugin ↓</a></aside>
-<article><small>User guide / 06 · 08</small><h1 id="6-choose-the-measurement-that-answers-your-question">6. Choose the measurement that answers your question</h1>
+<aside><small>User guide</small><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html" aria-current="page">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a><hr><a class="button primary" href="downloads/IdentifyFibers-2.0.0rc1-Plugin.zip" download>Download plugin ↓</a></aside>
+<article><small>User guide / 06 · 08</small><h1 id="6-choose-the-measurement-that-answers-your-question">6. Choose the measurement that answers your question</h1><section class="survey" id="survey" aria-labelledby="survey-title">
+<h2 id="survey-title">Compare widths across fields</h2><p>Use an Image.csv from EstimateFiberWidths or IdentifyFibers. The file stays in this browser. Check that the images share the same sampling and acquisition protocol.</p>
+<div class="controls"><label class="button primary">Open Image.csv<input type="file" accept=".csv,.tsv,.txt" id="local"></label>
+<button class="button" id="demo" type="button">View example</button>
+<a download href="assets/irm-survey.csv">Example CSV ↓</a></div>
+<p id="origin" class="dim"></p>
+<details id="series" hidden><summary>Measurement set</summary><select aria-label="Measurement set"></select></details>
+<div aria-live="polite" id="survey-output"></div>
+<template id="example-data">ImageNumber,FiberSetup_Applied,FiberSetup_DoublePeaks,FiberSetup_Fallback,FiberSetup_MaxWidth_px,FiberSetup_MedianFWHM_px,FiberSetup_MedianHighCut,FiberSetup_MedianLowCut,FiberSetup_MinWidth_px,FiberSetup_MinimumLength_px,FiberSetup_Profiles,FiberSetup_Q25FWHM_px,FiberSetup_Q75FWHM_px,FiberSetup_Scales,FiberSetup_Source,FiberSetup_ThresholdRegions
+1,1.0,0.0,0.0,6.0,2.7225073198126237,0.3496118187904358,0.17001992464065552,1.0,15.0,40.0,2.4323088067783107,3.096794216439166,4.0,1.0,1.0
+2,1.0,0.0,0.0,6.0,2.9137962116760496,0.3378925323486328,0.18016615509986877,1.0,15.0,12.0,2.688700809998381,3.2183174955794445,4.0,1.0,1.0
+3,0.0,0.0,1.0,8.0,3.904873914079582,0.318359911441803,0.1697501838207245,1.0,15.0,1.0,3.904873914079582,3.904873914079582,4.0,1.0,1.0
+4,1.0,0.0,0.0,6.0,3.132322214578809,0.326171875,0.16244521737098694,1.0,15.0,88.0,2.98326481964873,3.4448188915853555,4.0,1.0,1.0
+5,1.0,0.0,0.0,6.0,2.8098719517108286,0.29883110523223877,0.1570044606924057,1.0,15.0,22.0,2.4612711915495424,3.3079925512803214,4.0,1.0,1.0
+6,1.0,0.0,0.0,5.0,2.4694789340370753,0.27539771795272827,0.13501183688640594,1.0,15.0,96.0,2.2253264394749603,2.838198121966029,4.0,1.0,1.0
+7,1.0,0.0,0.0,5.0,2.459977765184738,0.29101696610450745,0.14835122227668762,1.0,15.0,58.0,2.2622885532140042,2.8469679234523375,4.0,1.0,1.0
+8,1.0,0.0,0.0,5.0,2.345129745830582,0.333989679813385,0.176782488822937,1.0,15.0,4.0,2.1885340856527056,2.3700796545282747,4.0,1.0,1.0
+9,1.0,0.0,0.0,4.0,2.0360465171922724,0.29492563009262085,0.15495343506336212,1.0,15.0,17.0,1.8755331908626294,2.1603488639084323,4.0,1.0,1.0
+10,1.0,0.0,0.0,5.0,2.3720957861486753,0.3105471134185791,0.1631568968296051,1.0,15.0,4.0,2.237222618626786,2.5012408381446223,4.0,1.0,1.0
+11,1.0,0.0,0.0,6.0,2.6380130886244015,0.3183601498603821,0.16974866390228271,1.0,15.0,55.0,2.244791758783739,3.0843805360606176,4.0,1.0,1.0
+12,1.0,0.0,0.0,5.0,2.4827611501217266,0.3105472922325134,0.1631583869457245,1.0,15.0,104.0,2.23687467473602,2.8638707064949127,4.0,1.0,1.0
+13,1.0,0.0,0.0,6.0,2.6465110760796255,0.326171875,0.17773616313934326,1.0,15.0,50.0,2.3273901566133164,3.086406449521166,4.0,1.0,1.0
+14,1.0,0.0,0.0,5.0,2.362222869289665,0.28320544958114624,0.14658123254776,1.0,15.0,128.0,2.2215038074692877,2.557393785274865,4.0,1.0,1.0
+15,1.0,0.0,0.0,5.0,2.4922851157863413,0.279296875,0.145646333694458,1.0,15.0,119.0,2.340911633856164,2.786794372165306,4.0,1.0,1.0
+16,1.0,0.0,0.0,6.0,2.7812672328980983,0.32227784395217896,0.1680690050125122,1.0,15.0,62.0,2.534194344256292,3.0389569617312766,4.0,1.0,1.0
+17,1.0,0.0,0.0,6.0,2.7053104678024855,0.3183598518371582,0.1672610342502594,1.0,15.0,74.0,2.5081747839152384,2.963445001877539,4.0,1.0,1.0
+18,1.0,0.0,0.0,6.0,2.900509644288298,0.37305182218551636,0.19745877385139465,1.0,15.0,7.0,2.6718055244345664,3.0404704658374317,4.0,1.0,1.0
+19,1.0,0.0,0.0,7.0,3.364749692876888,0.3222709894180298,0.17309483885765076,1.0,15.0,27.0,2.8528260929563043,3.903788403391017,4.0,1.0,1.0
+20,1.0,0.0,0.0,4.0,1.9720720623888097,0.27148890495300293,0.13945911824703217,1.0,15.0,116.0,1.8172482967547934,2.250243294462189,4.0,1.0,1.0
+21,1.0,0.0,0.0,5.0,2.7486349540563118,0.34961074590682983,0.18914568424224854,1.0,15.0,9.0,2.550203708489447,2.886860000938105,4.0,1.0,1.0
+22,1.0,0.0,0.0,5.0,2.495930613451115,0.2949222922325134,0.15725360810756683,1.0,15.0,42.0,2.3987319584124482,2.7401057774142004,4.0,1.0,1.0
+23,1.0,0.0,0.0,4.0,2.1610506378371244,0.3418017029762268,0.18091660737991333,1.0,15.0,19.0,1.9974938956449653,2.225726110838417,4.0,1.0,1.0
+24,1.0,0.0,0.0,6.0,2.991421325490469,0.3613283932209015,0.19407255947589874,1.0,15.0,23.0,2.771404234493792,3.264994864540573,4.0,1.0,1.0
+25,1.0,0.0,0.0,6.0,2.624576660507792,0.345705509185791,0.18568174540996552,1.0,15.0,13.0,2.4767034687826324,3.238903457602067,4.0,1.0,1.0
+26,1.0,0.0,0.0,4.0,2.079777863276501,0.3261723816394806,0.17009121179580688,1.0,15.0,18.0,1.9265308895766369,2.124984457789362,4.0,1.0,1.0
+27,1.0,0.0,0.0,5.0,2.439959378481628,0.3418005704879761,0.1795808970928192,1.0,15.0,9.0,2.2197749008546968,2.643392612594539,4.0,1.0,1.0
+28,1.0,0.0,0.0,7.0,2.959741968644998,0.33007827401161194,0.1759958267211914,1.0,15.0,25.0,2.743804313991765,3.5975627039273372,4.0,1.0,1.0
+29,1.0,0.0,0.0,5.0,2.2571623986735023,0.3300800323486328,0.17342093586921692,1.0,15.0,22.0,2.1713153544858153,2.5417617133096093,4.0,1.0,1.0
+30,1.0,0.0,0.0,6.0,2.859365057358753,0.3339879512786865,0.17938876152038574,1.0,15.0,22.0,2.586744976546912,3.0176318668315947,4.0,1.0,1.0
+31,1.0,0.0,0.0,5.0,2.3677603843159343,0.3847675025463104,0.2066623866558075,1.0,15.0,9.0,2.1429557812079336,2.607016110474044,4.0,1.0,1.0
+32,0.0,0.0,1.0,8.0,2.1634535217950868,0.3730536997318268,0.20474541187286377,1.0,15.0,2.0,2.1488910476467,2.1780159959434737,4.0,1.0,1.0
+33,1.0,0.0,0.0,5.0,2.165976414788108,0.3417972922325134,0.1688961237668991,1.0,15.0,257.0,2.011336843900995,2.4375835265414056,4.0,1.0,1.0
+34,1.0,0.0,0.0,7.0,3.6477767772506544,0.2167971283197403,0.10797420144081116,1.0,15.0,106.0,3.327401301040124,3.8232294872491144,4.0,1.0,1.0
+35,1.0,0.0,0.0,5.0,2.2489272655142165,0.27539077401161194,0.1446874737739563,1.0,15.0,123.0,2.0167915840300656,2.5297875319547876,4.0,1.0,1.0
+36,1.0,0.0,0.0,5.0,2.3173415480845883,0.291015625,0.14948581159114838,1.0,15.0,123.0,2.1570867351892327,2.4949266436123096,4.0,1.0,1.0
+37,1.0,0.0,0.0,5.0,2.4163448353844728,0.3339856266975403,0.17808225750923157,1.0,15.0,29.0,2.244246944373485,2.6592070264687435,4.0,1.0,1.0
+38,1.0,0.0,0.0,5.0,2.255382368242485,0.2988281548023224,0.157001331448555,1.0,15.0,57.0,2.130458985334385,2.4333602692781096,4.0,1.0,1.0
+39,1.0,0.0,0.0,6.0,2.718718075011255,0.34961268305778503,0.18641623854637146,1.0,15.0,34.0,2.427499790662067,3.167687921238464,4.0,1.0,1.0
+40,1.0,0.0,0.0,4.0,1.9091499378880736,0.3574233055114746,0.1905791163444519,1.0,15.0,52.0,1.8047205673277757,2.029078553504326,4.0,1.0,1.0
+41,1.0,0.0,0.0,5.0,2.3572328552558486,0.3574296832084656,0.19058778882026672,1.0,15.0,33.0,2.1304603899277508,2.729859585009874,4.0,1.0,1.0
+42,1.0,0.0,0.0,5.0,2.70470369052806,0.34961065649986267,0.17821961641311646,1.0,15.0,16.0,2.460350212887907,2.7814060581814153,4.0,1.0,1.0
+43,1.0,0.0,0.0,5.0,2.2114129132701494,0.32617470622062683,0.1675487458705902,1.0,15.0,40.0,2.038770543526686,2.621903779892503,4.0,1.0,1.0
+44,1.0,0.0,0.0,6.0,2.2798180139150217,0.2988319993019104,0.15467050671577454,1.0,15.0,19.0,2.095497473010469,2.962880231147931,4.0,1.0,1.0
+45,1.0,0.0,0.0,8.0,3.7720922615931993,0.36523574590682983,0.19189155101776123,1.0,15.0,10.0,3.485220293817429,4.6918246002677755,4.0,1.0,1.0
+46,0.0,0.0,1.0,8.0,2.8018096745776906,0.32617461681365967,0.17646640539169312,1.0,15.0,2.0,2.754964677660214,2.8486546714951673,4.0,1.0,1.0
+47,0.0,0.0,1.0,8.0,2.723124843292159,0.3417997360229492,0.1782434582710266,1.0,15.0,1.0,2.723124843292159,2.723124843292159,4.0,1.0,1.0
+48,0.0,0.0,1.0,8.0,3.55730990000994,0.3496134877204895,0.1891486644744873,1.0,15.0,1.0,3.55730990000994,3.55730990000994,4.0,1.0,1.0
+49,1.0,0.0,0.0,7.0,3.3820334384139357,0.3300800621509552,0.17599990963935852,1.0,15.0,3.0,2.933924368847748,3.793781801306533,4.0,1.0,1.0
+50,1.0,0.0,0.0,4.0,2.0674509745154674,0.3027365207672119,0.15669035911560059,1.0,15.0,12.0,1.8940093821442097,2.2179285374648856,4.0,1.0,1.0
+51,1.0,0.0,0.0,7.0,3.4754238011029823,0.3300798535346985,0.1772891879081726,1.0,15.0,9.0,3.035802337439783,3.8761502021048306,4.0,1.0,1.0
+52,1.0,0.0,0.0,5.0,2.415239646950504,0.30664223432540894,0.1623048037290573,1.0,15.0,3.0,2.28191812728837,2.497923971953131,4.0,1.0,1.0
+53,1.0,0.0,0.0,6.0,2.895468091407043,0.2988322377204895,0.15817347168922424,1.0,15.0,10.0,2.637986479367873,3.1432038864926253,4.0,1.0,1.0
+54,1.0,0.0,0.0,5.0,2.133554301440542,0.314454585313797,0.16643932461738586,1.0,15.0,7.0,2.002383642468126,2.742128277896477,4.0,1.0,1.0
+55,1.0,0.0,0.0,5.0,2.249248934438092,0.31054773926734924,0.16437211632728577,1.0,15.0,31.0,2.1020334953425293,2.4082362048984725,4.0,1.0,1.0
+56,1.0,0.0,0.0,7.0,2.8031480849398545,0.3144592046737671,0.1652180552482605,1.0,15.0,12.0,2.2548255314889856,3.782363470760918,4.0,1.0,1.0
+57,1.0,0.0,0.0,5.0,2.4178308006810836,0.31836050748825073,0.16477689146995544,1.0,15.0,15.0,1.9785184685889,2.602614740892909,4.0,1.0,1.0
+58,1.0,0.0,0.0,5.0,2.336754726169967,0.3105483651161194,0.16194549202919006,1.0,15.0,8.0,2.2170185540299654,2.51515528796673,4.0,1.0,1.0
+59,1.0,0.0,0.0,5.0,2.5778523665750868,0.31836503744125366,0.16726714372634888,1.0,15.0,5.0,2.4553540762620036,2.9379916821022167,4.0,1.0,1.0
+60,1.0,0.0,0.0,7.0,3.5996153769820607,0.33008450269699097,0.17084813117980957,1.0,15.0,9.0,3.1090701794767606,3.8948662475118097,4.0,1.0,1.0
+61,1.0,0.0,0.0,6.0,2.85531249212288,0.3144586682319641,0.1627604365348816,1.0,15.0,15.0,2.6695442859231564,3.285784941045255,4.0,1.0,1.0
+62,1.0,0.0,0.0,7.0,3.4428633002215436,0.3183601498603821,0.1672622263431549,1.0,15.0,14.0,2.9795322864819775,3.7355026452060396,4.0,1.0,1.0
+63,1.0,0.0,0.0,5.0,1.9621563849195998,0.3066447973251343,0.15991328656673431,1.0,15.0,11.0,1.7432231049957658,2.3589450979467017,4.0,1.0,1.0
+64,1.0,0.0,0.0,6.0,2.661258790532546,0.2597663402557373,0.1364780068397522,1.0,15.0,34.0,2.378416240149507,3.034678564304598,4.0,1.0,1.0
+65,1.0,0.0,0.0,6.0,2.683462771287621,0.26367413997650146,0.13750338554382324,1.0,15.0,54.0,2.284126603918956,3.138407439643882,4.0,1.0,1.0
+66,1.0,0.0,0.0,6.0,2.710886463497569,0.26757827401161194,0.13953715562820435,1.0,15.0,35.0,2.4160304287736203,3.0741857676525903,4.0,1.0,1.0
+</template>
+<template id="survey-language">{&quot;heading&quot;: &quot;Compare widths across fields&quot;, &quot;lead&quot;: &quot;Use an Image.csv from EstimateFiberWidths or IdentifyFibers. The file stays in this browser. Check that the images share the same sampling and acquisition protocol.&quot;, &quot;load&quot;: &quot;Open Image.csv&quot;, &quot;example&quot;: &quot;View example&quot;, &quot;origin&quot;: &quot;Example · 66 microtubule fields, IRM, Ridge hysteresis. Image 1 corresponds to IRM_000.&quot;, &quot;download&quot;: &quot;Example CSV&quot;, &quot;local&quot;: &quot;Local file&quot;, &quot;series&quot;: &quot;Measurement set&quot;, &quot;rows&quot;: &quot;Fields&quot;, &quot;used&quot;: &quot;Supported&quot;, &quot;fallback&quot;: &quot;Review&quot;, &quot;fixed&quot;: &quot;Fixed&quot;, &quot;reference&quot;: &quot;Reference&quot;, &quot;perImage&quot;: &quot;Per image&quot;, &quot;supported&quot;: &quot;Measured&quot;, &quot;empty&quot;: &quot;No supported target widths&quot;, &quot;number&quot;: &quot;Image&quot;, &quot;samples&quot;: &quot;Profiles&quot;, &quot;configuration&quot;: &quot;Detector range&quot;, &quot;result&quot;: &quot;Source&quot;, &quot;median&quot;: &quot;Median across fields&quot;, &quot;chart&quot;: &quot;Points in CSV order. Height shows the median apparent width per field. Orange marks indicate a field to review.&quot;, &quot;independent&quot;: &quot;Each supported field contributes once. Inspect the narrowest and broadest profiles on the original images before fixing a common setting.&quot;, &quot;mixed&quot;: &quot;The file contains different voxel spacings. Compare each calibration separately.&quot;, &quot;noSurvey&quot;: &quot;Fixed widths have no survey. In reference mode the FWHM describes the reference. These rows are excluded from the field median.&quot;, &quot;problem&quot;: &quot;Review means the automatic estimate lacked support. Treat a reported fallback as a detector setting only.&quot;, &quot;prev&quot;: &quot;Previous&quot;, &quot;next&quot;: &quot;Next&quot;, &quot;filter&quot;: &quot;Only fields to review&quot;, &quot;fileError&quot;: &quot;Open an unedited Image.csv containing FiberSurvey or FiberSetup. Include all columns in ExportToSpreadsheet.&quot;, &quot;loading&quot;: &quot;Reading the local file…&quot;, &quot;pick&quot;: &quot;Pick a field to inspect&quot;, &quot;narrow&quot;: &quot;Narrowest&quot;, &quot;central&quot;: &quot;Near the median&quot;, &quot;broad&quot;: &quot;Widest&quot;, &quot;cue&quot;: &quot;Open that image number in CellProfiler. These examples are selected by the median width in each field. Check dim ends and crossings before using Fix last estimate.&quot;, &quot;noPitch&quot;: &quot;The table lacks complete voxel spacing for one or more volumes. Check X, Y and Z before comparing fields.&quot;}</template></section>
+<h2 id="check-the-survey-in-imagecsv">Check the survey in Image.csv</h2>
+<p>In the preview look for <code>FiberSurvey_Supported</code>. A value of 1 indicates support. In the tracing pipeline look for <code>FiberSetup_*</code>. Suffixes <code>_px</code> and <code>_um</code> distinguish pixels from micrometers. Multiple module instances may add identifiers.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>After <code>FiberSetup_</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Source</code></td>
+<td>0 for fixed widths, 1 for per-image setup, 2 for a reference.</td>
+</tr>
+<tr>
+<td><code>Applied</code> and <code>Fallback</code></td>
+<td>A value of 1 indicates that the estimate was applied or that the standard range was used after an unsupported estimate, respectively. Both are 0 for fixed widths.</td>
+</tr>
+<tr>
+<td><code>Profiles</code> and <code>DoublePeaks</code></td>
+<td>Accepted profile count and, in 2D, the number of double peaks.</td>
+</tr>
+<tr>
+<td><code>Q25FWHM</code>, <code>MedianFWHM</code> and <code>Q75FWHM</code></td>
+<td>Quartiles and median of sampled widths. With <code>Source = 2</code> these refer to the reference.</td>
+</tr>
+<tr>
+<td><code>MinWidth</code>, <code>MaxWidth</code> and <code>Scales</code></td>
+<td>Applied range and scale count. Zero scales means <strong>Oriented tracks</strong>.</td>
+</tr>
+<tr>
+<td><code>MinimumLength</code></td>
+<td>The minimum length selected in the pipeline.</td>
+</tr>
+<tr>
+<td><code>ThresholdRegions</code>, <code>MedianLowCut</code> and <code>MedianHighCut</code></td>
+<td>Number of regions with recorded thresholds and median low and high cuts on the processed signal.</td>
+</tr>
+</tbody>
+</table></div>
+<p>In fixed mode turn on <strong>Export setup measurements for fixed widths?</strong> in <strong>Show advanced settings</strong> to review the range. Profile widths are missing because this mode does not resample profiles.</p>
+<p>In the interactive guide, open <strong>Measurements and CSV</strong> and select <code>Image.csv</code>. Your browser reads the file locally. Start with the example of 66 microtubule fields. Set aside fallback cases and compare the supported medians with the images. Only compare fields sampled on the same grid. The chart does not test biological differences.</p>
+<p>With at least three supported fields and some spread, the cards locate narrow, central and broad examples. The middle card points to an actual field, the lower middle one for an even number of fields. This selection has no knowledge of experimental groups.</p>
+<p><strong><a href="assets/Compare.html">Compare 12 results on one annotated field</a></strong></p>
+<p>Switch between three detectors and four sources of width settings. Zoom in on a tip or crossing. The two views move together. The viewer uses recorded results from IRM_000 and opens locally in a browser.</p>
+<p><strong>Try the three cards.</strong> In the example CSV, find images 40, 22 and 45. Ridge proposed 1–4, 1–5 and 1–8 px, respectively. When we applied each range to the same 63 remaining fields, we counted 4,186, 5,181 and 8,196 objects in total. Changing the width range alone changed the count. Inspect these three examples. Before fixing the range, check that it preserves tips and separates adjacent fibers in fields from each group.</p>
 <p>With the default object name <strong>Fibers</strong>, each row in <code>Fibers.csv</code> describes one object. Each row in <code>Image.csv</code> summarizes one image or volume. Use <code>ImageNumber</code> and <code>ObjectNumber</code> together to locate a fiber. Object numbers can change between runs.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -64,7 +186,7 @@
 <p><strong>Comparing versions?</strong> At a 3D junction with equally plausible directions, this version takes voxel differences before calibration. Branch choices can change. Use the same plugin version and calibration for all groups, and check the original slices.</p>
 <p><strong>Is a dim parallel fiber missing?</strong> In 2D Ridge hysteresis with crossing reconstruction, <code>Fiber_RidgePairWarning</code> equals 1 when a local group has two persistent transverse ridges but the support test fails to trace both. Check the flagged object and its neighbors in the input. Values of 0 include methods and regions where this check did not run. A warning can occur for a genuine interruption. Do not add a fiber to the count on this basis. A lower threshold may join both sides of a gap.</p>
 <p><strong>Was the fiber clipped?</strong> A value of 1 in <code>Fiber_TouchesAnalysisEdge</code> (2D) or <code>Fiber3D_TouchesAnalysisEdge</code> (3D) means the assigned region touches the image boundary, an excluded sample or a parent object boundary across a pixel edge or voxel face. A fiber can run along the boundary without being cut. Inspect its ends and compare the length distribution with and without flagged objects. The plugin keeps both groups.</p>
-<p>For a separate inspection list, run <code>python tools/review_objects.py Fibers.csv review.csv</code> from the unpacked plugin folder with a copy of your object CSV. Include the review fields and path length. The new file preserves all object IDs and lists flagged objects first for each image. An unflagged object can still contain an error.</p>
+<p>For a separate inspection list, run <code>python tools/review_objects.py Fibers.csv review.csv</code> from the full source directory with a copy of your object CSV. Include the review fields and path length. The new file preserves all object IDs and lists flagged objects first for each image. An unflagged object can still contain an error.</p>
 <p><strong>Where does the fiber end?</strong> Use <code>Fiber3D_PathLength_um</code> for the centerline length. In <strong>Sato + ridge hysteresis</strong>, compare it with <code>Fiber3D_HalfHeightLength_um</code>. This estimates the extent along the trace to the point where contrast falls to half the interior level at each end. It assumes a fairly uniform, abruptly ending emitter. Rounded ends can appear longer. Clipped, faint or ambiguous profiles may give missing values. Report how many were unavailable. Length filtering and summaries still use centerline length.</p>
 <p><strong>Length.</strong> In the 2D Otsu example, <code>FiberSummary_MeanCenterlineLength</code> is 45.502 px and <code>FiberSummary_MeanLength</code> is 46.693 px. The second is the mean of <code>Fiber_Length</code>, the major axis of the region. For a curved path, use the first measurement. If your pixels are square, multiply the path length in pixels by the pixel size in µm. In 3D, <code>Fiber3D_VoxelPathLength_um</code> follows the steps between voxels. <code>Fiber3D_PathLength_um</code> follows the smoothed curve.</p>
 <p><strong>Shape and width.</strong> Straightness is the distance between endpoints divided by path length. Values closer to 1 indicate straighter fibers. In 2D, <code>Fiber_Tortuosity</code> is the reciprocal when defined. <code>Fiber_CurvatureMean</code> and <code>Fiber_CurvatureMaximum</code> measure changes in direction per unit length. Both are sensitive to sampling. Width comes from the distance to the mask background before the mask is divided into regions. Crossings, blur and bundles can increase the estimate.</p>
@@ -81,7 +203,7 @@
 </ul>
 
 <nav class="pager"><a href="en-5.html"><small>← Previous</small>5. Troubleshoot what you see</a><a href="en-7.html"><small>Next →</small>7. Interpret orientation and alignment</a></nav></article></div></main>
-<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<footer><div><span>IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8</span>
 <a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
 <a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
 <a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>
