@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Análisis previo · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="IdentifyFibers estima la anchura aparente a partir de perfiles transversales. Revise los puntos de muestreo antes de aplicar el mismo intervalo a todo el lote. ¿De dónde sale el interva">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
@@ -24,6 +26,7 @@
 <a href="../../es/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientación y FFT</a>
 <h2>Referencia</h2><a href="../../es/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Procesamiento</a>
 <a href="../../es/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>Cómo citar</a>
+<a href="../../es/privacy/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2L3 6V11Q3 18 12 22Q21 18 21 11V6Z M8 12L11 15L16 9"/></svg>Privacidad</a>
 <footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repositorio</a>CellProfiler 4.2.8</footer></nav></aside>
 <main id="main" tabindex="-1"><noscript><p>Active JavaScript para usar las herramientas interactivas.</p></noscript><div class="inner article">
 <div class="crumb"><a href="../../es/index.html">Manual interactivo</a><div>
@@ -33,7 +36,7 @@
 <section class="chapter">
 <p>IdentifyFibers estima la anchura aparente a partir de perfiles transversales. Revise los puntos de muestreo antes de aplicar el mismo intervalo a todo el lote.</p>
 <h2 class="subhead" id="de-dónde-sale-el-intervalo-de-anchuras">¿De dónde sale el intervalo de anchuras?</h2>
-<p>Abra <a href="../../files/examples/QuickStart/2D/Preview.cppipe" download>Preview.cppipe</a> con <a href="../../files/examples/QuickStart/2D/input/Field.tif" download>Field.tif</a>. <strong>Measurement → EstimateFiberWidths</strong> toma perfiles sin trazar fibras. Es opcional. <strong>IdentifyFibers</strong> ya realiza el muestreo si selecciona la estimación automática.</p>
+<p>Abra <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/QuickStart/2D/Preview.cppipe">Preview.cppipe</a> con <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/QuickStart/2D/input/Field.tif">Field.tif</a>. <strong>Measurement → EstimateFiberWidths</strong> toma perfiles sin trazar fibras. Es opcional. <strong>IdentifyFibers</strong> ya realiza el muestreo si selecciona la estimación automática.</p>
 <p><img src="../../assets/preview2d.png" alt="Tres fibras con círculos en los puntos de muestreo y un gráfico de las anchuras aparentes" /></p>
 <p>Imagine una línea corta que cruza la fibra de un lado al otro. La intensidad aumenta, llega a un máximo y disminuye. La anchura a media altura (<em>full width at half maximum</em>, FWHM) es la distancia entre las dos posiciones a mitad de camino entre el fondo local y el pico. El desenfoque óptico, el marcaje y los haces influyen en esta medida.</p>
 <p>Los 57 círculos representan 57 perfiles de las mismas tres fibras. La mediana fue de 7,24 px. El intervalo de 1 a 13 px permite buscar detalles finos y estructuras más anchas. El gráfico ordena los perfiles por anchura. El eje vertical indica la fracción acumulada. Busque la mediana en el 50 %.</p>
@@ -66,10 +69,12 @@
 <p>Si hay pocos perfiles, revise <code>FiberSetup_Fallback</code> en <code>Image.csv</code>. Un valor de 1 indica que el módulo usó el intervalo de reserva. Compruebe el canal y la región antes de aceptar la medición.</p>
 <h2 class="subhead" id="vista-previa-de-un-volumen-con-dos-fibras-simuladas">Vista previa de un volumen con dos fibras simuladas</h2>
 <p>Use solo el volumen que figura a continuación con el pipeline de vista previa 3D. En este archivo X = 0,50 µm, Y = 0,25 µm y Z = 0,80 µm. Mantenga la entrada directa de los tres valores. En otras imágenes, use las dimensiones de sus vóxeles.</p>
-<p><a href="../../files/examples/QuickStart/3D/Preview.cppipe" download>Preview.cppipe</a> · <a href="../../files/examples/QuickStart/3D/input/Field.ome.tif" download>Field.ome.tif</a></p>
+<p><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/QuickStart/3D/Preview.cppipe">Preview.cppipe</a> · <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/QuickStart/3D/input/Field.ome.tif">Field.ome.tif</a></p>
 <p><img src="../../assets/preview3d.png" alt="Vista previa de un volumen con dos fibras simuladas" /></p>
 <p><a href="../../es/metrics/index.html#survey">Revisar el lote →</a></p></section>
-<div class="jump"><a href="../../es/start/index.html"><small>← Página anterior</small>Primeros pasos</a><a href="../../es/2d/index.html"><small>Página siguiente →</small>Segmentación 2D</a></div></div></main>
+<div class="jump"><a href="../../es/start/index.html"><small>← Página anterior</small>Primeros pasos</a><a href="../../es/2d/index.html"><small>Página siguiente →</small>Segmentación 2D</a></div></div><footer class="inner credit">
+<span>Mário Costa Cruz y colaboradores · Microscopía para investigación</span><a href="../../es/privacy/index.html">Privacidad</a>
+<a href="https://github.com/mccruz07/IdentifyFibers/releases">Versiones en GitHub ↗</a></footer></main>
 <dialog id="finder" aria-label="Buscar en el manual"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Buscar en el manual" placeholder="Buscar en el manual">
 <button class="icon" id="quit" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
 <dialog id="light" aria-label="Ampliar"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>

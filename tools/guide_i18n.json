@@ -12,7 +12,8 @@
       "Medidas e CSV",
       "Orientação e FFT",
       "Processamento",
-      "Como citar"
+      "Como citar",
+      "Privacidade"
     ],
     "sections": "Comece aqui,Análise de imagens,Interpretação,Referência",
     "lead": "Análise de fibras no CellProfiler",
@@ -77,7 +78,7 @@
     "pretext": "O IdentifyFibers mede a largura aparente em perfis que atravessam as fibras. Confira os locais amostrados antes de usar a mesma faixa em todo o lote.",
     "reportLabel": "Relatório de validação",
     "guideTitle": "Manual interativo",
-    "download": "Baixar plugin",
+    "download": "Versões no GitHub",
     "quick": "Arquivos para o primeiro teste",
     "find": "Localize a medida no CSV",
     "label": "Candidata para testes",
@@ -87,7 +88,8 @@
     "rec": "Registre a versão do plugin e do CellProfiler, o canal, a dimensão, o espaçamento entre amostras, o detector e o comprimento mínimo. Indique a origem das larguras, a faixa aplicada e quantas imagens usaram a faixa de reserva. Guarde o pipeline junto dos arquivos CSV.",
     "nojs": "Ative o JavaScript para usar os controles interativos.",
     "fft": "Diferencie a direção das fibras da orientação global.",
-    "before": "Antes de comparar duas amostras"
+    "before": "Antes de comparar duas amostras",
+    "credit": "Mário Costa Cruz e colaboradores · Microscopia para pesquisa"
   },
   "es": {
     "pages": [
@@ -102,7 +104,8 @@
       "Medidas y CSV",
       "Orientación y FFT",
       "Procesamiento",
-      "Cómo citar"
+      "Cómo citar",
+      "Privacidad"
     ],
     "sections": "Primeros pasos,Análisis de imágenes,Interpretación,Referencia",
     "lead": "Análisis de fibras en CellProfiler",
@@ -167,7 +170,7 @@
     "pretext": "IdentifyFibers estima la anchura aparente a partir de perfiles transversales. Revise los puntos de muestreo antes de aplicar el mismo intervalo a todo el lote.",
     "reportLabel": "Informe de validación (portugués)",
     "guideTitle": "Manual interactivo",
-    "download": "Descargar plugin",
+    "download": "Versiones en GitHub",
     "quick": "Archivos para la primera prueba",
     "find": "Localice la medida en el CSV",
     "label": "Versión de prueba",
@@ -177,7 +180,8 @@
     "rec": "Registre las versiones del plugin y de CellProfiler, el canal, la dimensión, el espaciado, el detector y la longitud mínima. Indique el origen de las anchuras, el intervalo aplicado y cuántas imágenes usaron el intervalo de reserva. Guarde el pipeline con los archivos CSV.",
     "nojs": "Active JavaScript para usar las herramientas interactivas.",
     "fft": "Distinga la dirección de las fibras de la orientación global.",
-    "before": "Antes de comparar dos muestras"
+    "before": "Antes de comparar dos muestras",
+    "credit": "Mário Costa Cruz y colaboradores · Microscopía para investigación"
   },
   "en": {
     "pages": [
@@ -192,7 +196,8 @@
       "Measurements and CSV",
       "Orientation and FFT",
       "Processing steps",
-      "How to cite"
+      "How to cite",
+      "Privacy"
     ],
     "sections": "Start here,Image analysis,Interpretation,Reference",
     "lead": "Fiber analysis in CellProfiler",
@@ -257,7 +262,7 @@
     "pretext": "IdentifyFibers estimates apparent widths from profiles across fibers. Check where they were sampled before using one range for a batch.",
     "reportLabel": "Validation report (Portuguese)",
     "guideTitle": "Interactive guide",
-    "download": "Download plugin",
+    "download": "GitHub Releases",
     "quick": "Files for your first run",
     "find": "Find a measurement in the CSV",
     "label": "Release candidate",
@@ -267,6 +272,7 @@
     "rec": "Record the plugin and CellProfiler versions, channel, dimensionality, spacing, detector and minimum length. Report how widths were selected, which range was used and how many images fell back to default widths. Keep the pipeline with the CSV files.",
     "nojs": "Enable JavaScript to use the interactive tools.",
     "fft": "Distinguish fiber direction from global alignment.",
-    "before": "Before comparing two samples"
+    "before": "Before comparing two samples",
+    "credit": "Mário Costa Cruz and contributors · Research microscopy"
   }
 }

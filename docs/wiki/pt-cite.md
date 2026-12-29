@@ -6,7 +6,7 @@
 
 Ao descrever a análise, informe **IdentifyFibers 2.0.0rc1**, a dimensão da imagem e o nome exato da opção. Os nomes abaixo identificam combinações de etapas específicas deste plugin.
 
-IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../../CITATION.cff).
+Mário Costa Cruz e colaboradores. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../../CITATION.cff).
 
 Em 2D, nos modos Ridge e Directional hysteresis, o plugin aplica o critério de **Otsu (1979)** às respostas positivas do filtro de Sato. Quando há respostas abaixo do primeiro corte, aplica Otsu novamente a esse subconjunto para obter o limiar inferior. **Canny (1986)** descreveu o uso de dois limiares para acompanhar bordas. **Steger (1998, seção 3.1)** descreveu como ligar pontos de uma linha considerando a direção local. Esses trabalhos são antecedentes metodológicos. As regras de seleção e ligação das fibras são próprias do IdentifyFibers.
 
@@ -36,4 +36,4 @@ Registre a versão do plugin e do CellProfiler, o canal, a dimensão, o espaçam
 
 ---
 
-[Processamento](pt-methods.md) · [Visão geral →](pt-home.md)
+[Processamento](pt-methods.md) · [Privacidade →](pt-privacy.md)

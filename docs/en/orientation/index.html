@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Orientation and FFT · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="Imagine two groups with the same number of fibers. One group runs horizontally and the other vertically. Overall alignment can be close to zero even when the fibers in each group are we">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
@@ -24,6 +26,7 @@
 <a href="../../en/orientation/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientation and FFT</a>
 <h2>Reference</h2><a href="../../en/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Processing steps</a>
 <a href="../../en/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>How to cite</a>
+<a href="../../en/privacy/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2L3 6V11Q3 18 12 22Q21 18 21 11V6Z M8 12L11 15L16 9"/></svg>Privacy</a>
 <footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repository</a>CellProfiler 4.2.8</footer></nav></aside>
 <main id="main" tabindex="-1"><noscript><p>Enable JavaScript to use the interactive tools.</p></noscript><div class="inner article">
 <div class="crumb"><a href="../../en/index.html">Interactive guide</a><div>
@@ -37,7 +40,9 @@
 <p>FFT is off in a new module and on in the 2D examples. The default range is 0.02 to 0.45 cycles per pixel. Raising <strong>FFT minimum frequency</strong> reduces the contribution of broad background variations. Lowering <strong>FFT maximum frequency</strong> excludes fine detail and some noise. With <strong>Within objects</strong>, the plugin exports measurements for each region separately. <code>FiberFFTReport</code> and <code>FiberFFTDistribution</code> still show the whole field. Mask edges can affect the orientation estimate.</p>
 <p><strong>Paths in 3D.</strong> <code>Fiber3D_Azimuth_deg</code> describes the direction of the axis projected onto the XY plane. <code>Fiber3D_Inclination_deg</code> gives the signed angle relative to that plane. A fiber parallel to Z has an inclination of 90° and an undefined azimuth. A single direction summarizes the whole path, even when it curves. Avoid taking the arithmetic mean of azimuths.</p>
 </section>
-<div class="jump"><a href="../../en/metrics/index.html"><small>← Previous page</small>Measurements and CSV</a><a href="../../en/methods/index.html"><small>Next page →</small>Processing steps</a></div></div></main>
+<div class="jump"><a href="../../en/metrics/index.html"><small>← Previous page</small>Measurements and CSV</a><a href="../../en/methods/index.html"><small>Next page →</small>Processing steps</a></div></div><footer class="inner credit">
+<span>Mário Costa Cruz and contributors · Research microscopy</span><a href="../../en/privacy/index.html">Privacy</a>
+<a href="https://github.com/mccruz07/IdentifyFibers/releases">GitHub Releases ↗</a></footer></main>
 <dialog id="finder" aria-label="Search the guide"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Search the guide" placeholder="Search the guide">
 <button class="icon" id="quit" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
 <dialog id="light" aria-label="Enlarge"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>

@@ -362,3 +362,9 @@ button,select,input{max-width:100%}
  .scope,.meta,.survey-summary,table tr{break-inside:avoid}
  td,th{padding:6px;overflow-wrap:anywhere}
 }
+
+.byline,.credit{font-size:.9rem;color:var(--muted);line-height:1.6}
+.byline a,.credit a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.credit{border-top:1px solid var(--light);padding:18px 0 26px;display:flex;gap:8px 20px;flex-wrap:wrap}
+.chapter pre,.chapter pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.chapter pre{padding:14px;background:var(--bg);border:1px solid var(--light);border-radius:8px;font-size:.875rem}

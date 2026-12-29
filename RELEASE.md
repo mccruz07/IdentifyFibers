@@ -4,6 +4,10 @@
 
 Which filter widths should you try first? On a grayscale image, the new **IdentifyFibers** samples cross sections before tracing. It estimates the range for the chosen detector, records that range and reports when there is insufficient evidence. Use the original intensity channel for a fully classical analysis. No added runtime libraries, trained weights, external service or MATLAB are required.
 
+### Distribution and authorship
+
+Mário Costa Cruz and contributors developed IdentifyFibers for microscopy research. See [software citation](CITATION.cff) and [privacy](docs/privacy.en.md). Get the plugin from [GitHub Releases](https://github.com/mccruz07/IdentifyFibers/releases) under **Assets** and check [SHA-256](SHA256SUMS.txt) before extraction. This documentation revision preserves the original installer bytes, including the collective citation shipped with RC1.
+
 ### Interactive guide
 
 [Português](https://mccruz07.github.io/IdentifyFibers/pt/) · [English](https://mccruz07.github.io/IdentifyFibers/en/) · [Español](https://mccruz07.github.io/IdentifyFibers/es/) · [Markdown index](docs/wiki/Home.md)

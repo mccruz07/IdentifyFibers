@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8 · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="IdentifyFibers estimates apparent width from your image. Inspect the profiles in a plane or a calibrated Z-stack. Then choose whether to use one range across the study.">
 <link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
@@ -105,7 +107,7 @@
 python -B tools/verify_release.py
 python -B tools/check_setup.py setup-20 --executable /Applications/CellProfiler.app
 </code></pre>
-<p>The third command launches the eight preview, per-image, fixed and reference cases through the installed application. Change the executable path for your system. <code>tools/check_native.py</code> checks all 30 bundled runs including these eight. Supply <code>--gels</code> for the 31st pipeline with external input from <a href="files/demo/gel_sources.json" download>Rossen</a>.</p>
+<p>The third command launches the eight preview, per-image, fixed and reference cases through the installed application. Change the executable path for your system. <code>tools/check_native.py</code> checks all 30 bundled runs including these eight. Supply <code>--gels</code> for the 31st pipeline with external input from <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/demo/gel_sources.json">Rossen</a>.</p>
 <h3 id="complete-local-check--verificação-completa--verificación-completa">Complete local check · Verificação completa · Verificación completa</h3>
 <p>Se houver um interpretador Python 3.8 ou posterior no computador, use uma das linhas abaixo dentro da pasta descompactada. O script utiliza somente a biblioteca padrão e chama o executável instalado em cada ensaio. As três verificações rápidas descritas acima continuam disponíveis mesmo sem Python separado.</p>
 <p>If you have Python 3.8 or later, use one command below. The standard-library checker runs your installed CellProfiler. Append <code>--gels &lt;directory&gt;</code> to include the two external images in an extra pipeline.</p>
@@ -122,5 +124,6 @@ py -3 tools\check_native.py check-20 --executable 'C:\Program Files\CellProfiler
 </article></div></main>
 <footer><div><span>IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8</span>
 <a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+Mário Costa Cruz · <a href="en/privacy/index.html">Privacy</a>
 <a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
 <a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

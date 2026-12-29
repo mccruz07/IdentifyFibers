@@ -5,7 +5,7 @@
     "language": "English",
     "title": "Which fiber widths should I use?",
     "intro": "IdentifyFibers estimates apparent width from your image. Inspect the profiles in a plane or a calibrated Z-stack. Then choose whether to use one range across the study.",
-    "download": "Download plugin",
+    "download": "GitHub Releases",
     "start": "Run the first example",
     "next": "Next",
     "back": "Previous",
@@ -75,7 +75,8 @@
       "broad": "Widest",
       "cue": "Open that image number in CellProfiler. These examples are selected by the median width in each field. Check dim ends and crossings before using Fix last estimate.",
       "noPitch": "The table lacks complete voxel spacing for one or more volumes. Check X, Y and Z before comparing fields."
-    }
+    },
+    "privacy": "Privacy"
   },
   "pt-BR": {
     "home": "Guia prático",
@@ -83,7 +84,7 @@
     "language": "Português",
     "title": "Qual largura usar para detectar as fibras?",
     "intro": "O IdentifyFibers estima a largura aparente diretamente na imagem. Confira os perfis em 2D ou em uma pilha Z. Depois, escolha se quer manter a mesma faixa em todo o experimento.",
-    "download": "Baixar plugin",
+    "download": "Versões no GitHub",
     "start": "Fazer o primeiro teste",
     "next": "Próximo",
     "back": "Anterior",
@@ -153,7 +154,8 @@
       "broad": "Mais largo",
       "cue": "Confira o campo indicado pelo número da imagem no CellProfiler. A seleção usa a largura mediana de cada campo e serve para localizar exemplos. Verifique as pontas e os cruzamentos antes de usar Fix last estimate.",
       "noPitch": "A tabela não informa a calibração completa de cada volume. Confira X, Y e Z antes de comparar os campos."
-    }
+    },
+    "privacy": "Privacidade"
   },
   "es": {
     "home": "Guía práctica",
@@ -161,7 +163,7 @@
     "language": "Español",
     "title": "¿Qué anchura conviene utilizar?",
     "intro": "IdentifyFibers estima la anchura aparente en la propia imagen. Examine los perfiles en 2D o en una pila Z calibrada. Luego elija si utilizará el mismo intervalo en todo el estudio.",
-    "download": "Descargar plugin",
+    "download": "Versiones en GitHub",
     "start": "Hacer la primera prueba",
     "next": "Siguiente",
     "back": "Anterior",
@@ -231,6 +233,7 @@
       "broad": "Más ancho",
       "cue": "Abra en CellProfiler el campo con ese número de imagen. La selección usa la mediana de cada campo para localizar ejemplos. Revise los extremos y los cruces antes de usar Fix last estimate.",
       "noPitch": "Faltan los datos de calibración de algunos volúmenes. Compruebe X, Y y Z antes de comparar los campos."
-    }
+    },
+    "privacy": "Privacidad"
   }
 }

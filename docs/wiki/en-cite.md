@@ -6,7 +6,7 @@
 
 When reporting your analysis, give the software name and version (**IdentifyFibers 2.0.0rc1**), the image dimensionality and the exact option you selected. Each option below names a combination of steps specific to this plugin.
 
-IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../../CITATION.cff).
+Mário Costa Cruz and contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../../CITATION.cff).
 
 For Ridge and Directional hysteresis in 2D, the plugin applies the criterion described by **Otsu (1979)** to positive Sato responses. If any fall below the first threshold, it applies Otsu again to that subset to estimate the lower threshold. **Canny (1986)** described using two thresholds to follow edges. **Steger (1998, Section 3.1)** described linking points along a line using local direction. These papers provide methodological background. IdentifyFibers uses its own rules to select and connect fiber segments.
 
@@ -36,4 +36,4 @@ Record the plugin and CellProfiler versions, channel, dimensionality, spacing, d
 
 ---
 
-[Processing steps](en-methods.md) · [Overview →](en-home.md)
+[Processing steps](en-methods.md) · [Privacy →](en-privacy.md)

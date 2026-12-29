@@ -2,7 +2,26 @@
 
 [PT](pt-start.md) · **ES** · [EN](en-start.md)
 
-[Vista general](es-home.md) · [Manual interactivo](https://mccruz07.github.io/IdentifyFibers/es/start/) · [Descargar plugin](../downloads/IdentifyFibers-2.0.0rc1-Plugin.zip)
+[Vista general](es-home.md) · [Manual interactivo](https://mccruz07.github.io/IdentifyFibers/es/start/) · [Versiones en GitHub](https://github.com/mccruz07/IdentifyFibers/releases)
+
+**Mário Costa Cruz y colaboradores · Microscopía para investigación** · [Privacidad](../privacy.es.md)
+
+**Cómo obtener y verificar el plugin.** En [GitHub Releases](https://github.com/mccruz07/IdentifyFibers/releases), elija `2.0.0rc1` para probar el análisis preliminar o `1.0.1` para reproducir la referencia anterior. En **Assets**, seleccione el archivo que termina en `-Plugin.zip`. Los paquetes **Source code** son copias automáticas del código. Los ejemplos siguientes usan la versión candidata 2.0.0rc1.
+
+Antes de extraerlo, compare el SHA-256 del ZIP con la línea de la versión elegida. Si los valores difieren, detenga la instalación. El hash permite verificar la integridad del archivo. No es una firma digital.
+
+```text
+869174b5c966bdafb499049f7273ae3e294b42d492890eceb3fe97108a986bcd  IdentifyFibers-1.0.1-Plugin.zip
+4ef60b824b621e9da5a90d7440de8fa4c7adb31a56de279a1305de6289a30002  IdentifyFibers-2.0.0rc1-Plugin.zip
+```
+
+Desde la carpeta del ZIP, ejecute uno de estos comandos. Cambie el nombre si usa la versión 1.0.1.
+
+| Sistema | SHA-256 |
+|---|---|
+| macOS | `shasum -a 256 IdentifyFibers-2.0.0rc1-Plugin.zip` |
+| Windows PowerShell | `Get-FileHash .\IdentifyFibers-2.0.0rc1-Plugin.zip -Algorithm SHA256` |
+| Linux | `sha256sum IdentifyFibers-2.0.0rc1-Plugin.zip` |
 
 **Empiece con tres fibras simuladas.** Al subir el umbral, la más tenue suele ser la primera en desaparecer. Siga cada una de un extremo al otro.
 

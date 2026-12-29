@@ -7,7 +7,9 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
-from release_archives import ROOT, VERSION, FILE, archive, main as installer
+from release_archives import ROOT, VERSION
+
+GH = "https://github.com/mccruz07/IdentifyFibers"
 
 DOC = ROOT/'docs'
 LABELS = json.loads((ROOT/'tools/site_labels.json').read_text('utf-8'))
@@ -52,21 +54,26 @@ def markup(text, src, lang, part):
                 raise ValueError((key,section,other))
         elif file.parent==ROOT and file.name.startswith('README'):
             dest = name(lang)
+        elif file.parent==DOC and file.name.startswith('privacy.'):
+            dest = file.name.split('.')[1].split('-')[0]+'/privacy/index.html'
         elif file.suffix=='.md':
             dest = 'read-'+key[:-3].replace('/','-')+'.html'
             AUX[key] = dest
         elif file.parent==DOC/'assets':
             dest = 'assets/'+file.name
         elif file.is_dir():
-            dest = 'downloads/'+key.replace('/','-')+'.zip'
-            (DOC/dest).write_bytes(archive([p for p in file.rglob('*') if p.is_file() and p.suffix=='.tif'],file,'input/'))
-            extra=' download'
+            dest = GH+'/tree/main/'+key
+        elif file.is_file() and file.suffix not in ('.png','.svg','.html','.txt','.cff'):
+            dest = GH+'/blob/main/'+key
         else:
             if not file.is_file():
                 raise FileNotFoundError(key)
             dest = 'files/'+key
             (DOC/dest).parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(file,DOC/dest)
+            if key == 'examples/Checks/Inspect.html':
+                write(dest,file.read_text('utf-8').replace('href="README.md"', 'href="../../../read-examples-Checks-README.html"'))
+            else:
+                shutil.copyfile(file,DOC/dest)
             if file.suffix not in ('.png','.svg','.html','.txt'):
                 extra=' download'
         return kind+'="'+ESC(dest+('#'+section if section else ''))+'"'+extra
@@ -87,12 +94,14 @@ def nav(lang, current):
 
 
 def chrome(lang, n, title, body, aux=False):
+    from field_guide import PRIVACY_META
     l=LABELS[lang]
     menu=''.join('<a hreflang="'+k+'" lang="'+k+'" title="'+d['language']+'" href="'+name(k,n)+'"'+(' aria-current="page"' if k==lang and not aux else '')+'>'+d['short']+'</a>' for k,d in LABELS.items())
     valid='read-VALIDATION.html#'+OFFICE[lang]
     extra_script = '<script src="survey.js" defer></script>' if n==6 and not aux else ''
     return f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{PRIVACY_META}
 <title>{ESC(title)} · IdentifyFibers {VERSION}</title>
 <meta name="description" content="{ESC(l['intro'])}">
 <link rel="stylesheet" href="guide.css"><script src="search-{lang}.js" defer></script><script src="guide.js" defer></script>{extra_script}</head>
@@ -102,6 +111,7 @@ def chrome(lang, n, title, body, aux=False):
 <main>{body}</main>
 <footer><div><span>IdentifyFibers {VERSION} · CellProfiler 4.2.8</span>
 <a href="{name(lang)}">{l['overview']}</a><a href="{valid}">{l['release']}</a>
+Mário Costa Cruz · <a href="{lang[:2]}/privacy/index.html">{l['privacy']}</a>
 <a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">{l['attribution']}</a>
 <a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>'''
 
@@ -113,7 +123,7 @@ def home(lang):
     chapters=''.join(f'<a href="{name(lang,n)}"><b>{n:02}</b>{ESC(h.partition(". ")[2])}</a>' for n,(h,_) in PAGES[lang].items())
     content=f'''<div class="hero"><div><div class="kicker">{t['home']} · CellProfiler 4.2.8</div>
 <h1>{t['title']}</h1><p>{t['intro']}</p>
-<div class="actions"><a class="button primary" href="downloads/{FILE}" download>{t['download']} ↓</a>
+<div class="actions"><a class="button primary" href="{GH}/releases">{t['download']} ↗</a>
 <a class="button" href="{name(lang,1)}">{t['start']} →</a></div>
 <p class="dim">{t['note']}</p></div>
 <figure><a href="assets/representative.png" title="{t['original']}"><img src="assets/representative.png" alt="{t['caption']}"></a><figcaption>{t['caption']}</figcaption></figure></div>
@@ -160,7 +170,7 @@ def chapter(lang,n):
         label=PAGES[lang][target][0] if target else t['overview']
         return f'<a href="{name(lang,target)}"><small>{caption}</small>{ESC(label)}</a>'
     markup_page=f'''<div class="layout"><details class="mobile"><summary>{t['contents']}</summary>{index}{links}</details>
-<aside><small>{t['guide']}</small>{index}{links}<hr><a class="button primary" href="downloads/{FILE}" download>{t['download']} ↓</a></aside>
+<aside><small>{t['guide']}</small>{index}{links}<hr><a class="button primary" href="{GH}/releases">{t['download']} ↗</a></aside>
 <article><small>{t['guide']} / {n:02} · 08</small>{body}
 <nav class="pager">{step(n-1,'← '+t['back'])}{step(n+1,t['next']+' →')}</nav></article></div>'''
     return chrome(lang,n,title,markup_page)
@@ -169,7 +179,6 @@ def chapter(lang,n):
 def build():
     from pocket import create
     create(LABELS, MD, batch, spacing)
-    installer()
     (DOC/'.nojekyll').touch()
     (DOC/'files').mkdir(exist_ok=True)
     shutil.copyfile(ROOT/'LICENSE',DOC/'files/LICENSE.txt')

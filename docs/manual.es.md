@@ -16,6 +16,25 @@ Probamos esta versión candidata con CellProfiler 4.2.8 en Linux. Quedan pendien
 
 ## 1. Haga la primera prueba
 
+**Mário Costa Cruz y colaboradores · Microscopía para investigación** · [Privacidad](privacy.es.md)
+
+**Cómo obtener y verificar el plugin.** En [GitHub Releases](https://github.com/mccruz07/IdentifyFibers/releases), elija `2.0.0rc1` para probar el análisis preliminar o `1.0.1` para reproducir la referencia anterior. En **Assets**, seleccione el archivo que termina en `-Plugin.zip`. Los paquetes **Source code** son copias automáticas del código. Los ejemplos siguientes usan la versión candidata 2.0.0rc1.
+
+Antes de extraerlo, compare el SHA-256 del ZIP con la línea de la versión elegida. Si los valores difieren, detenga la instalación. El hash permite verificar la integridad del archivo. No es una firma digital.
+
+```text
+869174b5c966bdafb499049f7273ae3e294b42d492890eceb3fe97108a986bcd  IdentifyFibers-1.0.1-Plugin.zip
+4ef60b824b621e9da5a90d7440de8fa4c7adb31a56de279a1305de6289a30002  IdentifyFibers-2.0.0rc1-Plugin.zip
+```
+
+Desde la carpeta del ZIP, ejecute uno de estos comandos. Cambie el nombre si usa la versión 1.0.1.
+
+| Sistema | SHA-256 |
+|---|---|
+| macOS | `shasum -a 256 IdentifyFibers-2.0.0rc1-Plugin.zip` |
+| Windows PowerShell | `Get-FileHash .\IdentifyFibers-2.0.0rc1-Plugin.zip -Algorithm SHA256` |
+| Linux | `sha256sum IdentifyFibers-2.0.0rc1-Plugin.zip` |
+
 **Empiece con tres fibras simuladas.** Al subir el umbral, la más tenue suele ser la primera en desaparecer. Siga cada una de un extremo al otro.
 
 1. Extraiga el paquete. En **Preferences → Plugins Directory**, seleccione `active_plugins`. Mantenga `identifyfibers.py`, `estimatefiberwidths.py` y la carpeta completa `identifyfibers_engine` juntos. Retire las versiones antiguas y reinicie CellProfiler.
@@ -421,7 +440,7 @@ Si las fibras del grupo tratado parecen más cortas, vuelva a las regiones de se
 
 Al describir el análisis, indique **IdentifyFibers 2.0.0rc1**, la dimensión de la imagen y el nombre exacto de la opción. Los nombres que se indican a continuación identifican combinaciones de pasos propias del plugin.
 
-IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../CITATION.cff).
+Mário Costa Cruz y colaboradores. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../CITATION.cff).
 
 En 2D, para Ridge y Directional hysteresis, el plugin aplica el criterio de **Otsu (1979)** a las respuestas positivas del filtro de Sato. Si hay respuestas por debajo del primer umbral, vuelve a aplicar Otsu a ese subconjunto para obtener el umbral inferior. **Canny (1986)** describió el uso de dos umbrales para seguir bordes. **Steger (1998, sección 3.1)** describió cómo enlazar puntos de una línea teniendo en cuenta la dirección local. Estos trabajos son antecedentes metodológicos. Las reglas de selección y conexión de las fibras son propias de IdentifyFibers.
 

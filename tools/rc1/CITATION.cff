@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this software version and the methods used in your pipeline. See the user guide for the original FIRE and Sato references."
+type: software
+title: "IdentifyFibers"
+version: "2.0.0rc1"
+authors:
+  - name: "IdentifyFibers contributors"
+license: BSD-3-Clause
+abstract: "A native CellProfiler plugin for surveying apparent widths, tracing and measuring fibers in 2D images and calibrated 3D microscopy stacks. Its detectors use image filters, intensity profiles and geometric tracing without learned weights."
+keywords:
+  - CellProfiler
+  - bioimage analysis
+  - fiber tracing
+  - microscopy
+  - collagen
+  - microtubules

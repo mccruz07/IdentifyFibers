@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>IdentifyFibers · 2D · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="IdentifyFibers estimates apparent width from your image. Inspect the profiles in a plane or a calibrated Z-stack. Then choose whether to use one range across the study.">
 <link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
@@ -7,7 +9,7 @@
 <div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
 <nav><a hreflang="en" lang="en" title="English" href="index.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="index.pt-BR.html">PT</a><a hreflang="es" lang="es" title="Español" href="index.es.html">ES</a></nav></div></header>
 <main><div class="layout"><aside><small>IdentifyFibers</small><a href="index.pt-BR.html">Português</a><a href="index.html">English</a><a href="index.es.html">Español</a><hr><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></aside><article><h1 id="identifyfibers--2d">IdentifyFibers · 2D</h1>
-<p><a href="files/examples/Contact/Inspect.html">Inspect.html</a> · <a href="files/demo/Fiber2D_ridge.cppipe" download>Ridge</a> · <a href="files/demo/Fiber2D_contact.cppipe" download>Contact</a> · <a href="downloads/examples-Contact-input.zip" download>TIFF</a> · <a href="files/examples/Contact/build.py" download>Python</a></p>
+<p><a href="files/examples/Contact/Inspect.html">Inspect.html</a> · <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/demo/Fiber2D_ridge.cppipe">Ridge</a> · <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/demo/Fiber2D_contact.cppipe">Contact</a> · <a href="https://github.com/mccruz07/IdentifyFibers/tree/main/examples/Contact/input">TIFF</a> · <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Contact/build.py">Python</a></p>
 <h2 id="português">Português</h2>
 <p>Abra <strong>Inspect.html</strong> no navegador. Selecione a fibra 161, clique em <strong>Ampliar fibra</strong> e alterne entre <strong>Original</strong>, <strong>Trajetos</strong> e <strong>Regiões</strong>. Compare com a fibra 154. Nove dos 21 pixels centrais distintos da 161 são compartilhados. O inspetor trabalha com quatro campos pré-calculados, sem conexão à internet. A exportação CSV inclui a fração calculada a partir das coordenadas em ambos os modos.</p>
 <p>No CellProfiler, carregue a pasta <strong>input</strong> e execute os pipelines Ridge e Contact em pastas de saída separadas. O arquivo <strong>Approach</strong> representa duas fontes próximas e passa de três para dois trajetos. Em <strong>Coincident</strong>, as fontes se confundem no centro. Em <strong>Interrupted</strong>, apagamos parte da fonte inferior. Em ambos permanecem três trajetos. Os três controles são simulações. O campo real está em <strong>tests/fixtures</strong> e não tem anotação manual de identidade neste pacote.</p>
@@ -27,5 +29,6 @@ python tools/inspect_contacts.py input.tif result.html --min-width 1 --max-width
 </article></div></main>
 <footer><div><span>IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8</span>
 <a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+Mário Costa Cruz · <a href="en/privacy/index.html">Privacy</a>
 <a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
 <a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

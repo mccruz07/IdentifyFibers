@@ -1,3 +1,7 @@
+# IdentifyFibers 2.0.0rc1
+
+The [pre-analysis candidate](RELEASE.md) adds apparent width estimation. This distribution update separates GitHub Releases from the documentation site. It preserves both installer archives and all plugin files. The guides now identify the authors, explain local processing and list checksums.
+
 # IdentifyFibers 1.0.1
 
 Reference release prepared on 29 December 2026 for CellProfiler 4.2.8. Settings revision 18.
@@ -5,7 +9,7 @@ Reference release prepared on 29 December 2026 for CellProfiler 4.2.8. Settings 
 - The 47 Python files in `active_plugins` match the RC12 implementation. Only the package version and the Help title changed. There is no trained model, fitting step across images or inference service.
 - The release keeps Ridge hysteresis as the 2D default and Sato + ridge hysteresis as the 3D default. Oriented tracks remains available for 2D. The optional map input thresholds a supplied array. It never generates a probability map.
 - New static documentation in English, Brazilian Portuguese and Spanish, with a calibration calculator, a compact plugin download, release verification and software citation metadata.
-- For original development data see [the RC12 study](RELATORIO.md). See [verification](VALIDATION.md) for the separate release checks. Keep earlier versions outside the plugin directory and save a separate copy of any upgraded pipeline.
+- For original development data see [the RC12 study](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/RELATORIO.md). See [verification](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md) for the separate release checks. Keep earlier versions outside the plugin directory and save a separate copy of any upgraded pipeline.
 
 ## Development history
 
@@ -15,8 +19,8 @@ Reference release prepared on 29 December 2026 for CellProfiler 4.2.8. Settings 
 
 - Added **Oriented tracks**, an opt-in detector for thin planar filaments. The default Ridge and the 3D engine remain available with the same settings. The new choice uses an existing text field. Older builds cannot interpret this new value.
 - Added per-object shared center pixel counts, an image count of crowded groups skipped during tip assignment, and a control pipeline in [Tracks](examples/Tracks/README.md).
-- Added `--tracks` to the offline TIFF inspector. The [native checker](VALIDATION.md) now includes both IRM controls.
-- Reviewed 66 annotated IRM fields and separate 2D and 3D panels. Read [the results](RELATORIO.md) before selecting a method for a new specimen.
+- Added `--tracks` to the offline TIFF inspector. The [native checker](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md) now includes both IRM controls.
+- Reviewed 66 annotated IRM fields and separate 2D and 3D panels. Read [the results](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/RELATORIO.md) before selecting a method for a new specimen.
 
 ### IdentifyFibers 1.0.1rc11
 
@@ -28,7 +32,7 @@ Reference release prepared on 29 December 2026 for CellProfiler 4.2.8. Settings 
 - Rejected output names that would replace upstream images or conflict with objects. Rename any colliding outputs in old pipelines. Hidden manual and percentile thresholds no longer interfere with unrelated methods.
 - Added three runnable examples, a PowerShell smoke test and workflow tests. The macOS launcher retains the RC10 fixes for both forms of the bundle executable and for hidden folders.
 - Added seven trailing settings. Revision 17 migrates to 18 with a blank map selection, cutoff 0.5, a review image name, a relative sensitivity change of 5% and all new switches off. Save upgraded pipelines separately.
-- Native application verification on macOS and Windows remains pending. See [validation](VALIDATION.md) for commands and [results](RELATORIO.md) for biological limitations.
+- Native application verification on macOS and Windows remains pending. See [validation](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md) for commands and [results](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/RELATORIO.md) for biological limitations.
 
 ### IdentifyFibers 1.0.1rc10
 
@@ -37,7 +41,7 @@ Reference release prepared on 29 December 2026 for CellProfiler 4.2.8. Settings 
 - Added optional reassessment of four-arm 2D crossings, parallel ridges and weak signals between aligned tips. A link can join the paths of two disconnected regions. The mask stays unchanged. Reported lengths distinguish the observed arcs from the connector.
 - Added optional contrast compensation for calibrated 3D ridge and continuity modes. Each analysis region has its own fit. The fit only influences detection. Intensity measurements use the original voxels.
 - Shortened FIRE walks and implicit geodesic searches without changing the default measurement schema. Old pipelines gain four disabled settings on import. Keep a copy before saving in revision 17.
-- Included four teaching images, eight paired example pipelines and a trilingual [offline comparison](examples/Checks/Inspect.html). The [validation notes](VALIDATION.md) distinguish internal stress tests from checks on real microscopy.
+- Included four teaching images, eight paired example pipelines and a trilingual [offline comparison](examples/Checks/Inspect.html). The [validation notes](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md) distinguish internal stress tests from checks on real microscopy.
 - Remaining limitations include ambiguity at unresolved bundles, false links between blurred tips and biological gradients that resemble axial signal loss. The native macOS app test was for RC9.
 
 ### 1.0.1rc9 · package revision 1
@@ -52,7 +56,7 @@ Private compatibility candidate · 23 December 2026 · CellProfiler 4.2.8 · set
 - Use measured arc length and reciprocal support for sparsely sampled input polylines.
 - Handle narrowly spaced intensities when NumPy rejects the original Otsu histogram. Keep the working precision explicit in the Sato filter.
 - Add blocked-import tests, calibrated path controls and checks for NumPy 2. The Linux reference runs include both 2D and 3D. See the revised validation notes for subsequent macOS command-line results.
-- Replace the entry script and the entire engine folder together. Existing pipelines retain their settings. See [validation](VALIDATION.md) and the [report](RELATORIO.md).
+- Replace the entry script and the entire engine folder together. Existing pipelines retain their settings. See [validation](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md) and the [report](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/RELATORIO.md).
 
 ### IdentifyFibers 1.0.1rc8
 
@@ -100,7 +104,7 @@ Private test candidate · 22 December 2026 · CellProfiler 4.2.8 · settings rev
 
 - Added [Ridge + contact check](examples/Contact/README.md) for 2D as an opt-in method and two object measurements for reviewing contacts. Existing thresholds and 3D tracing retain their defaults. Open saved Contact pipelines in RC4 or later.
 - Reduced redundant neighbor queries and protected small images from oversized direction windows. Clipped floating-point complements to the intensity range before taking square roots for dark inputs in the Python API.
-- Added the eighth demo pipeline, three synthetic controls and a local comparison tool. The experimental RC3 Bundle method was withdrawn after a loss of recall in tissue. See the [evaluation](VALIDATION.md).
+- Added the eighth demo pipeline, three synthetic controls and a local comparison tool. The experimental RC3 Bundle method was withdrawn after a loss of recall in tissue. See the [evaluation](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md).
 
 ### IdentifyFibers 1.0.1rc2
 
@@ -114,7 +118,7 @@ Private test candidate · 22 December 2026 · CellProfiler 4.2.8 · settings rev
 - At 3D junctions, subtract voxel indices before converting displacements to physical distances. This reduces numerical sensitivity when candidate angles tie. Some branch choices and object IDs can change. Re-run a complete study with one version.
 - On cubic voxel grids, omit the common distance factor in the path costs used to assign voxels. Length and width measurements remain calibrated. Anisotropic grids retain scale-dependent costs.
 - The review list in tools/review_objects.py now recognizes partial sampling of flanks and rejoining partners.
-- Added a [real annotated IRM example](examples/IRM/README.md) outside the seven existing demos, trilingual guidance and an [external evaluation](VALIDATION.md). No additional dependencies for CellProfiler.
+- Added a [real annotated IRM example](examples/IRM/README.md) outside the seven existing demos, trilingual guidance and an [external evaluation](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md). No additional dependencies for CellProfiler.
 - Migrate by copying both plugin items to a clean plugin directory and restarting. Previous pipelines retain their choices. Coherence is a new choice and cannot be read by earlier plugins. If you save a pipeline with it, keep the original copy.
 
 ## Historical notes for 1.0.1rc1
@@ -153,7 +157,7 @@ IdentifyFibers traces bright fibers in 2D images and calibrated 3D stacks. Start
 | Open an existing pipeline | CellProfiler updates the 3D choice to **3D volume**. The setting order stays the same. Earlier 2D pipelines open in **2D image**. |
 | Compare regions in a stack | The 3D table summarizes the entire stack. Ten `FiberSummary_*` measurements are available for the image and each parent. A custom output name distinguishes the summaries of different 3D modules. |
 | Use a binary mask in 3D | The plugin skips enhancement and the corresponding memory allocation. The grayscale image still supplies the intensity measurements. |
-| Check your installation | Run `python verify_package.py` to detect missing, changed or obsolete plugin files. The [verification report](VALIDATION.md) describes validation of the seven examples and expected counts. |
+| Check your installation | Run `python verify_package.py` to detect missing, changed or obsolete plugin files. The [verification report](https://github.com/mccruz07/IdentifyFibers/blob/1.0.1/VALIDATION.md) describes validation of the seven examples and expected counts. |
 
 ### Developer notes
 

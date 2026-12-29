@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>IdentifyFibers 2.0.0rc1 · 4 comparisons · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="IdentifyFibers estimates apparent width from your image. Inspect the profiles in a plane or a calibrated Z-stack. Then choose whether to use one range across the study.">
 <link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
@@ -19,27 +21,27 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="files/examples/Checks/2D/input/Crossings.tif" download>Crossings.tif</a></td>
-<td><a href="files/examples/Checks/2D/Reference.cppipe" download>Reference</a></td>
-<td><a href="files/examples/Checks/2D/Junctions.cppipe" download>Junctions</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/input/Crossings.tif">Crossings.tif</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Reference.cppipe">Reference</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Junctions.cppipe">Junctions</a></td>
 <td style="text-align:right">37 → 32</td>
 </tr>
 <tr>
-<td><a href="files/examples/Checks/2D/input/Neighbors.tif" download>Neighbors.tif</a></td>
-<td><a href="files/examples/Checks/2D/Reference.cppipe" download>Reference</a></td>
-<td><a href="files/examples/Checks/2D/Valleys.cppipe" download>Valleys</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/input/Neighbors.tif">Neighbors.tif</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Reference.cppipe">Reference</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Valleys.cppipe">Valleys</a></td>
 <td style="text-align:right">2 → 2</td>
 </tr>
 <tr>
-<td><a href="files/examples/Checks/2D/input/Tips.tif" download>Tips.tif</a></td>
-<td><a href="files/examples/Checks/2D/Otsu.cppipe" download>Otsu</a></td>
-<td><a href="files/examples/Checks/2D/Gaps.cppipe" download>Gaps</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/input/Tips.tif">Tips.tif</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Otsu.cppipe">Otsu</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Gaps.cppipe">Gaps</a></td>
 <td style="text-align:right">10 → 7</td>
 </tr>
 <tr>
-<td><a href="files/examples/Checks/3D/input/Depth.ome.tif" download>Depth.ome.tif</a></td>
-<td><a href="files/examples/Checks/3D/Continuity.cppipe" download>Continuity</a></td>
-<td><a href="files/examples/Checks/3D/Depth.cppipe" download>Depth</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/3D/input/Depth.ome.tif">Depth.ome.tif</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/3D/Continuity.cppipe">Continuity</a></td>
+<td><a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/3D/Depth.cppipe">Depth</a></td>
 <td style="text-align:right">4 → 2</td>
 </tr>
 </tbody>
@@ -53,7 +55,7 @@
 <li><strong>Sinal fraco.</strong> Os dois pares superiores permanecem separados. Nos outros três, confira os conectores inferidos de 10, 10 e 8 px. O controle sem sinal ocupa a primeira linha.</li>
 <li><strong>Profundidade.</strong> Compare as projeções YZ e XZ. O volume usa 0,25 µm em XY e 0,75 µm em Z. No eixo Z, a intensidade do emissor diminui 40 vezes entre as extremidades. Esta é uma simulação de atenuação.</li>
 </ul>
-<p>Depois dos testes isolados, use <a href="files/examples/Checks/2D/Combined.cppipe" download>Combined</a> para verificar a interação dos três controles com Ridge. O método de limiar difere de Otsu. <a href="index.pt-BR.html">Manual em português</a></p>
+<p>Depois dos testes isolados, use <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Combined.cppipe">Combined</a> para verificar a interação dos três controles com Ridge. O método de limiar difere de Otsu. <a href="index.pt-BR.html">Manual em português</a></p>
 <h2 id="english">English</h2>
 <p>Extract the ZIP and open the <a href="files/examples/Checks/Inspect.html">viewer</a> in a browser. It works offline. Each panel displays the synthetic signal and the actual RC10 paths. Object selection is independent in the two panels. A color does not track an identity across runs.</p>
 <p>In CellProfiler 4.2.8, load the reference pipeline and add only the image in that row to <strong>Images</strong>. Run into an empty folder. Repeat with the other pipeline in a separate folder. To run the complete 2D set, add the three images in <code>2D/input</code> and group the results by <code>ImageNumber</code>.</p>
@@ -63,7 +65,7 @@
 <li><strong>Weak signal.</strong> The top two pairs remain separate. Inspect the three inferred lengths of 10, 10 and 8 px. The top row contains a true break.</li>
 <li><strong>Depth.</strong> Compare YZ and XZ projections. Sampling is 0.25 µm in XY and 0.75 µm in Z. The simulated emitter fades 40-fold from one end to the other.</li>
 </ul>
-<p>Use <a href="files/examples/Checks/2D/Combined.cppipe" download>Combined</a> to test all three 2D options together with Ridge after testing each individually. The threshold method differs from Otsu. <a href="index.html">English manual</a></p>
+<p>Use <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Combined.cppipe">Combined</a> to test all three 2D options together with Ridge after testing each individually. The threshold method differs from Otsu. <a href="index.html">English manual</a></p>
 <h2 id="español">Español</h2>
 <p>Extraiga el ZIP y abra el <a href="files/examples/Checks/Inspect.html">comparador</a> en el navegador. Funciona sin conexión. Los paneles muestran la señal sintética y los trazados de la RC10. La selección de objetos es independiente en cada panel. Un mismo color en dos ejecuciones no demuestra que se trate del mismo objeto.</p>
 <p>En CellProfiler 4.2.8, cargue el pipeline de referencia y añada solo la imagen de la misma fila a <strong>Images</strong>. Elija una carpeta de salida vacía. Repita con el otro pipeline en otra carpeta. Para analizar el conjunto 2D, use las tres imágenes de <code>2D/input</code> y separe las medidas por <code>ImageNumber</code>.</p>
@@ -73,9 +75,10 @@
 <li><strong>Señal débil.</strong> Los dos pares superiores permanecen separados. Revise las longitudes inferidas de 10, 10 y 8 px. La primera fila contiene una interrupción real.</li>
 <li><strong>Profundidad.</strong> Compare las proyecciones YZ y XZ. El muestreo es de 0,25 µm en XY y 0,75 µm en Z. La intensidad simulada disminuye 40 veces entre los extremos.</li>
 </ul>
-<p>Después de probar cada opción por separado, use <a href="files/examples/Checks/2D/Combined.cppipe" download>Combined</a> para comprobar la interacción de los tres ajustes con Ridge. El método de umbral difiere de Otsu. <a href="index.es.html">Manual en español</a></p>
+<p>Después de probar cada opción por separado, use <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/Checks/2D/Combined.cppipe">Combined</a> para comprobar la interacción de los tres ajustes con Ridge. El método de umbral difiere de Otsu. <a href="index.es.html">Manual en español</a></p>
 </article></div></main>
 <footer><div><span>IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8</span>
 <a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+Mário Costa Cruz · <a href="en/privacy/index.html">Privacy</a>
 <a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
 <a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

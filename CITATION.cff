@@ -4,7 +4,10 @@ type: software
 title: "IdentifyFibers"
 version: "2.0.0rc1"
 authors:
+  - family-names: "Cruz"
+    given-names: "Mário Costa"
   - name: "IdentifyFibers contributors"
+repository-code: "https://github.com/mccruz07/IdentifyFibers"
 license: BSD-3-Clause
 abstract: "A native CellProfiler plugin for surveying apparent widths, tracing and measuring fibers in 2D images and calibrated 3D microscopy stacks. Its detectors use image filters, intensity profiles and geometric tracing without learned weights."
 keywords:

@@ -8,16 +8,15 @@ import html
 import json
 from pathlib import Path
 import re
-import shutil
 from urllib.parse import unquote, urlsplit
 
-from release_archives import ROOT, VERSION, FILE
+from release_archives import ROOT, VERSION
 
 D = ROOT / "docs"
 ASSETS = D / "if-docs"
 LANG = {"pt": "pt-BR", "es": "es", "en": "en"}
 NAV = ("home", "start", "preanalysis", "2d", "compare", "3d", "masks",
-       "troubleshoot", "metrics", "orientation", "methods", "cite")
+       "troubleshoot", "metrics", "orientation", "methods", "cite", "privacy")
 TOPIC = {1:"start",2:"2d",3:"3d",4:"masks",5:"troubleshoot",6:"metrics",7:"orientation",8:"methods"}
 # Preserve section links used before the survey was introduced.
 ALIASES = {"start":[0], "2d":[0,1], "3d":[0,1], "troubleshoot":[1],
@@ -29,6 +28,9 @@ LOGO = (ASSETS/"logo.svg").read_text("utf-8").strip()
 E = html.escape
 GH = 'https://github.com/mccruz07/IdentifyFibers'
 WEB = 'https://mccruz07.github.io/IdentifyFibers/'
+# Keep the CSV reader local. Blob resources support the single-file offline guide.
+PRIVACY_META = """<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">"""
 suffix = {"pt":"português","es":"español","en":"english"}
 
 
@@ -82,9 +84,10 @@ def chapters(l):
     topics["start"]=topics["start"].replace("\n\n"+split[1][2][at+2:],
         "\n\n**[EstimateFiberWidths · "+t["preview"]+"](guide:preanalysis)**\n\n"+split[1][2][at+2:])
     topics["2d"]=topics["2d"].replace("\n\n### ","\n\n**["+t["compare"]+"](guide:compare)**\n\n### ",1)
-    topics["methods"]+="\n\n**["+t["pages"][-1]+"](guide:cite)**\n"
+    topics["methods"]+="\n\n**["+t["pages"][NAV.index("cite")]+"](guide:cite)**\n"
     topics["compare"]+="\n\n### "+t["pilot"]+"\n\n"+t["noteIRM"]+"\n\n**["+t["jumpIRM"]+"](assets/Compare.html)**\n"
     topics["cite"]+="\n\n### "+t["repro"]+"\n\n"+t["rec"]+"\n"
+    topics["privacy"]=(D/("privacy."+LANG[l]+".md")).read_text("utf-8")
     return topics
 
 
@@ -129,7 +132,7 @@ def wiki(l,topics):
         if key=="home":
             body+="\n\n"+'\n'.join('- ['+t['pages'][i]+']('+l+'-'+x+'.md)' for i,x in enumerate(NAV) if i)
         if key in ("home","start"):
-            links+=' · ['+t['download']+'](../downloads/'+FILE+')'
+            links+=' · ['+t['download']+']('+GH+'/releases)'
         if key=="compare":body+='\n\n['+t['compare']+']('+WEB+route(l,key)+')'
         if key=="metrics":body+='\n\n['+t['csv']+']('+WEB+route(l,key)+'#survey)'
         after=(k+1)%len(NAV)
@@ -186,7 +189,7 @@ def page(l, key, docs, prefix, spacing, batch):
     def button(topic,desc,style):
         return f'<a class="btn {style}" href="{url(topic)}">{icon(topic)}{E(desc)}</a>'
     def installer():
-        return f'<a class="btn install" download href="{resource("downloads/"+FILE)}">{icon("download")}{t["download"]}</a>'
+        return f'<a class="btn install" href="{GH}/releases">{icon("github")}{t["download"]}</a>'
     langs=''.join('<a href="'+url(key,j)+'" hreflang="'+LANG[j]+'" lang="'+LANG[j]+'" title="'+LABELS[LANG[j]]['language']+'"'+
                   (' aria-current="page"' if j==l else '')+'>'+j.upper()+'</a>' for j in LANG)
     alternates=''.join(f'<link rel="alternate" hreflang="{LANG[j]}" href="{url(key,j)}">' for j in LANG)
@@ -221,6 +224,7 @@ def page(l, key, docs, prefix, spacing, batch):
 <div class="key">IdentifyFibers / {t["guideTitle"]} <span class="version">{VERSION}</span></div>
 <div class="row"><h1 id="{ident}">{E(t["lead"])}</h1>{button("start",t["pages"][1],"primary")}</div>
 <p class="sub">{E(t["subtitle"])}</p>
+<p class="byline">{E(t["credit"])} · {link("privacy",t["pages"][NAV.index("privacy")])}</p>
 <div class="start-links">{installer()}<a href="{url("preanalysis")}">{icon("preanalysis")}{t["width"]}</a>
 <a href="{url("metrics")}#survey">{icon("metrics")}{t["csv"]}</a></div>
 {viewer}
@@ -259,6 +263,7 @@ def page(l, key, docs, prefix, spacing, batch):
     return f'''<!doctype html>
 <html lang="{LANG[l]}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{PRIVACY_META}
 <title>{E(t["pages"][n])} · IdentifyFibers {VERSION}</title>
 <meta name="description" content="{description}">
 <link rel="stylesheet" href="{resource("if-docs/manual.css")}"><link rel="icon" href="{resource("if-docs/logo.svg")}">
@@ -271,7 +276,9 @@ def page(l, key, docs, prefix, spacing, batch):
 <div class="utilities"><button id="search" aria-label="{E(t["search"])}" aria-haspopup="dialog">{icon("search")}<span>{t["search"]}</span><kbd>Ctrl K</kbd></button>
 <div id="lang">{langs}</div><button id="theme" class="icon" aria-label="{E(t["night"])}">{icon("moon")}</button></div></header>
 <div id="veil" hidden></div><aside id="side"><nav aria-label="{E(t["guideTitle"])}">{sidebar}</nav></aside>
-<main id="main" tabindex="-1"><noscript><p>{t["nojs"]}</p></noscript>{content}</main>
+<main id="main" tabindex="-1"><noscript><p>{t["nojs"]}</p></noscript>{content}<footer class="inner credit">
+<span>{E(t["credit"])}</span>{link("privacy",t["pages"][NAV.index("privacy")])}
+<a href="{GH}/releases">{t['download']} ↗</a></footer></main>
 <dialog id="finder" aria-label="{E(t["search"])}"><form method="dialog">{icon("search")}<input type="search" id="ask" autocomplete="off" aria-label="{E(t["search"])}" placeholder="{E(t["search"])}">
 <button class="icon" id="quit" aria-label="{E(t["close"])}">{icon("close")}</button></form><div id="hits"></div></dialog>
 <dialog id="light" aria-label="{E(t["more"])}"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="{E(t["close"])}">{icon("close")}</button></div><div id="stage"></div></dialog>
@@ -304,18 +311,3 @@ def build(renderer,spacing,batch):
         f'## [{LABELS[LANG[l]]["language"]}]({l}-home.md)\n\n'+
         ' · '.join('['+UI[l]['pages'][i]+']('+l+'-'+k+'.md)' for i,k in enumerate(NAV))
         for l in LANG))
-    for name in ('2B_D9_ROI2.tif','fiber_phantom.ome.tif','gel_sources.json','phantom_views.png',
-                 'LICENSE.txt','LICENSE_FIRE.txt','NOTICE.txt','compare.png','representative.png',
-                 'geometry.en.svg','geometry.pt-BR.svg','geometry.es.svg'):
-        candidates=(D/'assets'/name,D/'files'/name,ROOT/'tests/fixtures'/name,ROOT/'demo'/name,ROOT/name)
-        shutil.copyfile(next(p for p in candidates if p.is_file()),ASSETS/name)
-    # Keep the supplemental materials self-contained on a /docs-only host.
-    for example in ('Checks', 'QuickStart'):
-        name = 'examples/' + example + '/README.md'
-        text = (ROOT/name).read_text('utf-8')
-        out('files/'+name, text.replace('](../../docs/manual.', '](../../../manual.'))
-    validation = (ROOT/'VALIDATION.md').read_text('utf-8')
-    out('if-docs/VALIDATION.md', validation.replace('](examples/', '](../files/examples/').replace(
-        '](demo/', '](../files/demo/'))
-    for file in (ROOT/'demo').glob('*.cppipe'):
-        shutil.copyfile(file,ASSETS/file.name)

@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Primeiros passos · IdentifyFibers 2.0.0rc1</title>
-<meta name="description" content="Comece com um campo de três fibras simuladas. A mais fraca tende a ser a primeira a desaparecer quando o limiar aumenta. Acompanhe as três de uma ponta à outra. Extraia o pacote. Em Pre">
+<meta name="description" content="Mário Costa Cruz e colaboradores · Microscopia para pesquisa · Privacidade Como obter e conferir o plugin. Em GitHub Releases , selecione 2.0.0rc1 para testar a pré-análise ou 1.0.1 par">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
 <link rel="alternate" hreflang="pt-BR" href="../../pt/start/index.html"><link rel="alternate" hreflang="es" href="../../es/start/index.html"><link rel="alternate" hreflang="en" href="../../en/start/index.html">
 <noscript><style>#burger,#theme,#search,.crumb button,.viewer,.survey,.calc{display:none} @media(max-width:980px){aside#side{position:static;width:100%;transform:none;padding:8px}nav{display:flex;flex-direction:row;flex-wrap:wrap}nav h2,nav footer{display:none}}</style></noscript>
@@ -24,22 +26,52 @@
 <a href="../../pt/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientação e FFT</a>
 <h2>Referência</h2><a href="../../pt/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Processamento</a>
 <a href="../../pt/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>Como citar</a>
+<a href="../../pt/privacy/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2L3 6V11Q3 18 12 22Q21 18 21 11V6Z M8 12L11 15L16 9"/></svg>Privacidade</a>
 <footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repositório</a>CellProfiler 4.2.8</footer></nav></aside>
 <main id="main" tabindex="-1"><noscript><p>Ative o JavaScript para usar os controles interativos.</p></noscript><div class="inner article">
 <div class="crumb"><a href="../../pt/index.html">Manual interativo</a><div>
 <button id="copyurl" title="Copiar link" aria-label="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 15L15 9M10 6L12 4A5 5 0 1 1 20 12L18 14M6 10L4 12A5 5 0 1 0 12 20L14 18"/></svg><span>Copiar link</span></button>
 <button id="print" class="icon" title="Imprimir página" aria-label="Imprimir página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6ZM17 11H18"/></svg></button></div></div>
 <h1 id="1-faça-o-primeiro-teste">Faça o primeiro teste</h1>
-<section class="chapter"><div class="toplinks"><a class="btn install" download href="../../downloads/IdentifyFibers-2.0.0rc1-Plugin.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3V15M7 10L12 15L17 10M4 16V20H20V16"/></svg>Baixar plugin</a> <a href="../../pt/preanalysis/index.html">Estimar larguras</a></div>
+<section class="chapter"><div class="toplinks"><a class="btn install" href="https://github.com/mccruz07/IdentifyFibers/releases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Versões no GitHub</a> <a href="../../pt/preanalysis/index.html">Estimar larguras</a></div>
+<p><strong>Mário Costa Cruz e colaboradores · Microscopia para pesquisa</strong> · <a href="../../pt/privacy/index.html">Privacidade</a></p>
+<p><strong>Como obter e conferir o plugin.</strong> Em <a href="https://github.com/mccruz07/IdentifyFibers/releases">GitHub Releases</a>, selecione <code>2.0.0rc1</code> para testar a pré-análise ou <code>1.0.1</code> para reproduzir a referência anterior. Em <strong>Assets</strong>, escolha o arquivo com final <code>-Plugin.zip</code>. Os pacotes <strong>Source code</strong> são cópias automáticas do código. Os exemplos abaixo usam a candidata 2.0.0rc1.</p>
+<p>Antes de extrair, compare o SHA-256 do ZIP com a linha da versão escolhida. Se os valores diferirem, interrompa a instalação. O hash permite verificar a integridade do arquivo. Ele não é uma assinatura digital.</p>
+<pre><code class="language-text">869174b5c966bdafb499049f7273ae3e294b42d492890eceb3fe97108a986bcd  IdentifyFibers-1.0.1-Plugin.zip
+4ef60b824b621e9da5a90d7440de8fa4c7adb31a56de279a1305de6289a30002  IdentifyFibers-2.0.0rc1-Plugin.zip
+</code></pre>
+<p>Na pasta do ZIP, execute um dos comandos abaixo. Ajuste o nome se usar a versão 1.0.1.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Sistema</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code>shasum -a 256 IdentifyFibers-2.0.0rc1-Plugin.zip</code></td>
+</tr>
+<tr>
+<td>Windows PowerShell</td>
+<td><code>Get-FileHash .\IdentifyFibers-2.0.0rc1-Plugin.zip -Algorithm SHA256</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>sha256sum IdentifyFibers-2.0.0rc1-Plugin.zip</code></td>
+</tr>
+</tbody>
+</table></div>
 <p><strong>Comece com um campo de três fibras simuladas.</strong> A mais fraca tende a ser a primeira a desaparecer quando o limiar aumenta. Acompanhe as três de uma ponta à outra.</p>
 <ol>
 <li>Extraia o pacote. Em <strong>Preferences → Plugins Directory</strong>, selecione <code>active_plugins</code>. Mantenha <code>identifyfibers.py</code>, <code>estimatefiberwidths.py</code> e a pasta completa <code>identifyfibers_engine</code> juntos. Retire as cópias antigas e reinicie o CellProfiler.</li>
-<li>Abra <a href="../../files/examples/QuickStart/2D/Run.cppipe" download>Run.cppipe</a>. Em <strong>Images</strong>, adicione apenas <a href="../../files/examples/QuickStart/2D/input/Field.tif" download>Field.tif</a>. Selecione uma pasta de saída vazia.</li>
+<li>Abra <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/QuickStart/2D/Run.cppipe">Run.cppipe</a>. Em <strong>Images</strong>, adicione apenas <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/examples/QuickStart/2D/input/Field.tif">Field.tif</a>. Selecione uma pasta de saída vazia.</li>
 <li>Entre em <strong>Test Mode</strong>. Ative o ícone do olho e avance com <strong>Step</strong> até executar <strong>IdentifyFibers</strong>. Com <strong>Parameter setup → Estimate per image</strong>, procure três trajetórias, inclusive a de menor brilho.</li>
 <li>Saia do modo de teste e clique em <strong>Analyze Images</strong>. Em <code>Image.csv</code>, confira as colunas <code>FiberSetup_*</code>. Em <code>Fibers.csv</code>, cada linha corresponde a um objeto.</li>
 </ol>
 <p><strong><a href="../../pt/preanalysis/index.html">EstimateFiberWidths · Como o plugin escolheu esta faixa?</a></strong></p>
-<p>Para conferir a compatibilidade com a versão anterior, abra <a href="../../files/demo/Fiber2D_demo.cppipe" download>Fiber2D_demo</a> com <a href="../../files/tests/fixtures/2B_D9_ROI2.tif" download>2B_D9_ROI2.tif</a>. O exemplo com Otsu usa larguras fixas e produziu 105 objetos em Linux. A imagem de colágeno abaixo ilustra outro campo.
+<p>Para conferir a compatibilidade com a versão anterior, abra <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/demo/Fiber2D_demo.cppipe">Fiber2D_demo</a> com <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/tests/fixtures/2B_D9_ROI2.tif">2B_D9_ROI2.tif</a>. O exemplo com Otsu usa larguras fixas e produziu 105 objetos em Linux. A imagem de colágeno abaixo ilustra outro campo.
 Para montar seu próprio pipeline, adicione <strong>Object Processing → IdentifyFibers</strong> depois de definir o canal em <strong>NamesAndTypes</strong>. Selecione um canal em tons de cinza com fibras claras sobre fundo escuro. Acrescente <strong>ExportToSpreadsheet</strong> para gerar tabelas e <strong>SaveImages</strong> para salvar as imagens que desejar.</p>
 <h2 class="subhead" id="leia-a-imagem-antes-de-olhar-a-contagem"><span id="topic0" class="old-anchor"></span>Leia a imagem antes de olhar a contagem</h2>
 <p><img src="../../assets/representative.png" alt="Painel do CellProfiler com a imagem original, o realce, as regiões, as linhas centrais e as medidas" /></p>
@@ -72,7 +104,9 @@ Para montar seu próprio pipeline, adicione <strong>Object Processing → Identi
 </table></div>
 <p>Uma linha central correta pode ter uma região mal delimitada. Isso afeta a intensidade atribuída à fibra, mesmo que o comprimento esteja correto. A contagem do painel considera toda a área analisada, inclusive o que está fora do zoom.</p>
 </section>
-<div class="jump"><a href="../../pt/index.html"><small>← Página anterior</small>Visão geral</a><a href="../../pt/preanalysis/index.html"><small>Próxima página →</small>Pré-análise</a></div></div></main>
+<div class="jump"><a href="../../pt/index.html"><small>← Página anterior</small>Visão geral</a><a href="../../pt/preanalysis/index.html"><small>Próxima página →</small>Pré-análise</a></div></div><footer class="inner credit">
+<span>Mário Costa Cruz e colaboradores · Microscopia para pesquisa</span><a href="../../pt/privacy/index.html">Privacidade</a>
+<a href="https://github.com/mccruz07/IdentifyFibers/releases">Versões no GitHub ↗</a></footer></main>
 <dialog id="finder" aria-label="Buscar no manual"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Buscar no manual" placeholder="Buscar no manual">
 <button class="icon" id="quit" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
 <dialog id="light" aria-label="Ampliar"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>

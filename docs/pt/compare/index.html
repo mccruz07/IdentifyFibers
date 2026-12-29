@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Comparar métodos · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="Para reproduzir esta tabela, use 2B_D9_ROI2.tif com as larguras fixas dos três pipelines. O arquivo Field.tif do teste inicial contém fibras simuladas e produz outros valores. Compare d">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
@@ -24,6 +26,7 @@
 <a href="../../pt/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientação e FFT</a>
 <h2>Referência</h2><a href="../../pt/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Processamento</a>
 <a href="../../pt/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>Como citar</a>
+<a href="../../pt/privacy/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2L3 6V11Q3 18 12 22Q21 18 21 11V6Z M8 12L11 15L16 9"/></svg>Privacidade</a>
 <footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repositório</a>CellProfiler 4.2.8</footer></nav></aside>
 <main id="main" tabindex="-1"><noscript><p>Ative o JavaScript para usar os controles interativos.</p></noscript><div class="inner article">
 <div class="crumb"><a href="../../pt/index.html">Manual interativo</a><div>
@@ -31,7 +34,7 @@
 <button id="print" class="icon" title="Imprimir página" aria-label="Imprimir página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6ZM17 11H18"/></svg></button></div></div>
 <h1 id="um-exercício-com-a-mesma-imagem">Um exercício com a mesma imagem</h1>
 <section class="chapter"><div class="viewer" id="viewer"><div class="cap"><h2>Compare os traçados</h2><div class="tabs" role="group" aria-label="Compare os traçados"><button data-mode="0" aria-pressed="false">Otsu</button><button data-mode="1" aria-pressed="false">Directional hysteresis</button><button data-mode="2" aria-pressed="false">Ridge hysteresis</button></div></div><div class="frame"><div class="scope" id="split-view"></div><div class="meta" aria-live="polite"></div></div><div class="foot"><span>Arraste o divisor ou troque o método. Os valores resumem o campo inteiro.</span><a href="#annotated">Comparar com anotações ↓</a></div></div><p class="caption"><b>2B_D9_ROI2</b> · Demonstração com faixa fixa de 1–8 px. A imagem não tem anotação de referência. A cobertura descreve o esqueleto de cada máscara.</p>
-<p>Para reproduzir esta tabela, use <a href="../../files/tests/fixtures/2B_D9_ROI2.tif" download>2B_D9_ROI2.tif</a> com as larguras fixas dos três pipelines. O arquivo <code>Field.tif</code> do teste inicial contém fibras simuladas e produz outros valores. Compare <a href="../../files/demo/Fiber2D_demo.cppipe" download>demo/Fiber2D_demo.cppipe</a>, <a href="../../files/demo/Fiber2D_hysteresis.cppipe" download>demo/Fiber2D_hysteresis.cppipe</a> e <a href="../../files/demo/Fiber2D_ridge.cppipe" download>demo/Fiber2D_ridge.cppipe</a> em pastas de saída separadas.</p>
+<p>Para reproduzir esta tabela, use <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/tests/fixtures/2B_D9_ROI2.tif">2B_D9_ROI2.tif</a> com as larguras fixas dos três pipelines. O arquivo <code>Field.tif</code> do teste inicial contém fibras simuladas e produz outros valores. Compare <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/demo/Fiber2D_demo.cppipe">demo/Fiber2D_demo.cppipe</a>, <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/demo/Fiber2D_hysteresis.cppipe">demo/Fiber2D_hysteresis.cppipe</a> e <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/demo/Fiber2D_ridge.cppipe">demo/Fiber2D_ridge.cppipe</a> em pastas de saída separadas.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -71,7 +74,9 @@
 <p>O campo IRM_000 tem 65 máscaras de referência. Escolha o detector e a origem da faixa de larguras. Amplie um cruzamento e confira se a mesma linha segue até a extremidade esperada. Os dois painéis se movem juntos.</p>
 <p><strong><a href="../../assets/Compare.html">Abrir as 12 comparações</a></strong></p>
 </section>
-<div class="jump"><a href="../../pt/2d/index.html"><small>← Página anterior</small>Segmentação 2D</a><a href="../../pt/3d/index.html"><small>Próxima página →</small>Calibração 3D</a></div></div></main>
+<div class="jump"><a href="../../pt/2d/index.html"><small>← Página anterior</small>Segmentação 2D</a><a href="../../pt/3d/index.html"><small>Próxima página →</small>Calibração 3D</a></div></div><footer class="inner credit">
+<span>Mário Costa Cruz e colaboradores · Microscopia para pesquisa</span><a href="../../pt/privacy/index.html">Privacidade</a>
+<a href="https://github.com/mccruz07/IdentifyFibers/releases">Versões no GitHub ↗</a></footer></main>
 <dialog id="finder" aria-label="Buscar no manual"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Buscar no manual" placeholder="Buscar no manual">
 <button class="icon" id="quit" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
 <dialog id="light" aria-label="Ampliar"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>

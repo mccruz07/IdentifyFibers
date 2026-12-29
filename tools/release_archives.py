@@ -1,4 +1,4 @@
-"""Build the offline installer and small, linked example bundles. Standard library only."""
+"""Build a release asset outside the public website. Standard library only."""
 import io
 import zipfile
 from pathlib import Path
@@ -9,6 +9,13 @@ NAME = 'IdentifyFibers-' + VERSION
 FILE = NAME + '-Plugin.zip'
 EXTRA = ['Start.html', 'CITATION.cff', 'VERSION.txt', 'PLUGIN_SHA256.json', 'NOTICE.txt', 'LICENSE',
          'LICENSE_FIRE.txt', 'verify_package.py', 'INSTALL.txt']
+
+
+def payload(path):
+    """The original RC1 shipped a collective citation. Preserve its exact bytes."""
+    if VERSION == "2.0.0rc1" and path == ROOT / "CITATION.cff":
+        return (ROOT / "tools/rc1/CITATION.cff").read_bytes()
+    return path.read_bytes()
 
 
 def archive(paths, root=ROOT, prefix=''):
@@ -22,7 +29,7 @@ def archive(paths, root=ROOT, prefix=''):
             info = zipfile.ZipInfo(prefix + name, (2026, 12, 29, 12, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            zf.writestr(info, path.read_bytes(), zipfile.ZIP_DEFLATED, compresslevel=9)
+            zf.writestr(info, payload(path), zipfile.ZIP_DEFLATED, compresslevel=9)
     return content.getvalue()
 
 
@@ -36,9 +43,20 @@ def installer_files():
 
 def main():
     paths = installer_files()
-    destination = ROOT/'docs'/'downloads'
-    destination.mkdir(exist_ok=True)
-    (destination/FILE).write_bytes(archive(paths, prefix=NAME+'-Plugin/'))
+    import hashlib
+    destination = ROOT / 'dist' / VERSION
+    destination.mkdir(parents=True, exist_ok=True)
+    data = archive(paths, prefix=NAME+'-Plugin/')
+    digest = hashlib.sha256(data).hexdigest()
+    expected = dict(line.split()[::-1] for line in (ROOT/'SHA256SUMS.txt').read_text('ascii').splitlines())
+    if expected.get(FILE) != digest:
+        raise ValueError("Archive differs from the release. Check source and zlib version before publishing.")
+    for filename, content in ((FILE, data), ('SHA256SUMS.txt', (digest+'  '+FILE+'\n').encode('ascii'))):
+        out = destination / filename
+        if out.exists() and out.read_bytes() != content:
+            raise FileExistsError(out)
+        out.write_bytes(content)
+    print(destination / FILE)
 
 
 if __name__ == '__main__':

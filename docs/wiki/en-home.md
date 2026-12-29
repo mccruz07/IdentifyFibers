@@ -2,7 +2,7 @@
 
 [PT](pt-home.md) · [ES](es-home.md) · **EN**
 
-[Overview](en-home.md) · [Interactive guide](https://mccruz07.github.io/IdentifyFibers/en/) · [Download plugin](../downloads/IdentifyFibers-2.0.0rc1-Plugin.zip)
+[Overview](en-home.md) · [Interactive guide](https://mccruz07.github.io/IdentifyFibers/en/) · [GitHub Releases](https://github.com/mccruz07/IdentifyFibers/releases)
 
 You want to know whether a treatment made the fibers shorter. The staining is also dimmer in the treated sample. If the software loses the signal halfway along a fiber, it may count two short fragments. **How can you tell a shorter fiber from a broken trace?**
 
@@ -27,7 +27,8 @@ We tested this candidate with CellProfiler 4.2.8 on Linux. Native tests on Windo
 - [Orientation and FFT](en-orientation.md)
 - [Processing steps](en-methods.md)
 - [How to cite](en-cite.md)
+- [Privacy](en-privacy.md)
 
 ---
 
-[How to cite](en-cite.md) · [Getting started →](en-start.md)
+[Privacy](en-privacy.md) · [Getting started →](en-start.md)

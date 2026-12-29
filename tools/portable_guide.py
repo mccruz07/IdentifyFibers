@@ -16,14 +16,15 @@ def files():
         if not p.is_file():
             continue
         rel = p.relative_to(base).as_posix()
-        # The Markdown and legacy downloads are preserved in the GitHub checkout.
+        if p.suffix.lower() in {'.zip', '.py', '.cppipe', '.tif', '.npz', '.exe', '.pkg', '.dmg'}:
+            raise ValueError('Unexpected package or data file in Pages: '+rel)
         if p.parent == base / "if-docs" and p.suffix not in (".js", ".css", ".svg"):
             continue
         if p.parent == base / "if-docs" and p.name == "legacy.js":
             continue
         if p.parent == base and p.suffix not in (".js", ".css", ".html"):
             continue
-        if rel.startswith("wiki/") or rel in ("assets/overview.png", "downloads/IdentifyFibers-1.0.1-Plugin.zip"):
+        if rel.startswith("wiki/") or rel == "assets/overview.png":
             continue
         if p.parent == base and re.fullmatch(r'(en|pt-BR|es)-[1-8]\.html', rel):
             route, anchors = re.search(r'data-route="([^"]+)" data-anchors="([^"]*)"', p.read_text("utf-8")).groups()

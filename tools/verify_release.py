@@ -6,9 +6,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
+import io
 import zipfile
 
-from release_archives import FILE, ROOT, NAME, VERSION, installer_files
+from release_archives import FILE, ROOT, NAME, VERSION, installer_files, archive, payload
 sys.path.insert(0, str(ROOT))
 from verify_package import verify
 
@@ -82,11 +83,16 @@ def check_guide(pages):
 
     guide = js('content.js')
     keys = guide['slugs']
-    required = 'home start preanalysis 2d compare 3d masks troubleshoot metrics orientation methods cite'.split()
+    required = 'home start preanalysis 2d compare 3d masks troubleshoot metrics orientation methods cite privacy'.split()
     require(keys == required, 'Public chapter missing or renamed')
     require((DOC/'.nojekyll').is_file() and (DOC/'wiki/Home.md').is_file(), 'Missing Pages or Markdown entry')
-    require(sha((DOC/'downloads/IdentifyFibers-1.0.1-Plugin.zip').read_bytes()) ==
-            '869174b5c966bdafb499049f7273ae3e294b42d492890eceb3fe97108a986bcd', 'Archived installer changed')
+    for p in DOC.rglob('*'):
+        if p.is_file():
+            require(not zipfile.is_zipfile(p), 'Unexpected archive under docs: '+str(p))
+    for p, page in pages.items():
+        for url in page.targets:
+            require('downloads/' not in url and not urlsplit(url).path.lower().endswith('.zip'),
+                    'Direct distribution link on '+str(p))
     old = dict(start=1, **{'2d':2,'3d':2}, troubleshoot=1, metrics=1, methods=3, cite=1)
     portable = files()
     portable_keys = set(portable['assets']) | set(portable['redirects'])
@@ -144,7 +150,7 @@ def check_guide(pages):
             length=sum(math.dist(a,b) for a,b in zip(line,line[1:]))
             require(math.isclose(length,float(row[col]),rel_tol=1e-12),key+' path '+row[1])
             total+=1
-    print('Interactive guide: 36 pages, 24 legacy redirects and',total,'demo trajectories verified.')
+    print('Interactive guide:', len(keys)*3, 'pages, 24 legacy redirects and',total,'demo trajectories verified.')
 
 
 def main():
@@ -163,19 +169,40 @@ def main():
     expected = {file.relative_to(ROOT).as_posix():file for file in installer_files()}
     require(len([f for f in expected if f.endswith('.cppipe')])==8, 'Missing practice examples')
     require('Start.html' in expected, 'Missing quick guide')
-    with zipfile.ZipFile(DOC/'downloads'/FILE) as z:
+    sums = (ROOT/'SHA256SUMS.txt').read_text('ascii').splitlines()
+    pinned = dict(line.split()[::-1] for line in sums)
+    require(len(sums)==2 and pinned == {
+        'IdentifyFibers-1.0.1-Plugin.zip':'869174b5c966bdafb499049f7273ae3e294b42d492890eceb3fe97108a986bcd',
+        'IdentifyFibers-2.0.0rc1-Plugin.zip':'4ef60b824b621e9da5a90d7440de8fa4c7adb31a56de279a1305de6289a30002'
+    }, 'Release checksums changed')
+    for lang in ('en', 'pt', 'es'):
+        start=(DOC/lang/'start/index.html').read_text('utf-8')
+        require(all(k in start and v in start for k,v in pinned.items()), 'Incomplete checksum guide '+lang)
+        require('https://github.com/mccruz07/IdentifyFibers/releases' in start, 'Release URL '+lang)
+    data = archive(installer_files(), prefix=NAME+'-Plugin/')
+    if len(sys.argv) > 1:
+        if len(sys.argv)!=2:
+            raise SystemExit("Supply the optional path to the directory with both releases.")
+        for name, asset_digest in pinned.items():
+            directory=Path(sys.argv[1])/name.split('-')[1]
+            raw=(directory/name).read_bytes()
+            require(sha(raw)==asset_digest, name)
+            require((directory/'SHA256SUMS.txt').read_text('ascii').splitlines()==[asset_digest+'  '+name],name)
+            with zipfile.ZipFile(io.BytesIO(raw)) as package:
+                require(package.testzip() is None, name)
+            if name == FILE:
+                data=raw
+        print("Both original release assets and their checksum files verified.")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
         prefix = NAME+'-Plugin/'
         require(sorted(z.namelist())==sorted(prefix+k for k in expected),'Installer contents')
         for name, file in expected.items():
-            require(z.read(prefix+name)==file.read_bytes(),'Installer mismatch: '+name)
+            require(z.read(prefix+name)==payload(file),'Installer mismatch: '+name)
     print('54 plugin files, allowed imports and installer contents agree.')
     matrix=read(V/'matrix.json')
     pipes = {p.relative_to(ROOT).as_posix():sha(p.read_bytes())
              for folder in ('demo','examples') for p in (ROOT/folder).rglob('*.cppipe')}
     require(matrix==pipes and len(pipes)==31, 'Workflow files differ')
-    for folder in ('demo','examples'):
-        for dest in (DOC/'files'/folder).rglob('*.cppipe'):
-            require(pipes.get(dest.relative_to(DOC/'files').as_posix())==sha(dest.read_bytes()), 'Guide copy of '+dest.name)
     prior = read(V/'baseline101.json')
     require(prior['version']=='IdentifyFibers 1.0.1', 'Missing reference')
     records = [read(V/('native'+i+'.json')) for i in ('38','39')]

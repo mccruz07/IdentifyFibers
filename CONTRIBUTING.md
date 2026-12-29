@@ -17,7 +17,7 @@ python -B tools/verify_release.py
 
 These two checks are pinned to the distributed files. The second verifies historical equivalence and requires the full repository. On a development branch, a change to implementation files is expected to fail the frozen hashes. Review each change and set new baselines only for a new version. Never silently replace the published archives.
 
-Use `python -m pytest -q -rs` with the appropriate developer environment. [Validation](VALIDATION.md) covers running the native application. CI configuration in `.github/workflows` separates the Linux CellProfiler run from numerical portability and launcher checks on Windows, Linux and macOS. Native application runs are a separate test.
+Use `python -m pytest -q -rs` with the appropriate developer environment. [Validation](VALIDATION.md) covers running the native application. Native application runs are a separate test.
 
 ## Reproduce the interactive width comparison
 
@@ -25,9 +25,9 @@ Use `python -m pytest -q -rs` with the appropriate developer environment. [Valid
 
 ## Maintain the interactive guide
 
-The 36 pages and the [Markdown index](docs/wiki/Home.md) share three source manuals, `docs/manual.{en,es,pt-BR}.md`. Edit these, `tools/guide_i18n.json`, `tools/field_guide.py` and the shared styles and scripts in `docs/if-docs/`. The build retains the eight numbered files per language to support links from the first candidate. The public theme, mark and comparison traces come from the [IdentifyFibers documentation](https://github.com/mccruz07/IdentifyFibers/tree/main/docs/if-docs) under the repository license (source tree `8aa8b0e8228c41bdcbb56a4ce2fb03eae4434498`). The three sets of paths are checked against `demo/linux_exports.json`.
+The 39 pages and the [Markdown index](docs/wiki/Home.md) share three source manuals, `docs/manual.{en,es,pt-BR}.md`. Edit these, `tools/guide_i18n.json`, `tools/field_guide.py` and the shared styles and scripts in `docs/if-docs/`. The build retains the eight numbered files per language to support links from the first candidate. The public theme, mark and comparison traces come from the [IdentifyFibers documentation](https://github.com/mccruz07/IdentifyFibers/tree/main/docs/if-docs) under the repository license (source tree `8aa8b0e8228c41bdcbb56a4ce2fb03eae4434498`). The three sets of paths are checked against `demo/linux_exports.json`.
 
-To change the compact introduction, see `tools/pocket.py` and `tools/site_labels.json`. The CSV reader lives in `docs/survey.js`. Keep the generated pages, examples, `docs/.nojekyll` and downloads together. See [notices](NOTICE.txt) for attribution.
+To change the compact introduction, see `tools/pocket.py` and `tools/site_labels.json`. The CSV reader lives in `docs/survey.js`. Keep `docs/.nojekyll` and the generated pages in Git. Keep example pipelines in the source tree and release assets outside Pages. Privacy pages use the three `docs/privacy.*.md` sources. See [notices](NOTICE.txt) for attribution.
 
 For maintainers, use Python with `markdown-it-py` 4.4.0 to rebuild the site. The published pages and the plugin do not use this development tool. Run the commands from the repository root.
 
@@ -37,4 +37,4 @@ python -B tools/verify_release.py
 python -B tools/portable_guide.py
 ```
 
-The last two commands use the Python standard library. The last command writes the portable HTML next to the repository. It bundles all three languages, including the examples, the current installer and the local CSV reader. Use the [publication checklist](PUBLICAR.md) before updating Pages. The archived 1.0.1 installer remains at its old URL. The interactive guide links to 2.0.0rc1.
+The last two commands use the Python standard library. The last command writes the portable HTML next to the repository. It includes the guide and CSV reader in three languages. Follow [the release checklist](PUBLICAR.md) to verify the original installers and publish them as GitHub release assets. Run `python -B tools/verify_release.py /path/to/Releases` to check both installers. A local rebuild with `python -B tools/release_archives.py` writes to `dist/` only when the bytes match the frozen release.

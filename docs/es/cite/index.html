@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Cómo citar · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="Al describir el análisis, indique IdentifyFibers 2.0.0rc1 , la dimensión de la imagen y el nombre exacto de la opción. Los nombres que se indican a continuación identifican combinacione">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
@@ -24,6 +26,7 @@
 <a href="../../es/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientación y FFT</a>
 <h2>Referencia</h2><a href="../../es/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Procesamiento</a>
 <a href="../../es/cite/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>Cómo citar</a>
+<a href="../../es/privacy/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2L3 6V11Q3 18 12 22Q21 18 21 11V6Z M8 12L11 15L16 9"/></svg>Privacidad</a>
 <footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repositorio</a>CellProfiler 4.2.8</footer></nav></aside>
 <main id="main" tabindex="-1"><noscript><p>Active JavaScript para usar las herramientas interactivas.</p></noscript><div class="inner article">
 <div class="crumb"><a href="../../es/index.html">Manual interactivo</a><div>
@@ -32,7 +35,7 @@
 <h1 id="cómo-citar-los-modos-de-histéresis">Cómo citar los modos de histéresis</h1>
 <section class="chapter">
 <p>Al describir el análisis, indique <strong>IdentifyFibers 2.0.0rc1</strong>, la dimensión de la imagen y el nombre exacto de la opción. Los nombres que se indican a continuación identifican combinaciones de pasos propias del plugin.</p>
-<p>IdentifyFibers contributors. <em>IdentifyFibers</em> (2.0.0rc1). <a href="../../files/CITATION.cff" download>CITATION.cff</a>.</p>
+<p>Mário Costa Cruz y colaboradores. <em>IdentifyFibers</em> (2.0.0rc1). <a href="../../files/CITATION.cff" download>CITATION.cff</a>.</p>
 <p>En 2D, para Ridge y Directional hysteresis, el plugin aplica el criterio de <strong>Otsu (1979)</strong> a las respuestas positivas del filtro de Sato. Si hay respuestas por debajo del primer umbral, vuelve a aplicar Otsu a ese subconjunto para obtener el umbral inferior. <strong>Canny (1986)</strong> describió el uso de dos umbrales para seguir bordes. <strong>Steger (1998, sección 3.1)</strong> describió cómo enlazar puntos de una línea teniendo en cuenta la dirección local. Estos trabajos son antecedentes metodológicos. Las reglas de selección y conexión de las fibras son propias de IdentifyFibers.</p>
 <ul>
 <li><strong>Ridge + transverse support</strong> combina la máscara inicial de crestas con una estimación de la dirección local y la curvatura transversal de la intensidad. El trazado utiliza los componentes respaldados por la señal. Un valle persistente puede separar dos crestas.</li>
@@ -55,7 +58,9 @@
 <h2 class="subhead" id="qué-incluir-en-los-métodos">Qué incluir en los métodos</h2>
 <p>Registre las versiones del plugin y de CellProfiler, el canal, la dimensión, el espaciado, el detector y la longitud mínima. Indique el origen de las anchuras, el intervalo aplicado y cuántas imágenes usaron el intervalo de reserva. Guarde el pipeline con los archivos CSV.</p>
 <div class="reference"><a href="../../read-VALIDATION.html#español">Qué se ha probado</a><a href="../../read-RELATORIO.html">Informe de validación (portugués)</a><a href="../../files/CITATION.cff" download>CITATION.cff</a><a href="../../files/NOTICE.txt">Créditos</a><a href="../../files/LICENSE.txt">BSD-3-Clause</a><a href="../../files/LICENSE_FIRE.txt">FIRE</a></div></section>
-<div class="jump"><a href="../../es/methods/index.html"><small>← Página anterior</small>Procesamiento</a><a href="../../es/index.html"><small>Página siguiente →</small>Vista general</a></div></div></main>
+<div class="jump"><a href="../../es/methods/index.html"><small>← Página anterior</small>Procesamiento</a><a href="../../es/privacy/index.html"><small>Página siguiente →</small>Privacidad</a></div></div><footer class="inner credit">
+<span>Mário Costa Cruz y colaboradores · Microscopía para investigación</span><a href="../../es/privacy/index.html">Privacidad</a>
+<a href="https://github.com/mccruz07/IdentifyFibers/releases">Versiones en GitHub ↗</a></footer></main>
 <dialog id="finder" aria-label="Buscar en el manual"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Buscar en el manual" placeholder="Buscar en el manual">
 <button class="icon" id="quit" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
 <dialog id="light" aria-label="Ampliar"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>

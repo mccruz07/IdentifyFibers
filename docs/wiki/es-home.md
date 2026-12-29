@@ -2,7 +2,7 @@
 
 [PT](pt-home.md) · **ES** · [EN](en-home.md)
 
-[Vista general](es-home.md) · [Manual interactivo](https://mccruz07.github.io/IdentifyFibers/es/) · [Descargar plugin](../downloads/IdentifyFibers-2.0.0rc1-Plugin.zip)
+[Vista general](es-home.md) · [Manual interactivo](https://mccruz07.github.io/IdentifyFibers/es/) · [Versiones en GitHub](https://github.com/mccruz07/IdentifyFibers/releases)
 
 Quiere saber si las fibras se acortaron después de un tratamiento. En la imagen de la muestra tratada, la señal también es más débil. Si el programa pierde la señal a mitad de una fibra, puede contar dos fragmentos cortos. **¿Cómo distinguir un cambio en la muestra de un error de trazado?**
 
@@ -27,7 +27,8 @@ Probamos esta versión candidata con CellProfiler 4.2.8 en Linux. Quedan pendien
 - [Orientación y FFT](es-orientation.md)
 - [Procesamiento](es-methods.md)
 - [Cómo citar](es-cite.md)
+- [Privacidad](es-privacy.md)
 
 ---
 
-[Cómo citar](es-cite.md) · [Primeros pasos →](es-start.md)
+[Privacidad](es-privacy.md) · [Primeros pasos →](es-start.md)

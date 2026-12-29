@@ -4,7 +4,11 @@
 
 Trace fibers and measure their geometry and intensity in 2D images and calibrated 3D volumes with **CellProfiler 4.2.8**. A new module estimates the working range of fiber widths from the grayscale channel. You choose the shortest path relevant to your question. The plugin runs locally without training, model downloads or extra libraries.
 
-[Plugin and practice images](docs/downloads/IdentifyFibers-2.0.0rc1-Plugin.zip) · [User guide](docs/manual.en.md) · [Release notes](RELEASE.md) · [CITATION.cff](CITATION.cff)
+**Pre-release · Mário Costa Cruz and contributors · Research microscopy**
+
+[GitHub Releases](https://github.com/mccruz07/IdentifyFibers/releases) · [SHA-256](SHA256SUMS.txt) · [Privacy](docs/privacy.en.md) · [User guide](docs/manual.en.md) · [Release notes](RELEASE.md) · [CITATION.cff](CITATION.cff)
+
+Choose `2.0.0rc1` to test pre-analysis or `1.0.1` for the previous reference. Under **Assets**, select the `-Plugin.zip` file and check its SHA-256 digest before extraction.
 
 [Interactive guide](https://mccruz07.github.io/IdentifyFibers/en/) · [Browse topics on GitHub](docs/wiki/en-home.md) · [Publishing to GitHub Pages](PUBLICAR.md)
 
@@ -70,6 +74,6 @@ This is a test candidate. Settings revision 19 opens older pipelines in **Fixed 
 
 Cite the exact plugin version, the CellProfiler version and the selected tracing method. The Sato modes use tracing inspired by FIRE. The alternative Oriented tracks detector works in 2D. Include the voxel calibration for volumes.
 
-IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
+Mário Costa Cruz and contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
 
 [LICENSE](LICENSE) · [NOTICE](NOTICE.txt) · [LICENSE_FIRE](LICENSE_FIRE.txt)

@@ -4,7 +4,11 @@
 
 O **IdentifyFibers** mede o trajeto e a intensidade de fibras em imagens 2D e volumes 3D calibrados no **CellProfiler 4.2.8**. A versão 2 estima a faixa de larguras a partir do canal de microscopia. Você escolhe o menor comprimento que faz sentido para a sua pergunta biológica. O processamento é local, sem aprendizado de máquina e sem instalar bibliotecas.
 
-[Plugin com exemplos](docs/downloads/IdentifyFibers-2.0.0rc1-Plugin.zip) · [Manual](docs/manual.pt-BR.md) · [Notas da versão](RELEASE.md) · [CITATION.cff](CITATION.cff)
+**Pré-lançamento · Mário Costa Cruz e colaboradores · Microscopia para pesquisa**
+
+[Versões no GitHub](https://github.com/mccruz07/IdentifyFibers/releases) · [SHA-256](SHA256SUMS.txt) · [Privacidade](docs/privacy.pt-BR.md) · [Manual](docs/manual.pt-BR.md) · [Notas da versão](RELEASE.md) · [CITATION.cff](CITATION.cff)
+
+Escolha `2.0.0rc1` para testar a pré-análise ou `1.0.1` para usar a referência anterior. Em **Assets**, selecione o arquivo `-Plugin.zip` e confira o SHA-256 antes de extrair.
 
 [Manual interativo](https://mccruz07.github.io/IdentifyFibers/pt/) · [Guia por tópicos no GitHub](docs/wiki/pt-home.md) · [Publicação no GitHub Pages](PUBLICAR.md)
 
@@ -72,6 +76,6 @@ Esta é uma candidata para testes. A revisão 19 abre pipelines antigos em **Fix
 
 Informe a versão do plugin e do CellProfiler e a opção selecionada. Os modos com Sato utilizam rastreamento inspirado no FIRE. O detector alternativo Oriented tracks funciona em 2D. Para volumes, informe a calibração dos voxels.
 
-IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
+Mário Costa Cruz e colaboradores. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
 
 [LICENSE](LICENSE) · [NOTICE](NOTICE.txt) · [LICENSE_FIRE](LICENSE_FIRE.txt)

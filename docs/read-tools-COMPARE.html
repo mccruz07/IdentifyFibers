@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Inspect the same field in two modes · IdentifyFibers 2.0.0rc1</title>
 <meta name="description" content="IdentifyFibers estimates apparent width from your image. Inspect the profiles in a plane or a calibrated Z-stack. Then choose whether to use one range across the study.">
 <link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
@@ -14,7 +16,7 @@
 <h2 id="english">English</h2>
 <p>Try the <a href="files/examples/Review/Inspect.html">2D comparison</a> after extraction. Select A, find object <strong>154</strong> and locate its contact with <strong>161</strong>. Follow the nine shared sites from X = 359, Y = 241 px. Hide the colors to see the intensity between the two paths. Compare with B at the same position. IDs can change between runs.</p>
 <p><strong>Start in CellProfiler.</strong> Save a copy of your pipeline. Run <strong>Ridge hysteresis</strong> and <strong>Ridge + transverse support</strong> on the same 2D image, or <strong>Sato + ridge hysteresis</strong> and <strong>Sato + continuity</strong> on the same volume. Change only the segmentation mode. In 3D, the <em>Centerlines</em> panel displays shared center voxels in white. A real crossing and two paths following the same fiber can both produce white sites. Look in adjacent slices.</p>
-<p><strong>For a closer look</strong>, <a href="files/tools/compare_traces.py" download>compare_traces.py</a> makes a local interactive page from one TIFF. It is optional and runs outside CellProfiler, using a Python environment with the same numerical packages. The desktop plugin does not need this command. Run the examples below from the extracted folder. Each output directory must be new.</p>
+<p><strong>For a closer look</strong>, <a href="https://github.com/mccruz07/IdentifyFibers/blob/main/tools/compare_traces.py">compare_traces.py</a> makes a local interactive page from one TIFF. It is optional and runs outside CellProfiler, using a Python environment with the same numerical packages. The desktop plugin does not need this command. Run the examples below from the extracted folder. Each output directory must be new.</p>
 <pre><code class="language-bash">python tools/compare_traces.py tests/fixtures/2B_D9_ROI2.tif review2d --width 1 8 --length 15
 python tools/compare_traces.py demo/fiber_phantom.ome.tif review3d --spacing 0.8 0.25 0.25 --width 0.6 1.5 --length 4
 </code></pre>
@@ -64,5 +66,6 @@ python tools/compare_traces.py demo/fiber_phantom.ome.tif review3d --spacing 0.8
 </article></div></main>
 <footer><div><span>IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8</span>
 <a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+Mário Costa Cruz · <a href="en/privacy/index.html">Privacy</a>
 <a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
 <a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

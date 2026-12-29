@@ -4,7 +4,11 @@
 
 **IdentifyFibers** mide el recorrido y la intensidad de fibras en imágenes 2D y volúmenes 3D calibrados con **CellProfiler 4.2.8**. La versión 2 estima el intervalo de anchuras a partir del canal de microscopía. Usted decide la longitud mínima pertinente para su pregunta biológica. El análisis es local, sin aprendizaje automático ni bibliotecas adicionales.
 
-[Plugin con ejemplos](docs/downloads/IdentifyFibers-2.0.0rc1-Plugin.zip) · [Manual](docs/manual.es.md) · [Notas de la versión](RELEASE.md) · [CITATION.cff](CITATION.cff)
+**Versión preliminar · Mário Costa Cruz y colaboradores · Microscopía para investigación**
+
+[Versiones en GitHub](https://github.com/mccruz07/IdentifyFibers/releases) · [SHA-256](SHA256SUMS.txt) · [Privacidad](docs/privacy.es.md) · [Manual](docs/manual.es.md) · [Notas de la versión](RELEASE.md) · [CITATION.cff](CITATION.cff)
+
+Elija `2.0.0rc1` para probar el análisis preliminar o `1.0.1` para usar la referencia anterior. En **Assets**, seleccione el archivo `-Plugin.zip` y compruebe el SHA-256 antes de extraerlo.
 
 [Manual interactivo](https://mccruz07.github.io/IdentifyFibers/es/) · [Guía por temas en GitHub](docs/wiki/es-home.md) · [Publicación en GitHub Pages](PUBLICAR.md)
 
@@ -72,6 +76,6 @@ Esta versión es candidata para pruebas. La revisión 19 abre los pipelines anti
 
 Indique la versión del plugin y de CellProfiler y la opción seleccionada. Los modos con Sato usan un trazado inspirado en FIRE. El detector alternativo Oriented tracks funciona en 2D. Para los volúmenes, incluya la calibración de los vóxeles.
 
-IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
+Mário Costa Cruz y colaboradores. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
 
 [LICENSE](LICENSE) · [NOTICE](NOTICE.txt) · [LICENSE_FIRE](LICENSE_FIRE.txt)
