@@ -1,0 +1,25 @@
+IdentifyFibers 1.0.1   |   CellProfiler 4.2.8   |   v1.0.1
+
+EN   Extract this archive. In CellProfiler Preferences, set Plugins Directory
+     to active_plugins and restart. Choose Object Processing > IdentifyFibers.
+     If another plugins folder is already in use, copy identifyfibers.py and
+     the entire identifyfibers_engine directory together into it. Move the old
+     copies elsewhere first. Save upgraded pipelines as new files.
+
+PT   Extraia o ZIP. Nas preferências do CellProfiler, selecione active_plugins
+     em Plugins Directory. Reinicie e procure Object Processing > IdentifyFibers.
+     Se já usa outros plugins, copie identifyfibers.py e a pasta completa
+     identifyfibers_engine para a pasta atual. Guarde as duas cópias antigas
+     em outro local e salve o pipeline atualizado com outro nome.
+
+ES   Extraiga el ZIP. Seleccione active_plugins en Plugins Directory en las
+     preferencias de CellProfiler. Reinicie y elija Object Processing >
+     IdentifyFibers. Si ya utiliza otros plugins, copie identifyfibers.py y
+     toda la carpeta identifyfibers_engine en el directorio actual. Mueva las
+     copias anteriores a otro lugar y guarde el pipeline con un nombre nuevo.
+
+Optional file check / Conferência opcional / Verificación opcional
+    python verify_package.py
+
+No trained model or MATLAB is needed. Do not point CellProfiler at the ZIP,
+the parent folder, or identifyfibers_engine itself.

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentifyFibers · 1.0.1rc10</title>
+<style>
+:root{--ink:#142c32;--accent:#00685d;--teal:#a9e5db;--fade:#506466;--line:#ccd8d6}
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:var(--ink);margin:auto;padding:18px min(4vw,50px) 32px;max-width:1300px;background:#f5f8f7}
+header,nav,.controls,.top,.stat,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.top,.stat{justify-content:space-between}
+header{padding-bottom:12px;border-bottom:1px solid var(--line)}header b{letter-spacing:-.03em;font-size:20px}small{font-size:13px;color:var(--fade)}
+button,select{border:1px solid var(--line);background:white;color:var(--ink);border-radius:7px;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer}button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}button:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c76512;outline-offset:3px}input{accent-color:var(--accent);vertical-align:middle}h1{font-size:clamp(1.4rem,3vw,2rem);line-height:1.2;margin:20px 0 10px;letter-spacing:-.04em}p{margin:8px 0 14px;max-width:100ch}nav{margin-top:16px}
+.controls{font-size:14px;gap:10px 20px;margin:14px 0;min-height:36px}label{display:flex;align-items:center;gap:6px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article{padding:14px;background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+.top strong{letter-spacing:-.015em}.top small{font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:clamp(270px,43vh,540px);margin:12px 0 14px;background:#070c12;border-radius:6px}
+.stat{font-size:14px;font-variant-numeric:tabular-nums}.stat output{text-align:right;font-weight:600}
+aside{padding:12px 16px;background:#e3f3ef;border-left:4px solid var(--accent);border-radius:3px;margin-top:15px}
+aside p{margin:2px 0}footer{font-size:13px;color:var(--fade);align-items:baseline;margin-top:12px}footer a{color:var(--accent)}
+#projection[hidden]{display:none}#gain{width:108px}code{font-size:.9em}#note{font-size:14px;color:var(--fade);margin:10px 0}
+@media(max-width:730px){.panels{grid-template-columns:1fr}canvas{height:340px}.controls{gap:10px}button{font-size:13px}nav{gap:6px}}
+</style>
+<header><div><b>IdentifyFibers</b> <small>1.0.1rc10 · CellProfiler 4.2.8</small></div>
+<select id="lang" aria-label="Idioma / Language"><option value="0">Português</option><option value="1">English</option><option value="2">Español</option></select></header>
+<main>
+<nav id="cases"></nav>
+<h1 id="title"></h1><p id="question"></p>
+<div class="controls">
+<label><input type="checkbox" id="show" checked><span id="lines"></span></label>
+<label><input type="checkbox" id="tips" checked><span id="ends"></span></label>
+<label><span id="light"></span><input id="gain" type="range" min="1" max="12" step=".5" value="1"><output id="gainval">1×</output></label>
+<label id="projection" hidden><span id="axes"></span><select id="axis"><option>XZ</option><option>XY</option><option>YZ</option></select></label>
+</div>
+<section class="panels" id="panels"></section>
+<p id="note"></p><aside><strong id="look"></strong><p id="observation"></p></aside>
+<footer><span id="foot"></span><a id="guide" href="README.md"></a></footer>
+</main>
+<script>
+'use strict';
+const data=__TRACES__;
+const el=k=>document.getElementById(k);
+const menus=[['Cruzamentos','Crossings','Cruces'],['Paralelas','Parallel fibers','Paralelas'],['Sinal fraco','Weak signal','Señal débil'],['Profundidade','Depth','Profundidad']];
+const stories=[
+ [['O que acontece ao cruzar outra fibra?','What happens at a crossing?','¿Qué ocurre al cruzarse dos fibras?'],
+  ['Cada um dos 16 quadros contém duas fibras. Siga uma cor de uma ponta à outra. Compare a saída de Ridge hysteresis com a opção Reassess four-arm junctions?.',
+   'Each of the 16 tiles contains two fibers. Follow a color from one end to the other. Compare Ridge hysteresis with the option Reassess four-arm junctions?.',
+   'Cada uno de los 16 cuadros contiene dos fibras. Siga un color de un extremo al otro. Compare Ridge hysteresis con la opción Reassess four-arm junctions?.'],
+  ['O número esperado é 32. A contagem pode acertar mesmo que uma trajetória troque de direção. Isole um objeto e confira as duas extremidades sobre o sinal.',
+   'Expect 32 fibers. A path can switch direction even when the count is right. Isolate an object and compare both ends against the signal.',
+   'Se esperan 32 fibras. La cuenta puede ser correcta aunque una trayectoria cambie de dirección. Aísle un objeto y compruebe ambos extremos sobre la señal.']],
+ [['Duas fibras nas duas análises. Até onde vão?','Two fibers in both analyses. How far do they run?','Dos fibras en ambos análisis. ¿Hasta dónde llegan?'],
+  ['Compare Ridge hysteresis com a opção Separate parallel ridges with a valley?. Desmarque as linhas e procure uma faixa mais escura entre dois máximos.',
+   'Compare Ridge hysteresis with the option Separate parallel ridges with a valley?. Hide the paths and look for a darker band between two peaks.',
+   'Compare Ridge hysteresis con la opción Separate parallel ridges with a valley?. Oculte los trazados y busque una banda más oscura entre dos máximos.'],
+  ['Os dois sinais atravessam 84 px na horizontal. Uma trajetória terminava antes da outra. Use o seletor de objetos para comparar os comprimentos e a posição das pontas.',
+   'Both signals span 84 px horizontally. One path ended early. Select individual objects to compare lengths and endpoints.',
+   'Las dos señales abarcan 84 px en horizontal. Una trayectoria terminaba antes que la otra. Seleccione cada objeto para comparar las longitudes y los extremos.']],
+ [['Há sinal entre as pontas?','Is there signal between the tips?','¿Hay señal entre los extremos?'],
+  ['Compare Otsu com a opção Link tips across weak signal?. De cima para baixo, o sinal central é 0%, 2%, 5%, 10% e 20% do sinal de cada braço.',
+   'Compare Otsu with the option Link tips across weak signal?. From top to bottom the center is 0%, 2%, 5%, 10% and 20% as bright as the arms.',
+   'Compare Otsu con la opción Link tips across weak signal?. De arriba abajo, la señal central es el 0%, 2%, 5%, 10% y 20% de la señal de cada brazo.'],
+  ['Aumente o brilho para ver o trecho central. As duas primeiras fileiras continuam separadas. Nos três outros casos, consulte a parte inferida antes de interpretar o comprimento.',
+   'Raise the brightness to see the center. The first two rows remain split. Check the inferred part in each of the other rows before interpreting its length.',
+   'Suba el brillo para ver el centro. Las dos primeras filas siguen separadas. Revise la parte inferida en las otras tres antes de interpretar la longitud.']],
+ [['As duas curvas continuam ao longo de Z?','Do both curves continue through Z?','¿Continúan las dos curvas a lo largo de Z?'],
+  ['Duas curvas perdem sinal ao longo de Z. Compare Sato + continuity com a opção Compensate for contrast loss with depth?. Em XZ as duas curvas se projetam uma sobre a outra. Confira em YZ.',
+   'Two curves fade along Z. Compare Sato + continuity with the option Compensate for contrast loss with depth?. Their XZ projections overlap. Check YZ too.',
+   'Dos curvas pierden señal a lo largo de Z. Compare Sato + continuity con la opción Compensate for contrast loss with depth?. Ambas curvas se superponen en XZ. Compruebe también YZ.'],
+  ['A projeção mostra a intensidade máxima. O traçado foi feito no volume, com Z de 0,75 µm e XY de 0,25 µm. Em uma amostra real, confirme que a perda de contraste é óptica antes de compensá-la.',
+   'This is a maximum intensity projection. Tracing used the full volume at 0.75 µm in Z and 0.25 µm in XY. For real samples, confirm that contrast loss is optical before compensating.',
+   'La proyección muestra la intensidad máxima. Se analizó el volumen completo, con 0,75 µm en Z y 0,25 µm en XY. En muestras reales, compruebe si la pérdida de contraste es óptica antes de compensarla.']]
+];
+const pick=a=>a[Number(el('lang').value)];
+let current=1;
+const colors=['#69efff','#ff8273','#e2ee59','#cf9aff','#56edac','#ffb049','#ffa6d2'];
+function tr(...a){return pick(a)}
+function prepare(i){
+ current=i;
+ document.documentElement.lang=['pt-BR','en','es'][Number(el('lang').value)];
+ el('cases').replaceChildren();
+ menus.forEach((label,k)=>{const b=document.createElement('button');b.textContent='0'+(k+1)+'  '+pick(label);b.setAttribute('aria-pressed',k===i);b.onclick=()=>{el('axis').value='YZ';el('gain').value=1;prepare(k)};el('cases').append(b)});
+ ['title','question','observation'].forEach((key,k)=>{el(key).textContent=pick(stories[i][k]).replace(/\?\./g,'?')});
+ el('projection').hidden=i!==3;
+ el('lines').textContent=tr('Traçados','Paths','Trazados');el('ends').textContent=tr('Extremidades','Endpoints','Extremos');
+ el('light').textContent=tr('Brilho da tela','Display gain','Brillo en pantalla');el('axes').textContent=tr('Projeção','Projection','Proyección');
+ el('look').textContent=tr('Confira na imagem','Check the image','Compruebe en la imagen');
+ el('note').textContent=tr('As cores identificam objetos apenas dentro de cada painel. O brilho só afeta a visualização.','Colors identify paths within each panel only. Brightness changes only the display.','Los colores identifican objetos dentro de cada panel. El brillo solo afecta a la visualización.');
+ el('foot').textContent=tr('Exemplo sintético. Traçados e medidas da RC10.','Synthetic example. RC10 paths and measurements.','Ejemplo sintético. Trayectorias y medidas de la RC10.');
+ el('guide').textContent=tr('Repetir no CellProfiler','Repeat in CellProfiler','Repetir en CellProfiler');
+ const r=data[i];
+ el('panels').replaceChildren();
+ const bin=atob(r.raw);
+ r.samples=new Uint16Array(bin.length/2);
+ for(let k=0;k<r.samples.length;k++)r.samples[k]=bin.charCodeAt(2*k)+256*bin.charCodeAt(2*k+1);
+ r.traces.forEach((tracks,side)=>{
+  const panel=document.createElement('article'),heading=side?tr('Com ajuste','Option on','Con ajuste'):tr('Referência','Option off','Referencia');
+  panel.innerHTML='<div class="top"><strong>'+heading+' · '+tracks.length+' '+tr('objetos','objects','objetos')+'</strong><small>'+r.names[side]+'.cppipe</small></div><canvas id="c'+side+'" role="img" aria-label="'+heading+' · '+pick(menus[current])+'"></canvas><div class="stat"><select aria-label="'+heading+'" id="s'+side+'"></select><output id="o'+side+'"></output></div>';
+  el('panels').append(panel);
+  const s=el('s'+side);s.add(new Option(tr('Todos','All','Todos'),''));
+  tracks.forEach((q,k)=>s.add(new Option(tr('Objeto','Object','Objeto')+' '+(k+1),String(k))));
+  s.onchange=render;
+ });
+ render();
+}
+function render(){
+ const r=data[current], volume=r.shape.length===3;
+ const axis=volume?el('axis').value:'XY';
+ const [D,H,W]=volume?r.shape:[1,...r.shape],w=axis==='YZ'?H:W,h=axis==='XY'?H:D,ratio=axis==='XY'?1:3;
+ const map=(z,y,x)=>[axis==='YZ'?y:x,axis==='XY'?y:z];
+ const pro=new Uint16Array(w*h);
+ if(axis==='XY'&&D===1)pro.set(r.samples);
+ else for(let z=0;z<D;z++)for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const [a,b]=map(z,y,x);pro[b*w+a]=Math.max(pro[b*w+a],r.samples[(z*H+y)*W+x])
+ }
+ const grey=document.createElement('canvas');grey.width=w;grey.height=h;
+ const g=grey.getContext('2d'),im=g.createImageData(w,h),gain=Number(el('gain').value);
+ el('gainval').textContent=gain+'×';
+ for(let k=0;k<pro.length;k++){
+  const v=pro[k]*gain/257;
+  im.data.set([v,v,v,255],4*k)
+ }
+ g.putImageData(im,0,0);
+ r.traces.forEach((tracks,side)=>{
+  const c=el('c'+side),s=el('s'+side).value,ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1;
+  const cw=c.clientWidth,ch=c.clientHeight;
+  c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.scale(dpr,dpr);
+  const scale=Math.min(cw/w,ch/(h*ratio)),wide=w*scale,tall=h*scale*ratio;
+  ctx.translate((cw-wide)/2,(ch-tall)/2);ctx.imageSmoothingEnabled=false;ctx.drawImage(grey,0,0,wide,tall);
+  const toScreen=p=>{const [x,y]=map(...(volume?p:[0,...p]));return[(x+.5)*scale,(y+.5)*scale*ratio]};
+  tracks.forEach((track,k)=>{
+   if(s!==''&&Number(s)!==k)return;
+   const q=track.points.map(toScreen),color=colors[k%colors.length];
+   ctx.lineCap=ctx.lineJoin='round';
+   if(el('show').checked){
+    ctx.beginPath();q.forEach((p,t)=>t?ctx.lineTo(...p):ctx.moveTo(...p));
+    ctx.strokeStyle='#001315cc';ctx.lineWidth=3.4;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=1.9;ctx.stroke()
+   }
+   if(el('tips').checked)for(const p of [q[0],q[q.length-1]]){
+    ctx.beginPath();ctx.arc(...p,current===0?2.5:4,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#041518';ctx.lineWidth=1.25;ctx.stroke()
+   }
+  });
+  const fmt=v=>v.toLocaleString(document.documentElement.lang,{maximumFractionDigits:2});
+  const link=s===''?tracks.reduce((a,b)=>a+b.link,0):tracks[s].link;
+  el('o'+side).textContent=(s===''?tr('Selecione um objeto','Select an object','Seleccione un objeto'):fmt(tracks[s].length)+(volume?' µm':' px'))+
+        (link?' · '+tr('Inferido','Inferred','Inferido')+' '+fmt(link)+' px':'');
+ })
+}
+el('lang').onchange=()=>prepare(current);
+['gain','show','tips','axis'].forEach(id=>el(id).oninput=render);
+window.addEventListener('resize',render);prepare(current);
+</script></html>

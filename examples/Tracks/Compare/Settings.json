@@ -1,0 +1,30 @@
+{
+  "version": "1.0.1",
+  "shape": [
+    1,
+    512,
+    512
+  ],
+  "params": {
+    "width": [
+      1.0,
+      8.0
+    ],
+    "length": 15.0,
+    "spacing": null,
+    "angle": 35.0,
+    "correction": 1.0,
+    "reference": "Coherence hysteresis",
+    "comparison": "Oriented tracks"
+  },
+  "range": [
+    0.07058823108673096,
+    1.0
+  ],
+  "input_float32_sha256": "0e9ad6e5fde3c6cf1eb5475f49a686c89862d593b636c4799f6f248ccabd8cde",
+  "modes": [
+    "Coherence hysteresis",
+    "Oriented tracks"
+  ],
+  "unit": "px"
+}

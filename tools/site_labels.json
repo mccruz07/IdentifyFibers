@@ -1,0 +1,47 @@
+{
+  "en": {
+    "home":"Field guide", "short":"EN", "language":"English",
+    "title":"Follow a fiber from end to end.",
+    "intro":"Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.",
+    "download":"Download plugin", "start":"Run the first example", "next":"Next", "back":"Previous",
+    "guide":"User guide", "example":"Inspect a real field", "search":"Search this guide", "empty":"No matches. Try a setting name.",
+    "caption":"A collagen field in CellProfiler. The colors identify individual regions and centerlines. The table summarizes this field.",
+    "choose":"What would you like to check?", "note":"No training, weights or additional installation. The compact ZIP contains the plugin only. Chapter 1 includes the example files.",
+    "features":["Is the same filament still visible after a crossing?", "How do I calibrate a Z-stack?", "Which column gives the curved length?"],
+    "tools":"Check the calibration", "explain":"Enter the physical distance between neighboring samples in µm. The displayed relative spacing assumes Y = 1. In IdentifyFibers, enter the original Y pixel size in µm. Use the step between acquired Z planes, not the stack thickness.",
+    "error":"Enter three positive values.", "relative":"Relative pixel spacing", "release":"Release checks", "attribution":"Credits", "original":"Show the full image",
+    "review":"In the microscope image, follow both tips of an isolated fiber, one dim stretch and one crossing. After adjusting a single setting, check the same three locations again.",
+    "platform":"Tested on Linux. Native verification on macOS and Windows is pending.",
+    "overview":"Overview", "contents":"Chapters", "results":"Results", "issue":"Only the installer is in the compact download. For command-line checks use the full release archive."
+  },
+  "pt-BR": {
+    "home":"Guia prático", "short":"PT", "language":"Português",
+    "title":"Acompanhe a fibra de ponta a ponta.",
+    "intro":"Trace fibras individuais em imagens de microscopia e pilhas Z calibradas. Confira o percurso no sinal original antes de medir comprimento, largura ou alinhamento.",
+    "download":"Baixar plugin", "start":"Fazer o primeiro teste", "next":"Próximo", "back":"Anterior",
+    "guide":"Manual de uso", "example":"Examinar um campo real", "search":"Buscar no manual", "empty":"Nenhum resultado. Tente o nome de um parâmetro.",
+    "caption":"Campo de colágeno no CellProfiler. As cores identificam as regiões e os eixos. A tabela resume as medidas deste campo.",
+    "choose":"O que você quer conferir?", "note":"Sem treinamento, pesos ou instalações adicionais. O ZIP compacto contém apenas o plugin. O capítulo 1 inclui os arquivos de exemplo.",
+    "features":["A linha continua na mesma fibra depois do cruzamento?", "Como calibro uma pilha Z?", "Qual coluna mede o comprimento ao longo da curva?"],
+    "tools":"Confira a calibração", "explain":"Informe as distâncias entre amostras vizinhas em µm. A calculadora adota Y = 1 como referência. No IdentifyFibers, digite o tamanho original do pixel Y em µm. Em Z, use a distância entre planos consecutivos da aquisição.",
+    "error":"Informe três valores positivos.", "relative":"Espaçamento relativo", "release":"Verificação da versão", "attribution":"Créditos", "original":"Ver imagem completa",
+    "review":"Na imagem original, escolha uma fibra isolada, um trecho fraco e um cruzamento. Localize as duas pontas de cada fibra. Depois de alterar um parâmetro, volte aos mesmos locais.",
+    "platform":"Testado em Linux. A verificação nativa em macOS e Windows está pendente.",
+    "overview":"Início", "contents":"Capítulos", "results":"Resultados", "issue":"O pacote compacto inclui apenas o plugin. Os testes por linha de comando estão no pacote completo."
+  },
+  "es": {
+    "home":"Guía práctica", "short":"ES", "language":"Español",
+    "title":"Siga cada fibra de un extremo al otro.",
+    "intro":"Trace fibras individuales en imágenes de microscopía y pilas Z calibradas. Compruebe el recorrido en la señal original antes de medir longitud, anchura o alineamiento.",
+    "download":"Descargar plugin", "start":"Hacer la primera prueba", "next":"Siguiente", "back":"Anterior",
+    "guide":"Manual de uso", "example":"Examinar un campo real", "search":"Buscar en el manual", "empty":"Sin resultados. Pruebe con el nombre de un parámetro.",
+    "caption":"Campo de colágeno en CellProfiler. Los colores identifican las regiones y las líneas centrales. La tabla resume las medidas de este campo.",
+    "choose":"¿Qué quiere comprobar?", "note":"Sin entrenamiento, pesos ni instalaciones adicionales. El ZIP compacto contiene solo el plugin. El capítulo 1 incluye los archivos de ejemplo.",
+    "features":["¿El trazado sigue la misma fibra tras el cruce?", "¿Cómo calibro una pila Z?", "¿Qué columna mide la longitud a lo largo de la curva?"],
+    "tools":"Compruebe la calibración", "explain":"Introduzca las distancias entre muestras vecinas en µm. La calculadora utiliza Y = 1 como referencia. En IdentifyFibers introduzca el tamaño real del píxel Y en µm. Para Z utilice la distancia entre planos consecutivos.",
+    "error":"Introduzca tres valores positivos.", "relative":"Espaciado relativo", "release":"Pruebas de la versión", "attribution":"Créditos", "original":"Ver la imagen completa",
+    "review":"En la imagen original elija una fibra aislada, un tramo tenue y un cruce. Localice los dos extremos de cada fibra. Tras cambiar un parámetro, examine de nuevo las mismas zonas.",
+    "platform":"Probado en Linux. La verificación nativa en macOS y Windows está pendiente.",
+    "overview":"Inicio", "contents":"Capítulos", "results":"Resultados", "issue":"La descarga compacta solo incluye el plugin. Las pruebas de línea de comandos están en el paquete completo."
+  }
+}

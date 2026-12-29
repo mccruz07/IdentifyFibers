@@ -1,0 +1,29 @@
+{
+  "version": "1.0.1rc9",
+  "shape": [
+    1,
+    512,
+    512
+  ],
+  "params": {
+    "width": [
+      1.0,
+      8.0
+    ],
+    "length": 15.0,
+    "spacing": null,
+    "angle": 35.0,
+    "correction": 1.0,
+    "reference": "Ridge hysteresis"
+  },
+  "range": [
+    0.0,
+    1.0
+  ],
+  "input_float32_sha256": "ce401e7a5b0e87c3412c5e2a3b0817fe029915c5953672465631e7f0668988c3",
+  "modes": [
+    "Ridge hysteresis",
+    "Ridge + transverse support"
+  ],
+  "unit": "px"
+}

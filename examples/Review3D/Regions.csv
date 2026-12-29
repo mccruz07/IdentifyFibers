@@ -1,0 +1,7 @@
+Mode,ID,Size,PathLength,CenterSites,SharedCenterSites,CentersInOtherRegions,CentersInBackground
+Sato + ridge hysteresis,1,446,23.639952557555528,79,0,0,0
+Sato + ridge hysteresis,2,431,21.0,85,0,0,0
+Sato + ridge hysteresis,3,406,19.75,80,0,0,0
+Sato + continuity,1,446,23.639952557555528,79,0,0,0
+Sato + continuity,2,431,21.0,85,0,0,0
+Sato + continuity,3,406,19.75,80,0,0,0

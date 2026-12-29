@@ -1,0 +1,33 @@
+{
+  "version": "1.0.1rc9",
+  "shape": [
+    29,
+    104,
+    112
+  ],
+  "params": {
+    "width": [
+      0.6,
+      1.5
+    ],
+    "length": 4.0,
+    "spacing": [
+      0.8,
+      0.25,
+      0.25
+    ],
+    "angle": 35.0,
+    "correction": 1.0,
+    "reference": "Sato + ridge hysteresis"
+  },
+  "range": [
+    0.0005493247881531715,
+    0.5367055535316467
+  ],
+  "input_float32_sha256": "f8c83f90800c0a9423dc0d2ee07ff0f7c746380c9ca50e110e39adb1d752ac08",
+  "modes": [
+    "Sato + ridge hysteresis",
+    "Sato + continuity"
+  ],
+  "unit": "um"
+}

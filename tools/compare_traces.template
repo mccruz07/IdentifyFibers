@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>IdentifyFibers · Compare traces</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#17323a;font:16px/1.5 system-ui,sans-serif}header{background:#13353c;color:white}header div,main{max-width:1450px;margin:auto;padding:18px 3%}header div{display:flex;gap:16px;align-items:center;justify-content:space-between}header b{letter-spacing:-.6px;font-size:20px}header span{color:#a2dad3;font:600 13px monospace}h1,h2,p{margin:0}h1{letter-spacing:-.9px;font-size:clamp(27px,3vw,40px)}p{color:#49616a;margin:.3rem 0 .7rem}
+.bar,#grid,#more,.title{display:flex;align-items:center;gap:14px}.bar{margin:18px 0;flex-wrap:wrap}.bar label{display:flex;align-items:center;gap:8px}input,button,select{accent-color:#106f65;cursor:pointer;font:inherit;max-width:100%}button,select{min-height:38px;border:1px solid #9cb7b8;background:white;border-radius:6px;color:#163b40;padding:5px 10px}button:hover,button[aria-pressed=true]{background:#116d67;border-color:#116d67;color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ed9b3d;outline-offset:2px}
+#grid{align-items:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}article,aside{background:white;border:1px solid #d9e4e1;border-radius:12px;overflow:hidden}.title{justify-content:space-between;padding:10px 12px;flex-wrap:wrap}h2{font-size:16px}.title span{background:#edf5f3;border-radius:4px;color:#135b54;font:600 13px monospace;padding:3px 6px}button:disabled{cursor:default;color:#65777c;background:#f5f7f6}#neighbors button{font-size:14px;margin:3px 7px 0 0}canvas{display:block;width:100%;background:black;cursor:crosshair;image-rendering:pixelated}article footer{min-height:51px;padding:10px 12px;font-size:14px;font-variant-numeric:tabular-nums}#more{align-items:stretch;flex-wrap:wrap;margin:16px 0}aside{padding:16px 18px;flex:1 1 330px}aside h2{font-size:18px}#partners button{margin:3px 7px 0 0;font-size:14px}#pick{max-width:240px}#facts{font-size:14px}summary{cursor:pointer;font-weight:600}small,output{font-variant-numeric:tabular-nums}small{color:#49616a}strong{color:#18383b}
+@media(max-width:820px){#grid{grid-template-columns:1fr}main{max-width:560px}.bar{gap:10px}#pick{max-width:190px}header span{font-size:11px}}
+</style>
+<header><div><b>IdentifyFibers</b><span id="v"></span></div></header>
+<main><h1>Does the same trace survive?</h1>
+<p>Click a region, then follow its centerline in the original image. Compare the two modes at the same coordinates.</p>
+<div id="facts"></div>
+<div class="bar"><label id="zbar">Z plane <input id="z" type="range" min="0"><output id="pos"></output></label>
+<label>Show <select id="paint"><option value="both">Regions and paths</option><option value="path">Paths</option><option value="area">Regions</option></select></label>
+<label>Find <select id="pick"><option value="">All objects</option></select></label>
+<button id="clear">Reset selection</button><label><input type="checkbox" id="focus" checked> Isolate overlaps</label></div>
+<div id="grid"></div>
+<div id="more"><aside><h2 id="section">Select an object</h2><p id="where">Choose a region or an object number. The same number can refer to different fibers across methods.</p><div id="partners"></div><div id="neighbors"></div></aside>
+<aside><h2>How to read this comparison</h2><p>Each colored area has one owner per site. Trace points can coincide. A white center point marks a site visited by multiple IDs in that panel.</p>
+<small>All overlaps use the full image or volume. A split, a merger or a small boundary shift can all change the number of overlapping IDs. These are inspection cues, not accuracy estimates.</small></aside></div>
+<details><summary>Units, ownership and privacy</summary>
+<p>A site is a pixel in 2D or a voxel in 3D. ID 0 is background. A click selects the region owner, even on a shared center. Use Find to select a different visitor. Click a match to inspect it in the opposite direction. The overlap percentage uses the selected region as denominator. Counts of center points use distinct sites along each path, including crossings. Intensities in the viewer are scaled to eight bits for display only.</p>
+<p>This local file contains a copy of your image and the region and path data. Keep it private when required. The calculation uses the entire image, the displayed settings and built-in defaults. It does not read a CellProfiler project, masks, preprocessing steps or calibration from metadata.</p></details></main>
+<script>
+'use strict';
+const D=/*PAYLOAD*/null;
+const $=x=>document.getElementById(x), [nz,h,w]=D.shape, n=h*w, unit=nz>1?'µm':'px', P=D.params;
+$('v').textContent=D.version+'   /   LOCAL COMPARISON';
+$('facts').textContent=w+' × '+h+(nz>1?' × '+nz+' · Z/Y/X '+P.spacing.join(' / ')+' µm · XY displayed at physical aspect ratio':' px')+'   ·   Width '+P.width.join('–')+' '+unit+'   ·   Minimum length '+P.length+' '+unit+'   ·   Angle '+P.angle+'°   ·   Correction '+P.correction;
+$('z').max=nz-1;$('z').value=Math.floor(nz/2);if(nz===1)$('zbar').style.display='none';
+const cards=[], map=[new Map(),new Map()], colors=[];
+for (const t of D.intersections)for(let i=0;i<2;i++){
+ if(!t[i])continue;const g=map[i];if(!g.has(t[i]))g.set(t[i],[]);g.get(t[i]).push([t[1-i],t[2]]);
+}
+let choice=null, cursor=null, plane=-1, gray=null, layers=null;
+function byte(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+function unpack(mode,z){
+ const data=byte(mode.regions[z]),dv=new DataView(data.buffer),label=new Uint32Array(n),trace=new Int32Array(n);
+ for(let p=0;p<data.length;p+=12){
+ const i=dv.getUint32(p,true);label.fill(dv.getUint32(p+8,true),i,i+dv.getUint32(p+4,true));}
+ for(const row of mode.records) for (const [k,y,x] of row.path)if(z===k){
+ const j=y*w+x;trace[j]=trace[j]&&trace[j]!==row.id?-1:row.id;}
+ return {label,trace};
+}
+function load(z){
+ if(plane===z)return;gray=byte(D.display[z]);layers=D.modes.map(m=>unpack(m,z));plane=z;
+}
+function choose(c,jump){
+ choice=c;$('pick').value=c?c.join(','):'';
+ $('partners').replaceChildren();$('neighbors').replaceChildren();
+ if(c){
+ const [a,id]=c,m=D.modes[a],r=m.records[id-1],links=map[a].get(id).slice().sort((a,b)=>b[1]-a[1]);
+ if(jump)$('z').value=r.z;
+ if(r.shared){
+   const peers=new Map();
+   for(const [z,y,x,owner,ids] of m.shared)if(ids.includes(id))for(const peer of ids)if(peer!==id){
+     if(!peers.has(peer))peers.set(peer,{z,y,x,n:0});peers.get(peer).n++;
+   }
+   const title=document.createElement('p');title.textContent='Shared center sites in this mode · '+r.shared;
+   $('neighbors').append(title);
+   for(const [other,location] of peers){
+     const btn=document.createElement('button');btn.textContent='Locate #'+other+' ('+location.n+')';
+     btn.onclick=()=>{$('z').value=location.z;cursor=[location.x,location.y];$('focus').checked=false;$('paint').value='path';draw()};
+     $('neighbors').append(btn);
+   }
+ }
+ $('section').textContent=(a?'B':'A')+' #'+id+' · '+m.title;
+ $('where').textContent=r.length.toFixed(2)+' '+unit+' along the path. '+r.size+' sites in the region. '+r.foreign+' of '+r.centers+' center sites fall in another ID and '+r.background+' in background. Overlap with '+(a?'A':'B')+' follows.';
+ for(const [other,count] of links){
+ const el=document.createElement('button');el.textContent=(other?'#'+other:'Background')+' · '+count+' ('+(100*count/r.size).toFixed(1)+'%)';
+ if(other)el.onclick=()=>choose([1-a,other],true);else el.disabled=true;
+ $('partners').append(el);
+ }
+ }else{$('section').textContent='Select an object';$('where').textContent='Choose a region or object number. IDs are local to each panel.'}
+ draw();
+}
+function color(id){
+ if(id<0)return [255,255,255];
+ if(!colors[id]){
+ const t=(id*.61803398875)%1*6,x=Math.round(52+203*(1-Math.abs(t%2-1)));
+ colors[id]=[[255,x,52],[x,255,52],[52,255,x],[52,x,255],[x,52,255],[255,52,x]][Math.floor(t)];}
+ return colors[id];
+}
+function draw(){
+ const z=+$('z').value;load(z);$('pos').textContent=(z+1)+' / '+nz;
+ const show=$('paint').value, isolate=$('focus').checked&&choice, active=[new Set(),new Set()];
+ if(choice){
+ const [a,id]=choice;active[a].add(id);
+ for(const [j] of map[a].get(id))if(j)active[1-a].add(j);
+ }
+ for(let a=-1;a<2;a++){
+ const card=cards[a+1],ctx=card.ctx,buf=ctx.createImageData(w,h),rgb=buf.data;
+ let label,trace;
+ if(a>=0)({label,trace}=layers[a]);
+ const selected=a>=0?active[a]:null;
+ for(let i=0;i<n;i++){
+ let j=4*i,b=gray[i];rgb[j]=rgb[j+1]=rgb[j+2]=b;rgb[j+3]=255;
+ if(a<0)continue;
+ const path=trace[i],reg=label[i];
+ if(reg&&show!=='path'&&(!isolate||selected.has(reg))){
+ const c=color(reg);for(let k=0;k<3;k++)rgb[j+k]=.52*b+.48*c[k];}
+ if(path&&show!=='area'&&(!isolate||selected.has(path))){
+ const c=color(path);rgb[j]=c[0];rgb[j+1]=c[1];rgb[j+2]=c[2];}
+ }
+ if(a>=0&&isolate&&show!=='area'){
+ for(const id of selected)for(const [k,y,x] of D.modes[a].records[id-1].path)if(z===k&&trace[y*w+x]===-1){
+ const j=(y*w+x)*4;rgb[j]=rgb[j+1]=rgb[j+2]=255;}
+ }
+ ctx.putImageData(buf,0,0);card.img=buf;
+ }
+ tips();
+}
+function tips(){
+ for(let a=-1;a<2;a++){
+ const card=cards[a+1],c=card.ctx;c.putImageData(card.img,0,0);
+ card.footer.textContent= a<0?'Coordinates start at zero. Select a point.':'Click to inspect an ID in this mode.';
+ if(!cursor)continue;
+ const [x,y]=cursor,j=y*w+x;
+ if(a<0)card.footer.textContent='X '+x+'   Y '+y+(nz>1?'   Z '+plane:'')+'   ·   Display '+gray[j]+'/255';
+ else{
+ const {label,trace}=layers[a];
+ card.footer.textContent=(label[j]?'Region #'+label[j]:'Background')+'   ·   '+(trace[j]<0?'Shared center':trace[j]?'Path #'+trace[j]:'Off path');}
+ const size=Math.max(2,Math.floor(w/40));c.lineWidth=Math.max(1,w/500);c.strokeStyle='#fff';c.beginPath();c.arc(x+.5,y+.5,size,0,Math.PI*2);c.stroke();
+ }
+}
+for(let a=-1;a<2;a++){
+ const host=document.createElement('article'),m=D.modes[a];
+ host.innerHTML='<div class="title"><h2></h2><span></span></div><canvas></canvas><footer></footer>';
+ host.querySelector('h2').textContent=a<0?'Input':(a?'B  ·  ':'A  ·  ')+m.title;
+ host.querySelector('span').textContent=a<0?nz+' plane'+(nz>1?'s':''):m.records.length+' objects';
+ const c=host.querySelector('canvas');c.width=w;c.height=h;if(nz>1)c.style.aspectRatio=(w*P.spacing[2])+" / "+(h*P.spacing[1]);
+ cards.push({ctx:c.getContext('2d'),footer:host.querySelector('footer')});
+ $('grid').append(host);
+ const at=e=>{const r=c.getBoundingClientRect();return [Math.max(0,Math.min(w-1,Math.floor((e.clientX-r.left)/r.width*w))),Math.max(0,Math.min(h-1,Math.floor((e.clientY-r.top)/r.height*h)))];};
+ c.onpointermove=e=>{cursor=at(e);tips()};
+ c.onpointerleave=()=>{cursor=null;tips()};
+ c.onclick=e=>{
+ cursor=at(e);const j=cursor[1]*w+cursor[0];
+ if(a>=0){const l=layers[a];const id=l.label[j]||(l.trace[j]>0?l.trace[j]:0);choose(id?[a,id]:null,false)}else tips();
+ };
+ if(m)for(const row of m.records)$('pick').add(new Option((a?'B':'A')+' #'+row.id+' · '+row.length.toFixed(2)+' '+unit,a+','+row.id));
+}
+$('pick').onchange=e=>choose(e.target.value?e.target.value.split(',').map(Number):null,true);
+$('clear').onclick=()=>choose(null,false);$('z').oninput=draw;$('paint').onchange=draw;$('focus').onchange=draw;draw();
+</script></html>
