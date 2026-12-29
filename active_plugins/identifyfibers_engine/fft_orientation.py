@@ -4,16 +4,25 @@ import numpy as np
 
 def _windowed_power(data, region):
     """Scale the valid contrast before computing a relative power distribution."""
-    values = data[region]
-    # Subtract a sample first so constant images have exactly zero contrast.
-    relative = values - values[0]
-    scale = np.max(np.abs(relative))
-    centered = np.zeros(data.shape, dtype=float)
+    # Boolean indexing makes a private copy. Reuse it when all pixels are
+    # valid and free it before allocating the complex FFT workspace.
+    relative = data[region]
+    relative -= relative[0]
+    scale = max(abs(relative.min()), abs(relative.max()))
     if scale > 0:
         relative /= scale
-        centered[region] = relative - relative.mean()
-    window = np.outer(np.hanning(data.shape[0]), np.hanning(data.shape[1]))
-    return np.abs(np.fft.fft2(centered * window)) ** 2
+        relative -= relative.mean()
+    if relative.size == data.size:
+        centered = relative.reshape(data.shape)
+    else:
+        centered = np.zeros(data.shape, dtype=float)
+        centered[region] = relative
+    del relative
+    # Preserve the outer product before multiplication (same rounding).
+    y, x = np.hanning(data.shape[0]), np.hanning(data.shape[1])
+    for i in range(0, data.shape[0], 64):
+        centered[i:i+64] *= np.outer(y[i:i+64], x)
+    return np.abs(np.fft.fft2(centered)) ** 2
 
 
 def fft_orientation(image, mask=None, low_frequency=0.02, high_frequency=0.45, return_distribution=False):
@@ -57,14 +66,26 @@ def _power_orientation(power, low_frequency, high_frequency, return_distribution
     total = float(weights.sum())
     if not np.isfinite(total) or total <= np.finfo(float).eps:
         return (np.nan, np.nan, None) if return_distribution else (np.nan, np.nan)
-    angle = np.arctan2(fy, fx) + np.pi / 2
-    c = float(np.sum(weights * np.cos(2 * angle)) / total)
-    s = float(np.sum(weights * np.sin(2 * angle)) / total)
+    angle = np.arctan2(fy, fx)
+    angle += np.pi / 2
+    # Keep the full grid in C order to retain the original reduction tree.
+    moment = np.empty_like(angle)
+
+    def project(transform):
+        np.multiply(angle, 2, out=moment)
+        transform(moment, out=moment)
+        np.multiply(weights, moment, out=moment)
+        return float(moment.sum() / total)
+
+    c = project(np.cos)
+    s = project(np.sin)
+    del moment
     alignment = float(np.clip(np.hypot(c, s), 0, 1))
     orientation = float((np.degrees(np.arctan2(s, c)) / 2) % 180) if alignment > 1e-12 else np.nan
     if return_distribution:
-        degrees = np.broadcast_to(np.mod(np.degrees(angle), 180), power.shape)
-        histogram, edges = np.histogram(degrees[use], bins=36, range=(0, 180), weights=weights[use])
+        np.degrees(angle, out=angle)
+        np.mod(angle, 180, out=angle)
+        histogram, edges = np.histogram(angle[use], bins=36, range=(0, 180), weights=weights[use])
         return orientation, alignment, (edges, histogram / total)
     return orientation, alignment
 

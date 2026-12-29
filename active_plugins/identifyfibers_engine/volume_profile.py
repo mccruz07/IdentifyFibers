@@ -62,7 +62,11 @@ def cylindrical_support(path, test, spacing, contrast, valid, floor, n, cfg, spa
                                  width/2, sigma2, spacing, contrast.shape)
         observed = np.minimum(floor, contrast[box])
         if valid is not None:
-            observed[~valid[box]] = 0.
+            # A hard ROI boundary removes a sample from both the
+            # matched response and its propagated noise.
+            outside = ~valid[box]
+            weights[outside] = 0.
+            observed[outside] = 0.
         total = np.sum(weights * observed)
         # Include convolution tails even at the local box edges.
         kernel = ndi.gaussian_filter(np.pad(weights, padding), small, mode='constant')
@@ -76,8 +80,18 @@ def _preserved(path, earlier, spacing):
     if not np.any(np.all(path[[0, -1], None, :] == earlier[None, [0, -1], :], axis=2)):
         return False
     _, nearest = cKDTree(path*spacing).query(earlier*spacing)
-    if np.any(np.abs(path[nearest]-earlier) > 1):
-        return False
+    # At coarse Z sampling a closer point in physical space can lie two
+    # lateral voxels away while an adjacent one sits in the next plane.
+    # Search only the rejected matches again, within the original 26-cell
+    # neighborhood. Still choose the closest physical point and check order.
+    rejected = np.flatnonzero(np.any(np.abs(path[nearest]-earlier) > 1, axis=1))
+    if len(rejected):
+        nearby = cKDTree(path).query_ball_point(earlier[rejected], 1, p=np.inf)
+        for i, ids in zip(rejected, nearby):
+            if not ids:
+                return False
+            distances = np.linalg.norm((path[ids]-earlier[i])*spacing, axis=1)
+            nearest[i] = ids[np.argmin(distances)]
     steps = np.diff(nearest)
     return (steps >= 0).all() or (steps <= 0).all()
 

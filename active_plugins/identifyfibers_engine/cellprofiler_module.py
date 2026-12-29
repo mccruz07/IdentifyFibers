@@ -1,46 +1,52 @@
-"""IdentifyFibers 1.0
-==================
+"""IdentifyFibers 1.0.1
+========================
 
-Trace bright fibers in a grayscale image or calibrated Z-stack. Use the
-centerline to measure the path and the colored region to measure intensity.
-Each assigned pixel or voxel belongs to one region. A bright bundle can still
-contain several fibers that the microscope cannot resolve.
+Trace bright fibers in a grayscale image or a calibrated Z-stack. Each
+pixel or voxel has one owner at most. Several fibers can still appear
+as one unresolved bundle.
 
 Getting started
 ---------------
 
-Choose an isolated fiber, a faint stretch and a crossing in the same field.
-In Test Mode, follow each centerline from one end to the other. Change one
-setting at a time and check the same three places again.
-
-* 2D image. Measure across an isolated fiber in pixels. Set the expected
-  width range, then try Otsu with a correction factor of 1. If a visible
-  stretch is missing, lower the factor slightly. If neighbors merge, check
-  the closing radius and the width range before adjusting the threshold.
-* 3D volume. Enable Process as 3D in NamesAndTypes. For 0.25 µm XY sampling
-  and 0.80 µm between planes, enter X = 1, Y = 1 and Z = 3.2 there. Set
-  Y pixel size to 0.25 µm here. Use your acquisition values. Follow both
-  arms of a crossing through Z. The summary table covers the whole stack.
+* 2D image. Measure an isolated fiber across its width in pixels.
+  Start with Ridge hysteresis. Try transverse support where two peaks
+  merge, and Coherence hysteresis for isolated filaments on grainy
+  backgrounds. Check faint branches after each change.
+* 3D volume. Enable Process as 3D in NamesAndTypes. For 0.25 µm XY
+  sampling and 0.80 µm between planes, set X = 1, Y = 1 and Z = 3.2.
+  Enter 0.25 µm as Y pixel size here. Use your own acquisition values.
+* Fiber probability map. Supply one registered foreground channel in
+  [0, 1]. Keep the original signal as the intensity input.
+* Test Mode can reuse recent Sato responses. Examine the same faint
+  bend, crossing and background after changing a setting.
 
 Reading the measurements
 ------------------------
 
-* For a curved path, export Fiber_CenterlineLength in pixels (2D) or
-  Fiber3D_PathLength_um in micrometers (3D). Fiber_Length is the 2D
-  region's major axis. Width reflects the mask and can grow at junctions.
-* Within objects clips paths at each parent boundary. Compare whole-image
-  and parent counts only after accounting for these cuts.
-* In 2D, geometric coverage asks how much of the mask skeleton lies within
-  two pixels of an accepted path. Inspect FiberUncoveredSkeleton for gaps.
-  A high score can coexist with an incorrect connection.
-* Use ExportToSpreadsheet for measurements and SaveImages for images.
-  The optional 2D FFT estimates orientation from the original signal.
+* Use Fiber_CenterlineLength (2D, pixels) or Fiber3D_PathLength_um
+  for curved fibers. Fiber_Length is the 2D region's major axis.
+  Width depends on the mask. Check Fiber_TouchesAnalysisEdge or
+  Fiber3D_TouchesAnalysisEdge for clipping.
+* Geometric coverage reports the fraction of the 2D mask skeleton
+  within two pixels of accepted paths. Use FiberUncoveredSkeleton
+  or the optional review image to locate missed segments.
+* Inspect contacts with Fiber_ComponentPathCount above one,
+  Fiber_RidgePairWarning, Fiber_ContactRefined or shared centers.
+  In 3D follow Fiber3D_RejoiningPathCount across adjacent slices.
+* Fiber_StabilityScore measures sensitivity to a 2D threshold change.
+  A reproducible artifact can score 1. Check the original image.
+* Background clearance measures distance to accepted regions.
+  Check how much background remained after boundary censoring.
+* Export measurements with ExportToSpreadsheet. Optional 2D FFT
+  uses the original signal.
 
 Manuals and attribution
 -----------------------
 
 See docs/manual.en.md, docs/manual.pt-BR.md or docs/manual.es.md.
-This independent Python plugin combines Sato enhancement with tracing based
+For thin, isolated 2D filaments that cross, try Oriented tracks. This experimental detector measures different directions at the same pixel. Inspect the shared centers in the review image and compare with Coherence hysteresis.
+
+The default in this independent Python plugin combines Sato enhancement with tracing based
 on FIRE (Fiber Extraction). It runs without MATLAB.
 
 Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008).
@@ -52,6 +58,7 @@ https://doi.org/10.1111/j.1365-2818.2008.02141.x
 import numpy as np
 from .geometry import label_overlay
 
+from .probability11 import PROBABILITY, external_foreground
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.object import Objects
@@ -62,8 +69,8 @@ from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscribe
 from cellprofiler_core.setting.text import Float, ImageName, Integer, LabelName
 
 from .core import FiberSettings, analyze_fibers, measure_neighbors, centerline_labels, _parent_boxes
-from .fft_orientation import (draw_distribution, fft_orientation, distribution_image,
-                              report_image, _spectrum, _power_orientation)
+from .fft_orientation import draw_distribution, fft_orientation, _spectrum, _power_orientation
+from .fft_outputs import charts
 
 
 class IdentifyFibers(Module):
@@ -81,9 +88,14 @@ class IdentifyFibers(Module):
         "Tortuosity", "Orientation", "WidthMean", "WidthMedian", "WidthMaximum",
         "CurvatureMean", "CurvatureMaximum", "IntensityMean", "IntensityMaximum",
         "IntensityIntegrated", "CenterY", "CenterX", "StartY", "StartX", "EndY", "EndX",
-        "NearestCentroidDistance", "NeighborAlignment", "Isolated",
+        "NearestCentroidDistance", "NeighborAlignment", "Isolated", "ComponentPathCount", "TouchesAnalysisEdge", "RidgePairWarning",
     )
-    QC_FEATURES = ("CoveragePercent", "ReferenceSkeletonPixels", "UncoveredSkeletonPixels", "CoverageTolerancePixels", "BoundaryDirectionGuidance", "ResolvedSharedTails", "ResolvedSharedSegments")
+    INTEGER_FEATURES = (
+        "Isolated", "ComponentPathCount", "TouchesAnalysisEdge", "RidgePairWarning",
+        "JunctionRefined", "ValleyRefined", "ContactRefined", "ReferenceSkeletonPixels", "UncoveredSkeletonPixels",
+        "ResolvedSharedTails", "ResolvedSharedSegments",
+    )
+    QC_FEATURES = ("CoveragePercent", "ReferenceSkeletonPixels", "UncoveredSkeletonPixels", "CoverageTolerancePixels", "BoundaryDirectionGuidance", "ResolvedSharedTails", "ResolvedSharedSegments", "AssignedContrastPercent")
     SUMMARY_FEATURES = (
         "TotalLength", "MeanLength", "MedianLength", "StdLength",
         "TotalCenterlineLength", "MeanCenterlineLength",
@@ -104,7 +116,12 @@ class IdentifyFibers(Module):
         self.min_width = Float("Minimum expected fiber width (pixels)", 1.0, minval=0.1)
         self.max_width = Float("Maximum expected fiber width (pixels)", 8.0, minval=0.1)
         self.num_scales = Integer("Number of enhancement scales", 4, minval=1)
-        self.threshold_method = Choice("Threshold method", ["Otsu", "Li", "Directional hysteresis", "Ridge hysteresis", "Percentile", "Manual", "CellProfiler binary image"])
+        self._contact_methods = ("Ridge + contact check", "Ridge + transverse support")
+        self._automatic_methods = ("Ridge hysteresis", *self._contact_methods, "Coherence hysteresis",
+                                   "Otsu", "Li", "Directional hysteresis", "Oriented tracks")
+        self.threshold_method = Choice("Threshold method", [
+            *self._automatic_methods, "Percentile", "Manual", "CellProfiler binary image", PROBABILITY,
+        ])
         self.threshold_value = Float("Manual threshold", 0.15, minval=0.0, maxval=1.0)
         self.threshold_percentile = Float("Threshold percentile", 75.0, minval=0.0, maxval=100.0)
         self.minimum_length = Float("Minimum fiber length (pixels)", 15.0, minval=0.0)
@@ -141,10 +158,12 @@ class IdentifyFibers(Module):
             ),
             "output_objects": (
                 "Name the fiber objects used by downstream modules and exported measurements. "
-                "Each assigned region pixel belongs to one object."
+                "Each assigned region pixel belongs to one object. Give each module distinct "
+                "object and image names. Later IdentifyFibers modules append the object name "
+                "to their summary, quality control and FFT measurements."
             ),
             "enhanced_image": (
-                "Name the Sato response image used to inspect enhanced structures. It does "
+                "Name the detection image. Oriented tracks displays the strongest directional response at each pixel. All Ridge modes use the same enhancement. Coherence hysteresis weights Sato by local contrast and alignment. It does "
                 "not replace the original input for intensity measurements."
             ),
             "skeleton_image": (
@@ -167,10 +186,11 @@ class IdentifyFibers(Module):
                 "minimum width is sampled."
             ),
             "threshold_method": (
-                "Start with Otsu. Compare Li if the background is included. Try Directional "
-                "hysteresis for a faint continuation or Ridge hysteresis for two nearby "
-                "ridges. Manual and Percentile let you set a cutoff. CellProfiler binary "
-                "image uses an existing mask."
+                "Start with Ridge hysteresis. Compare Ridge + contact check for touching fibers "
+                "and Ridge + transverse support for parallel peaks. For isolated filaments try "
+                "Coherence hysteresis. Try Oriented tracks for thin crossing filaments. "
+                "Inspect shared centers. Directional hysteresis follows weak extensions. "
+                "Use Otsu or Li for uniform backgrounds or supply a mask or probability map."
             ),
             "threshold_value": (
                 "Threshold from 0 to 1 in normalized enhancement. Decreasing it includes "
@@ -183,14 +203,15 @@ class IdentifyFibers(Module):
                 "percentage of fibers to retain."
             ),
             "minimum_length": (
-                "Raise this value to reject short paths, including any real short branches. "
-                "Lower it to retain more fragments. If a fiber breaks in the middle, inspect "
-                "the segmentation first. Length filtering cannot reconnect it."
+                "Raise it to remove short fragments. Lower it to retain branches. In Oriented tracks "
+                "it also sets the filter span. Longer spans favor straight runs and may lose bends. "
+                "In Coherence hysteresis it affects background and direction estimates. Check "
+                "Fiber_FlankSupportFraction to assess both sides near a boundary."
             ),
             "minimum_area": (
                 "Raise the minimum area to remove isolated specks. Lower it to keep small "
-                "regions. A short branch attached to a large network belongs to that network "
-                "during this check."
+                "regions. In the Ridge modes this also sets the minimum area of a connected "
+                "patch of local contrast when the background variation can be estimated."
             ),
             "closing_radius": (
                 "Try zero when a dark gap between neighboring fibers disappears from the "
@@ -248,12 +269,13 @@ class IdentifyFibers(Module):
                 "possibly noise. Decreasing it excludes them. It affects FFT only."
             ),
             "fft_plot_name": (
-                "Name the whole-image orientation-distribution plot. Save it with SaveImages. "
+                "Name the orientation plot. The plugin draws it on first use, including SaveImages. "
                 "This name is retained in pipeline settings for compatibility."
             ),
             "fft_report_name": (
                 "Name the whole-image report containing the input, spectrum and orientation "
-                "plots. Save it with SaveImages. Even in Within objects mode, this report "
+                "plots. It is drawn on demand unless keeping the input and spectrum would exceed "
+                "64 MiB. In Within objects mode it "
                 "represents the whole image."
             ),
             "show_advanced": (
@@ -299,21 +321,37 @@ class IdentifyFibers(Module):
             result.append(self.threshold_percentile)
         elif self.threshold_method.value == "CellProfiler binary image":
             result.append(self.binary_image)
-        if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis"):
+        elif self.threshold_method.value == PROBABILITY:
+            result += [self.probability_image, self.probability_cutoff]
+        if self.threshold_method.value in self._automatic_methods:
             result.append(self.threshold_correction)
         result += [self.minimum_length, self.use_fft]
         if self.use_fft.value:
             result.append(self.fft_report_name)
         result.append(self.show_advanced)
         if self.show_advanced.value:
-            result += [self.enhanced_image, self.skeleton_image, self.uncovered_image, self.num_scales, self.boundary_direction_weight]
-            if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis"):
+            result += [self.enhanced_image, self.skeleton_image, self.uncovered_image]
+            if self.threshold_method.value != "Oriented tracks":
+                result.append(self.num_scales)
+            result.append(self.boundary_direction_weight)
+            if self.threshold_method.value in self._automatic_methods:
                 result += [self.threshold_lower, self.threshold_upper]
             if self.use_fft.value:
                 result += [self.fft_low, self.fft_high, self.fft_plot_name]
-            result += [self.minimum_area, self.closing_radius]
+            result.append(self.minimum_area)
+            if self.threshold_method.value not in (PROBABILITY, "Oriented tracks"):
+                result.append(self.closing_radius)
             result += [self.crossing_max_angle, self.tangent_points, self.neighbor_radius]
         return result
+
+    def _instance_suffix(self, pipeline):
+        """Keep legacy first-instance columns stable when appending or disabling modules."""
+        if pipeline is not None and any(
+            m.module_name == self.module_name and m.module_num < self.module_num
+            for m in pipeline.modules(exclude_disabled=False)
+        ):
+            return "_" + self.output_objects.value
+        return ""
 
     def run(self, workspace):
         input_image = workspace.image_set.get_image(self.input_image.value, must_be_grayscale=True)
@@ -328,18 +366,19 @@ class IdentifyFibers(Module):
             min_width=self.min_width.value,
             max_width=self.max_width.value,
             num_scales=self.num_scales.value,
-            threshold_method=self.threshold_method.value.lower() if self.threshold_method.value != "CellProfiler binary image" else "otsu",
-            threshold_value=self.threshold_value.value,
-            threshold_percentile=self.threshold_percentile.value,
-            threshold_correction=self.threshold_correction.value if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis") else 1.0,
-            threshold_lower=self.threshold_lower.value if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis") else 0.0,
-            threshold_upper=self.threshold_upper.value if self.threshold_method.value in ("Otsu", "Li", "Directional hysteresis", "Ridge hysteresis") else 1.0,
+            threshold_method=self.threshold_method.value.lower() if self.threshold_method.value not in ("CellProfiler binary image", PROBABILITY) else "otsu",
+            threshold_value=self.threshold_value.value if self.threshold_method.value == "Manual" else FiberSettings.threshold_value,
+            threshold_percentile=self.threshold_percentile.value if self.threshold_method.value == "Percentile" else FiberSettings.threshold_percentile,
+            threshold_correction=self.threshold_correction.value if self.threshold_method.value in self._automatic_methods else 1.0,
+            threshold_lower=self.threshold_lower.value if self.threshold_method.value in self._automatic_methods else 0.0,
+            threshold_upper=self.threshold_upper.value if self.threshold_method.value in self._automatic_methods else 1.0,
             minimum_length=self.minimum_length.value,
             boundary_direction_weight=self.boundary_direction_weight.value,
             minimum_area=self.minimum_area.value,
-            closing_radius=self.closing_radius.value,
+            closing_radius=0 if self.threshold_method.value in (PROBABILITY, "Oriented tracks") else self.closing_radius.value,
             crossing_max_angle=self.crossing_max_angle.value,
             tangent_points=self.tangent_points.value,
+            **self._planar_options(),
         )
         if self.use_fft.value and not 0 <= self.fft_low.value < self.fft_high.value <= 0.5:
             raise ValueError("FFT frequencies must satisfy 0 <= minimum < maximum <= 0.5.")
@@ -351,33 +390,43 @@ class IdentifyFibers(Module):
                 raise ValueError("The binary image must match the 2D input dimensions.")
             # Closing may fill gaps in the segmentation but must respect
             # pixels excluded by the binary image's own CellProfiler mask.
-            analysis_mask = analysis_mask & thresholded.mask
+            domain = thresholded.mask
+            if domain.shape != thresholded.pixel_data.shape or analysis_mask.shape != domain.shape:
+                raise ValueError("Both input masks must match the 2D input dimensions.")
+            analysis_mask = analysis_mask & domain
             binary = thresholded.pixel_data
+        elif self.threshold_method.value == PROBABILITY:
+            binary, analysis_mask = external_foreground(self, workspace, input_image, analysis_mask)
         result = analyze_fibers(input_image.pixel_data, labels, analysis_mask, settings, segmentation_mask=binary)
         measure_neighbors(result.fibers, self.neighbor_radius.value)
         objects = Objects()
         objects.segmented = result.label_image
         objects.parent_image = input_image
         workspace.object_set.add_objects(objects, self.output_objects.value)
-        workspace.image_set.add(self.enhanced_image.value, Image(result.enhanced, parent_image=input_image))
-        workspace.image_set.add(self.skeleton_image.value, Image(result.skeleton, parent_image=input_image))
+        output_mask = {"mask": analysis_mask} if self.threshold_method.value == PROBABILITY else {}
+        workspace.image_set.add(self.enhanced_image.value, Image(result.enhanced, parent_image=input_image, **output_mask))
+        workspace.image_set.add(self.skeleton_image.value, Image(result.skeleton, parent_image=input_image, **output_mask))
         workspace.image_set.add(self.uncovered_image.value,
-                                Image(result.uncovered_skeleton, parent_image=input_image))
-        self._add_measurements(workspace, result)
+                                Image(result.uncovered_skeleton, parent_image=input_image, **output_mask))
+        suffix = self._instance_suffix(workspace.pipeline)
+        self._add_measurements(workspace, result, suffix)
+        if hasattr(self, "probability_image"):
+            from . import options11
+            options11.record(self, workspace, result, analysis_mask, labels, None,
+                             settings=settings, signal=input_image.pixel_data)
         if self.use_fft.value:
             input_data = input_image.pixel_data
             mask = input_image.mask
             kwargs = {"low_frequency": self.fft_low.value, "high_frequency": self.fft_high.value}
             power = _spectrum(input_data, mask)
             angle, alignment, distribution = _power_orientation(power, return_distribution=True, **kwargs)
-            fft_plot = distribution_image(distribution, angle, alignment)
-            workspace.image_set.add(self.fft_plot_name.value, Image(fft_plot))
-            fft_report = report_image(input_data, mask, distribution, angle, alignment,
-                                      self.fft_low.value, self.fft_high.value, power=power)
+            fft_plot, fft_report = charts(input_data, distribution, angle, alignment,
+                                          self.fft_low.value, self.fft_high.value, power)
+            workspace.image_set.add(self.fft_plot_name.value, fft_plot)
+            workspace.image_set.add(self.fft_report_name.value, fft_report)
             del power
-            workspace.image_set.add(self.fft_report_name.value, Image(fft_report))
-            workspace.measurements.add_image_measurement("FiberFFT_Orientation", angle)
-            workspace.measurements.add_image_measurement("FiberFFT_Alignment", alignment)
+            workspace.measurements.add_image_measurement("FiberFFT_Orientation" + suffix, angle)
+            workspace.measurements.add_image_measurement("FiberFFT_Alignment" + suffix, alignment)
             if labels is not None:
                 count = workspace.object_set.get_objects(self.input_objects.value).count
                 values = [(np.nan, np.nan)] * count
@@ -386,11 +435,18 @@ class IdentifyFibers(Module):
                         input_data[box], mask[box] & (labels[box] == index), **kwargs
                     )
                 for i, feature in enumerate(("Orientation", "Alignment")):
-                    workspace.measurements.add_measurement(self.input_objects.value, "FiberFFT_" + feature,
+                    workspace.measurements.add_measurement(self.input_objects.value, "FiberFFT_" + feature + suffix,
                                                           np.asarray([v[i] for v in values], dtype=float))
         if self.show_window:
             workspace.display_data.input_image = input_image.pixel_data
             workspace.display_data.enhanced = result.enhanced
+            workspace.display_data.enhancement_title = (
+                "Peak directional response" if self.threshold_method.value == "Oriented tracks"
+                else "Sato + local coherence" if self.threshold_method.value == "Coherence hysteresis"
+                else "Sato (transverse support)" if self.threshold_method.value == "Ridge + transverse support"
+                else "Sato enhancement (contact check)" if self.threshold_method.value == "Ridge + contact check"
+                else "Sato enhancement"
+            )
             workspace.display_data.skeleton = result.skeleton
             workspace.display_data.fiber_labels = result.label_image
             workspace.display_data.fiber_overlay = label_overlay(
@@ -400,6 +456,9 @@ class IdentifyFibers(Module):
             workspace.display_data.centerline_overlay = label_overlay(paths, image=input_image.pixel_data)
             workspace.display_data.fiber_count = len(result.fibers)
             workspace.display_data.coverage_percent = result.coverage_percent
+            workspace.display_data.assigned_contrast = result.assigned_contrast_percent
+            workspace.display_data.junction_paths = sum(
+                (f.component_path_count > 1 or bool(f.ridge_pair_warning)) for f in result.fibers)
             workspace.display_data.boundary_direction_weight = self.boundary_direction_weight.value
             workspace.display_data.resolved_shared_tails = result.resolved_shared_tails
             workspace.display_data.resolved_shared_segments = result.resolved_shared_segments
@@ -458,15 +517,22 @@ class IdentifyFibers(Module):
             ["Axial alignment coefficient", formatted(alignment), "0–1"],
         ]
 
+    def _planar_options(self):
+        # The legacy planar adapter has no revision-17 switches.
+        return {}
+
     def _make_setting_rows(self):
+        options = self._planar_options()
+        active = [label for k, label in (("refine_junctions", "junctions"), ("bridge_gaps", "gaps"),
+                                         ("protect_valleys", "valleys")) if k in options]
         return [
             ["Analysis region", self.analysis_mode.value],
             ["Expected width", f"{self.min_width.value:g}–{self.max_width.value:g} px"],
-            ["Threshold", self.threshold_method.value],
+            ["Threshold", (f"Probability ≥ {self.probability_cutoff.value:g}" if self.threshold_method.value == PROBABILITY else self.threshold_method.value)],
             ["Minimum length", f"{self.minimum_length.value:g} px"],
-            ["Method", "Sato + FIRE-inspired"],
+            ["Method", "Oriented tracks" if self.threshold_method.value == "Oriented tracks" else "Sato + FIRE-inspired"],
             ["Maximum deflection", f"{self.crossing_max_angle.value:g}°"],
-        ]
+        ] + ([["Extra checks", ", ".join(active)]] if active else [])
 
     def _summary_measurements(self, fibers):
         def values(attribute):
@@ -480,6 +546,7 @@ class IdentifyFibers(Module):
         lengths = values("length")
         paths = values("centerline_length")
         widths = values("width_mean")
+        maxima = values("width_maximum")
         orientations = values("orientation")
         angle_mean, angle_sd, alignment = self._axial_orientation_statistics(orientations)
         return {
@@ -493,7 +560,7 @@ class IdentifyFibers(Module):
             "StdCenterlineLength": float(np.std(paths)) if paths.size else float("nan"),
             "MeanWidth": float(np.mean(widths)) if widths.size else float("nan"),
             "MedianWidth": float(np.median(widths)) if widths.size else float("nan"),
-            "MaximumWidth": float(np.max(values("width_maximum"))) if fibers else float("nan"),
+            "MaximumWidth": float(np.max(maxima)) if maxima.size else float("nan"),
             "MeanOrientation": angle_mean,
             "OrientationSD": angle_sd,
             "AlignmentCoefficient": alignment,
@@ -513,7 +580,8 @@ class IdentifyFibers(Module):
         original_axes = figure.subplot_imshow_grayscale(
             0, 0, data.input_image, title="Input fiber image")
         figure.subplot_imshow_grayscale(
-            1, 0, data.enhanced, title="Sato enhancement", sharexy=original_axes)
+            1, 0, data.enhanced, title=getattr(data, "enhancement_title", "Sato enhancement"),
+            sharexy=original_axes)
         figure.subplot_imshow_color(
             2, 0, data.fiber_overlay, title=f"Fiber regions (n={data.fiber_count})",
             sharexy=original_axes)
@@ -547,8 +615,11 @@ class IdentifyFibers(Module):
                 if col == 1:
                     cell.get_text().set_ha("right")
         coverage = getattr(data, "coverage_percent", float("nan"))
-        ax.text(.01, .12, f"Geometric coverage (2 px): {coverage:.1f}%\n"
-                f"Boundary direction guidance: {getattr(data, 'boundary_direction_weight', 1.):g}\n"
+        contrast = getattr(data, "assigned_contrast", float("nan"))
+        text = f"{contrast:.1f}%" if np.isfinite(contrast) else "n/a"
+        coverage_text = f"{coverage:.1f}%" if np.isfinite(coverage) else "n/a"
+        ax.text(.01, .20, f"Geometric coverage (2 px): {coverage_text}\n"
+                f"Assigned contrast: {text}   Review: {getattr(data, 'junction_paths', 0)} paths\n"
                 f"Shared traces resolved (tails / segments): "
                 f"{getattr(data, 'resolved_shared_tails', 0)} / {getattr(data, 'resolved_shared_segments', 0)}",
                 transform=ax.transAxes, fontsize=8, color="0.35", va="top")
@@ -562,7 +633,7 @@ class IdentifyFibers(Module):
                 ax.text(0, .9 - .12 * index, f"{key}: {value}", transform=ax.transAxes, fontsize=9)
 
 
-    def _add_measurements(self, workspace, result):
+    def _add_measurements(self, workspace, result, suffix):
         measurements = workspace.measurements
         name = self.output_objects.value
         attrs = {
@@ -575,20 +646,33 @@ class IdentifyFibers(Module):
             "CenterY": "center_y", "CenterX": "center_x", "StartY": "start_y",
             "StartX": "start_x", "EndY": "end_y", "EndX": "end_x",
             "NearestCentroidDistance": "nearest_distance", "NeighborAlignment": "neighbor_alignment", "Isolated": "isolated",
+            "ComponentPathCount": "component_path_count",
+            "TouchesAnalysisEdge": "touches_analysis_edge",
+            "RidgePairWarning": "ridge_pair_warning",
         }
+        if self.threshold_method.value == "Coherence hysteresis":
+            attrs["FlankSupportFraction"] = "flank_support_fraction"
+        if self.threshold_method.value in self._contact_methods:
+            attrs["ContactRefined"] = "contact_refined"
+            attrs["SharedCenterlineFraction"] = "shared_centerline_fraction"
+        attrs.update(self._extra_planar_attributes())
         for feature, attr in attrs.items():
-            measurements.add_measurement(name, f"Fiber_{feature}", np.asarray([getattr(f, attr) for f in result.fibers]))
+            dtype = int if feature in self.INTEGER_FEATURES else float
+            measurements.add_measurement(name, f"Fiber_{feature}", np.asarray(
+                [getattr(f, attr) for f in result.fibers], dtype=dtype))
         measurements.add_measurement(name, "Number_Object_Number", np.arange(1, len(result.fibers) + 1))
         measurements.add_measurement(name, "Location_Center_X", np.asarray([f.center_x for f in result.fibers]))
         measurements.add_measurement(name, "Location_Center_Y", np.asarray([f.center_y for f in result.fibers]))
         measurements.add_image_measurement(f"Count_{name}", len(result.fibers))
         qc_values = (result.coverage_percent, result.reference_skeleton_pixels,
-                     int(result.uncovered_skeleton.sum()), 2., self.boundary_direction_weight.value, result.resolved_shared_tails, result.resolved_shared_segments)
+                     int(result.uncovered_skeleton.sum()), 2., self.boundary_direction_weight.value, result.resolved_shared_tails, result.resolved_shared_segments,
+                     result.assigned_contrast_percent)
         for feature, value in zip(self.QC_FEATURES, qc_values):
-            measurements.add_image_measurement("FiberQC_" + feature, value)
+            cast = int if feature in self.INTEGER_FEATURES else float
+            measurements.add_image_measurement("FiberQC_" + feature + suffix, cast(value))
         image_summary = self._summary_measurements(result.fibers)
         for feature, value in image_summary.items():
-            measurements.add_image_measurement(f"FiberSummary_{feature}", value)
+            measurements.add_image_measurement(f"FiberSummary_{feature}{suffix}", value)
         if self.analysis_mode.value == self.MODE_OBJECTS:
             parent_name = self.input_objects.value
             parents = np.asarray([f.parent_object for f in result.fibers], dtype=int)
@@ -603,32 +687,57 @@ class IdentifyFibers(Module):
             for feature in self.SUMMARY_FEATURES:
                 measurements.add_measurement(
                     parent_name,
-                    f"FiberSummary_{feature}",
+                    f"FiberSummary_{feature}{suffix}",
                     np.asarray([summary[feature] for summary in parent_summaries], dtype=float),
                 )
 
+    def _extra_planar_attributes(self):
+        fields = {}
+        options = self._planar_options()
+        if "refine_junctions" in options:
+            fields["JunctionRefined"] = "junction_refined"
+        if "protect_valleys" in options:
+            fields["ValleyRefined"] = "valley_refined"
+            fields["AssignedWidthMean"] = "assigned_width_mean"
+        if "bridge_gaps" in options:
+            fields["InferredLength"] = "inferred_length"
+            fields["ObservedLength"] = "observed_length"
+        return fields
+
+    def _planar_features(self):
+        features = self.FEATURES
+        if self.threshold_method.value in self._contact_methods:
+            features += ("ContactRefined", "SharedCenterlineFraction")
+        if self.threshold_method.value == "Coherence hysteresis":
+            features += ("FlankSupportFraction",)
+        return features + tuple(self._extra_planar_attributes())
+
     def get_measurement_columns(self, pipeline):
         name = self.output_objects.value
-        columns = [(name, f"Fiber_{f}", COLTYPE_FLOAT) for f in self.FEATURES]
+        suffix = self._instance_suffix(pipeline)
+        columns = [(name, f"Fiber_{f}", COLTYPE_INTEGER if f in self.INTEGER_FEATURES else COLTYPE_FLOAT)
+                   for f in self._planar_features()]
         columns += [
             (name, "Number_Object_Number", COLTYPE_INTEGER),
             (name, "Location_Center_X", COLTYPE_FLOAT),
             (name, "Location_Center_Y", COLTYPE_FLOAT),
             ("Image", f"Count_{name}", COLTYPE_INTEGER),
         ]
-        columns += [("Image", "FiberQC_" + feature, COLTYPE_FLOAT) for feature in self.QC_FEATURES]
-        columns += [("Image", f"FiberSummary_{feature}", COLTYPE_FLOAT) for feature in self.SUMMARY_FEATURES]
+        columns += [("Image", "FiberQC_" + feature + suffix,
+                     COLTYPE_INTEGER if feature in self.INTEGER_FEATURES else COLTYPE_FLOAT)
+                    for feature in self.QC_FEATURES]
+        columns += [("Image", f"FiberSummary_{feature}{suffix}", COLTYPE_FLOAT) for feature in self.SUMMARY_FEATURES]
         if self.use_fft.value:
-            columns += [("Image", "FiberFFT_" + feature, COLTYPE_FLOAT) for feature in ("Orientation", "Alignment")]
+            columns += [("Image", "FiberFFT_" + feature + suffix, COLTYPE_FLOAT) for feature in ("Orientation", "Alignment")]
         if self.analysis_mode.value == self.MODE_OBJECTS:
             columns += [
                 (name, f"Parent_{self.input_objects.value}", COLTYPE_INTEGER),
                 (self.input_objects.value, f"Children_{name}_Count", COLTYPE_INTEGER),
             ]
             if self.use_fft.value:
-                columns += [(self.input_objects.value, "FiberFFT_" + feature, COLTYPE_FLOAT) for feature in ("Orientation", "Alignment")]
+                columns += [(self.input_objects.value, "FiberFFT_" + feature + suffix, COLTYPE_FLOAT) for feature in ("Orientation", "Alignment")]
             columns += [
-                (self.input_objects.value, f"FiberSummary_{feature}", COLTYPE_FLOAT)
+                (self.input_objects.value, f"FiberSummary_{feature}{suffix}", COLTYPE_FLOAT)
                 for feature in self.SUMMARY_FEATURES
             ]
         return columns
@@ -690,25 +799,27 @@ class IdentifyFibers(Module):
         return []
 
     def get_measurements(self, pipeline, object_name, category):
+        suffix = self._instance_suffix(pipeline)
         if object_name == "Image" and category == "FiberQC":
-            return list(self.QC_FEATURES)
+            return [key + suffix for key in self.QC_FEATURES]
         if self.use_fft.value and category == "FiberFFT" and (object_name == "Image" or (self.analysis_mode.value == self.MODE_OBJECTS and object_name == self.input_objects.value)):
-            return ["Orientation", "Alignment"]
+            return ["Orientation" + suffix, "Alignment" + suffix]
         if object_name == self.output_objects.value and category == "Fiber":
-            return list(self.FEATURES)
+            return list(self._planar_features())
         if object_name == self.output_objects.value and category == "Number":
             return ["Object_Number"]
         if object_name == self.output_objects.value and category == "Location":
             return ["Center_X", "Center_Y"]
-        if object_name == self.output_objects.value and category == "Parent":
-            return [self.input_objects.value]
-        if object_name == self.input_objects.value and category == "Children":
-            return [f"{self.output_objects.value}_Count"]
+        if self.analysis_mode.value == self.MODE_OBJECTS:
+            if object_name == self.output_objects.value and category == "Parent":
+                return [self.input_objects.value]
+            if object_name == self.input_objects.value and category == "Children":
+                return [f"{self.output_objects.value}_Count"]
         if category == "FiberSummary" and (
             object_name == "Image"
             or (self.analysis_mode.value == self.MODE_OBJECTS and object_name == self.input_objects.value)
         ):
-            return list(self.SUMMARY_FEATURES)
+            return [key + suffix for key in self.SUMMARY_FEATURES]
         if object_name == "Image" and category == "Count":
             return [self.output_objects.value]
         return []

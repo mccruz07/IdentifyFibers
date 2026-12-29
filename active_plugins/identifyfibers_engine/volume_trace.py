@@ -4,11 +4,14 @@ from itertools import product
 from heapq import heappop, heappush
 import numpy as np
 from scipy import ndimage as ndi
-from skimage.graph import MCP_Geometric
+from scipy.spatial import cKDTree
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 from skimage.morphology import skeletonize
 
 from . import shallow
-from .volume_geometry import OFFSETS
+from .geodesic import double_sweep
+from .volume_geometry import OFFSETS, component_distance
 
 
 # Each undirected edge is tested only in its lexicographically positive
@@ -78,6 +81,168 @@ def _connector(a, b, zone, graph, spacing):
                 previous[q] = p
                 heappush(queue, (value, q))
     raise RuntimeError("Disconnected junction")
+
+
+class _Junction:
+    """Reuse a sparse physical graph for a large connected junction.
+
+    Compute distances in compiled code but recover paths using the original
+    heap ordering. Among equally short incoming edges, the first settled
+    predecessor has the smallest (distance, lexicographic voxel) pair.
+    """
+    def __init__(self, zone, graph, spacing, queries, evidence=None):
+        self.original = (zone, graph, spacing)
+        self.nodes = sorted(zone)
+        self.index = {p: i for i, p in enumerate(self.nodes)}
+        steps = {d: np.linalg.norm(np.asarray(d) * spacing) for d in OFFSETS}
+        indices, data, indptr = [], [], [0]
+        for p in self.nodes:
+            z, y, x = p
+            for q in graph[p] & zone:
+                indices.append(self.index[q])
+                data.append(steps[q[0] - z, q[1] - y, q[2] - x])
+            indptr.append(len(data))
+        n = len(self.nodes)
+        self.adj = csr_matrix((data, indices, indptr), shape=(n, n))
+        self.landmarks = self.adjusted = None
+        # Precompute only when many paths will reuse the same large zone.
+        # Limit all indices to 16 MiB and each to sqrt(queries) searches.
+        cost_per_point = 16 if evidence is not None else 8
+        k = min(int(np.sqrt(queries)), (16 * 1024**2) // (len(graph) * cost_per_point))
+        if n >= 1024 and k >= 4 and self.adj.data.min() > np.finfo(float).tiny:
+            self.landmarks = np.empty((k, n))
+            nearest = np.full(n, np.inf)
+            if evidence is not None:
+                contrast, floor = evidence
+                samples = contrast[tuple(np.asarray(self.nodes).T)].astype(float)
+                self.risk = np.where(samples < floor, 1, -1)
+                # Largest possible h keeping every adjusted edge positive.
+                self.penalty = np.nextafter(self.adj.data.min(), 0.)
+                self.adjusted = np.empty_like(self.landmarks)
+                adj = self.adj.copy()
+                adj.data += (self.penalty * .5) * (
+                    self.risk[adj.indices] + np.repeat(self.risk, np.diff(adj.indptr)))
+            for i, row in enumerate(self.landmarks):
+                anchor = int(nearest.argmax())
+                row[:] = dijkstra(self.adj, indices=anchor)
+                if self.adjusted is not None:
+                    self.adjusted[i] = dijkstra(adj, indices=anchor)
+                np.minimum(nearest, row, out=nearest)
+            # At most n additions per simple path. Enlarge the corridor
+            # for rounding in two upper and four lower distance terms.
+            self.slack = 16 * n * np.finfo(float).eps * self.landmarks.max()
+
+    def deficit(self, a, b):
+        """Lower bound on weak minus strong samples inside the connector.
+
+        Modified step cost = original length + h times the mean node
+        penalty (+1 weak, -1 strong). Summed along the original shortest
+        route, the adjusted cost is at least its landmark lower bound.
+        The original cost is at most its landmark upper bound. Subtract
+        and account for both endpoints at half weight. Round down to
+        leave the exact median test in control of ambiguous chains.
+        """
+        i, j = self.index[a], self.index[b]
+        low = np.max(np.abs(self.adjusted[:, i] - self.adjusted[:, j]))
+        high = np.min(self.landmarks[:, i] + self.landmarks[:, j])
+        delta = (low - high - 4 * self.slack) / self.penalty
+        return np.floor(delta - 0.5 * (self.risk[i] + self.risk[j]))
+
+    def _distances(self, a, b):
+        """Use triangle inequalities to skip only provably longer routes.
+
+        Any detour via a landmark bounds the path length from above. For
+        every voxel p on an optimal path, |d(L,a)-d(L,p)| <= d(a,p),
+        and likewise for b. Their sum cannot exceed that upper bound.
+        All shortest paths, including all ties, remain in the corridor.
+        """
+        adj, landmarks = self.adj, self.landmarks
+        if landmarks is None:
+            return dijkstra(adj, indices=a)
+        upper = (landmarks[:, a] + landmarks[:, b]).min() + self.slack
+        # First, widely separated landmarks suffice to get lower bounds.
+        marks = landmarks[:8]
+        lower = np.max(np.abs(marks - marks[:, a, None]), axis=0)
+        lower += np.max(np.abs(marks - marks[:, b, None]), axis=0)
+        weights = adj.data.copy()
+        weights[(lower > upper)[adj.indices]] = np.inf
+        sub = csr_matrix((weights, adj.indices, adj.indptr), shape=adj.shape)
+        return dijkstra(sub, indices=a, limit=upper)
+
+    def connect(self, a, b):
+        if a == b:
+            return [a]
+        source, node = self.index[a], self.index[b]
+        adj = self.adj
+        distance = self._distances(source, node)
+        path = [b]
+        while node != source:
+            target = distance[node]
+            if not np.isfinite(target):
+                return _connector(a, b, *self.original)
+            start, stop = adj.indptr[node:node+2]
+            best = (np.inf, None)
+            for j in range(start, stop):
+                p = adj.indices[j]
+                if distance[p] + adj.data[j] == target:
+                    best = min(best, (distance[p], p))
+            # Extreme spacings can round a positive step down to zero.
+            if best[0] >= target:
+                return _connector(a, b, *self.original)
+            node = best[1]
+            path.append(self.nodes[node])
+        return path[::-1]
+
+
+def _match_arms(vectors, angle_limit):
+    """Use a mutual-nearest-neighbor chain for greedy angle matching.
+
+    Each arm ranks viable links by (angle, lower arm ID, higher arm ID).
+    A mutually preferred edge must survive the globally sorted greedy
+    scan since no earlier edge can take either endpoint. From any free arm,
+    successive preferences therefore descend until they are mutual.
+    Remove that pair, then recompute the preference of the previous arm.
+    Each arm enters the chain at most once, using only linear storage.
+    """
+    arms = sorted(vectors)
+    n = len(arms)
+    if n < 2:
+        return
+    limit = angle_limit + 1e-8
+    # Use the batch dot product only to shortlist candidates. Include
+    # rounding error in three-term sums and cosine-angle round trips.
+    # Recalculate close competitors using the original scalar expression.
+    directions = np.asarray([vectors[a] for a in arms])
+    guard = 64 * np.finfo(np.result_type(directions.dtype, np.float32)).eps
+    floor = np.cos(np.deg2rad(limit)) - guard
+    edges = np.asarray([a[0] for a in arms])
+    active = np.isfinite(directions).all(axis=1)
+    for start in range(n):
+        if not active[start]:
+            continue
+        chain = [start]
+        while chain:
+            i = chain[-1]
+            scores = np.einsum("ij,j->i", directions, -directions[i])
+            scores[(edges == edges[i]) | ~active] = -np.inf
+            cutoff = max(floor, min(1., scores.max()) - guard)
+            best, target = np.inf, None
+            for j in np.flatnonzero(scores >= cutoff):
+                a, b = (arms[i], arms[j]) if i < j else (arms[j], arms[i])
+                dot = -vectors[a] @ vectors[b]
+                angle = np.degrees(np.arccos(np.clip(dot, -1, 1)))
+                if angle <= limit and angle < best:
+                    best, target = angle, j
+                    if not angle:
+                        break
+            if target is None:
+                active[chain.pop()] = False
+            elif len(chain) > 1 and target == chain[-2]:
+                active[i] = active[target] = False
+                del chain[-2:]
+                yield tuple(sorted((arms[i], arms[target])))
+            else:
+                chain.append(target)
 
 
 def _supported_chord(a, b, mask, spacing):
@@ -361,7 +526,7 @@ def _split_crossings(branches, arms, zone_of, spacing, angle_limit, reach, mask)
     return used, bypass
 
 
-def _ordered_paths(graph, spacing, angle_limit, tangent_range, mask=None):
+def _ordered_paths(graph, spacing, angle_limit, tangent_range, mask=None, evidence=None):
     # Collapse a cluster of adjacent junction voxels to one decision.
     zones = _components((p for p, v in graph.items() if len(v) > 2), graph)
     zone_of = {p: i for i, z in enumerate(zones) for p in z}
@@ -402,33 +567,28 @@ def _ordered_paths(graph, spacing, angle_limit, tangent_range, mask=None):
         vectors = {}
         for edge, side in ends:
             path = branches[edge][::-1] if side else branches[edge]
-            xyz = np.asarray(path) * spacing
-            arc = np.cumsum(np.linalg.norm(np.diff(xyz, axis=0), axis=1))
+            # Difference integer coordinates before calibration. Subtracting
+            # scaled absolute positions breaks tied deflections at a symmetric
+            # junction when the voxel size changes by a single ULP.
+            voxels = np.asarray(path)
+            steps = np.diff(voxels, axis=0) * spacing
+            arc = np.cumsum(np.linalg.norm(steps, axis=1))
             j = min(np.searchsorted(arc, tangent_range) + 1, len(path) - 1)
             # The first voxel after a broad junction can be a diagonal shortcut.
             # Estimate the continuation along the arm beyond that voxel.
             base = 1 if j >= 3 else 0
-            v = xyz[j] - xyz[base]
+            v = (voxels[j] - voxels[base]) * spacing
             if np.linalg.norm(v) > 0:
                 vectors[edge, side] = v / np.linalg.norm(v)
-        options = []
-        for a in sorted(vectors):
-            for b in sorted(vectors):
-                if a >= b or a[0] == b[0]:
-                    continue
-                angle = np.degrees(np.arccos(np.clip(-vectors[a] @ vectors[b], -1, 1)))
-                if angle <= angle_limit + 1e-8:
-                    options.append((angle, a, b))
-        for _, a, b in sorted(options):
-            if a in links or b in links:
-                continue
+        for a, b in _match_arms(vectors, angle_limit):
             links[a], links[b] = (b, zone), (a, zone)
+    routes = {}
     starts = [(i, s) for i in range(len(branches)) for s in (0, 1)]
     for start in sorted(starts, key=lambda k: (k in links or k in crosses, k)):
         edge, side = start
         if edge in visited:
             continue
-        result = []
+        result, deferred = [], []
         while edge not in visited:
             visited.add(edge)
             segment = branches[edge][::-1] if side else branches[edge]
@@ -443,7 +603,35 @@ def _ordered_paths(graph, spacing, angle_limit, tangent_range, mask=None):
                 break
             (edge, side), zone = link
             next_anchor = branches[edge][-1 if side else 0]
-            result.extend(_connector(result[-1], next_anchor, zone, graph, spacing)[1:])
+            if len(zone) >= 128:
+                # A large zone may require thousands of shortest paths.
+                key = zone_of[next_anchor]
+                if key not in routes:
+                    routes[key] = _Junction(zone, graph, spacing, len(arms[key]) // 2, evidence)
+                route = routes[key]
+                if route.adjusted is not None and result[-1] != next_anchor:
+                    deferred.append((len(result), route))
+                    result.append(next_anchor)
+                    continue
+                connector = route.connect(result[-1], next_anchor)
+            else:
+                connector = _connector(result[-1], next_anchor, zone, graph, spacing)
+            result.extend(connector[1:])
+        if deferred:
+            contrast, floor = evidence
+            scores = contrast[tuple(np.asarray(result).T)].astype(float)
+            deficit = 2 * np.count_nonzero(scores < floor) - len(scores)
+            deficit += sum(route.deficit(result[i-1], result[i]) for i, route in deferred)
+            if deficit > 0:
+                # A majority of weak samples rules out a passing median.
+                yield None
+                continue
+            filled, last = [], 0
+            for i, route in deferred:
+                filled.extend(result[last:i])
+                filled.extend(route.connect(result[i-1], result[i])[1:-1])
+                last = i
+            result = filled + result[last:]
         if len(result) > 1:
             yield np.asarray(result, dtype=int)
 
@@ -452,16 +640,10 @@ def _fallback(mask, distance, spacing):
     """A center-favoring geodesic diameter when thinning erases an entire tube."""
     cost = np.full(mask.shape, np.inf)
     cost[mask] = 1 / np.maximum(distance[mask], 0.5 * min(spacing))
-    mcp = MCP_Geometric(cost, sampling=tuple(spacing))
     seed = np.unravel_index(np.argmax(distance), mask.shape)
     ridge = mask & (distance == ndi.maximum_filter(distance, size=3))
     targets = ridge if ridge.sum() > 1 else mask
-    for _ in range(2):
-        costs, _ = mcp.find_costs([seed])
-        seed = np.unravel_index(
-            np.argmax(np.where(targets & np.isfinite(costs), costs, -1)), mask.shape
-        )
-    return np.asarray(mcp.traceback(seed), dtype=int)
+    return double_sweep(cost, seed, targets, spacing)
 
 
 def _skeletonize_volume(mask):
@@ -474,13 +656,20 @@ def _skeletonize_volume(mask):
     return skeletonize(binary, method="lee").astype(bool, copy=False)
 
 
-def traces(mask, distance, spacing, angle_limit, tangent_range):
+def traces(mask, distance, spacing, angle_limit, tangent_range, evidence=None):
+    """Trace a component, optionally ruling out provably weak median paths.
+
+    Only supply evidence if the caller filters paths by that contrast and
+    threshold before any operation dependent on how many traces exist.
+    """
     # Preserve digital lines that already have no filled voxel faces.
     # In particular, Lee thinning can displace the meeting point of a thin T.
     has_face = False
     for a, b in ((0, 1), (0, 2), (1, 2)):
-        grid = np.moveaxis(mask, (a, b), (0, 1))
-        if np.any(grid[:-1, :-1] & grid[1:, :-1] & grid[:-1, 1:] & grid[1:, 1:]):
+        if mask.shape[a] < 2 or mask.shape[b] < 2:
+            continue
+        grid = mask.transpose(a, b, 3-a-b)
+        if (grid[:-1, :-1] & grid[1:, :-1] & grid[:-1, 1:] & grid[1:, 1:]).any():
             has_face = True
             break
     if has_face and max(mask.shape) > 3:
@@ -489,7 +678,7 @@ def traces(mask, distance, spacing, angle_limit, tangent_range):
             return pair, False
     sk = _skeletonize_volume(mask) if has_face else mask
     graph = _graph(np.argwhere(sk))
-    paths = list(_ordered_paths(graph, spacing, angle_limit, tangent_range, mask))
+    paths = list(_ordered_paths(graph, spacing, angle_limit, tangent_range, mask, evidence))
     if not paths and mask.sum() > 1:
         # Thinning can erase an even-width tube. A sheet or compact blob
         # also has a geodesic diameter, but it gives no unique longitudinal axis.
@@ -497,7 +686,75 @@ def traces(mask, distance, spacing, angle_limit, tangent_range):
         xyz -= xyz.mean(axis=0)
         eigen = np.linalg.eigvalsh(xyz.T @ xyz)
         if eigen[-1] >= 4 * eigen[-2] and eigen[-1] > 0:
+            if distance is None:
+                distance = component_distance(mask, spacing)
             path = _fallback(mask, distance, spacing)
             if len(path) > 1:
                 return [path], True
-    return paths, False
+    # A rejected path still proves that thinning produced a trajectory.
+    # Discard its placeholder only after the erosion fallback decision.
+    return [p for p in paths if p is not None], False
+
+
+def _open_chain(graph):
+    return (sum(len(v) == 1 for v in graph.values()) == 2 and
+            all(len(v) in (1, 2) for v in graph.values()))
+
+
+def covered_return(mask, path, spacing, cfg):
+    """Recover truncated returning arms only when the new chain covers the mask.
+
+    Return a replacement or None. Called only for one non-fallback skeleton
+    trace. The physical geometry, measured voxels and foreground stay fixed.
+    """
+    if len(path) < 3 or np.array_equal(path[0], path[-1]):
+        return
+    xyz = path * spacing
+    centered = xyz - xyz.mean(0)
+    axis = np.linalg.eigh(centered.T @ centered)[1][:, -1]
+    t = centered @ axis
+    # Both ends of a return occupy the same half of its principal direction.
+    if t[0] * t[-1] <= 0 or np.ptp(t) < cfg.min_length:
+        return
+
+    points = np.argwhere(mask) * spacing
+    radius = cfg.width_max / 2
+
+    def uncovered(curve):
+        nearest = cKDTree(curve).query(points)[1]
+        offset = np.maximum(np.abs(points - curve[nearest]) - spacing / 2, 0.)
+        return nearest[(offset * offset).sum(axis=1) > radius**2]
+
+    # Try the other in-plane scan order only if a tip leaves measured
+    # foreground beyond the physical radius, ignoring mere side roughness.
+    outside = uncovered(xyz)
+    if not np.any((outside == 0) | (outside == len(path)-1)):
+        return
+    original = _graph(np.argwhere(_skeletonize_volume(mask)))
+    if len(original) != len(path) or not _open_chain(original):
+        return
+
+    def orientations():
+        # The diagonal of a square is unchanged by transposition.
+        yield _skeletonize_volume(mask.swapaxes(1, 2)).swapaxes(1, 2)
+        mirror = mask[:, :, ::-1]
+        yield _skeletonize_volume(mirror)[:, :, ::-1]
+        yield _skeletonize_volume(mirror.swapaxes(1, 2)).swapaxes(1, 2)[:, :, ::-1]
+
+    for alternative in orientations():
+        graph = _graph(np.argwhere(alternative))
+        if not _open_chain(graph):
+            continue
+        chain = next(_ordered_paths(graph, spacing, cfg.max_angle, cfg.width_max), None)
+        if chain is None or len(chain) != len(graph):
+            continue
+        # The old chain must occur in the same order within its 26-neighborhood.
+        curve = chain * spacing
+        nearest = cKDTree(curve).query(xyz)[1]
+        if np.any(np.abs(chain[nearest] - path) > 1):
+            continue
+        steps = np.diff(nearest)
+        if not (np.all(steps >= 0) or np.all(steps <= 0)):
+            continue
+        if not len(uncovered(curve)):
+            return chain

@@ -10,6 +10,7 @@ from itertools import product
 import numpy as np
 from scipy import ndimage as ndi
 from .path_identity import has_valley
+from . import crossing
 
 
 def _tips(mask, signal, columns, width):
@@ -110,7 +111,7 @@ def _cross(mask, signal, cfg):
     return [np.column_stack([rows,x]) for rows in y]
 
 
-def recover(paths, labels, signal, cfg):
+def recover(paths, labels, signal, cfg, *, ridge_signal=None):
     """Keep accepted complex networks unchanged. Test only isolated trunks."""
     groups = defaultdict(list)
     for i,path in enumerate(paths):
@@ -125,6 +126,17 @@ def recover(paths, labels, signal, cfg):
         span=max(s.stop-s.start for s in box)
         if span < minimum or min(s.stop-s.start for s in box)<3:
             continue
+        if ridge_signal is not None and len(idx)<=4:
+            origin = np.array([s.start for s in box])
+            pair = crossing.split(
+                labels[box] == key, ridge_signal[box], np.ones(2), cfg.max_width,
+                minimum, cfg.crossing_max_angle, [paths[i]-origin for i in idx],
+                dark=cfg.polarity=="dark")
+            if pair is not None:
+                for i in idx:
+                    changed[i]=[]
+                changed[idx[0]]=[p+origin for p in pair]
+                continue
         if len(idx) > 1:
             axis = np.argmax([s.stop-s.start for s in box])
             projected = [paths[i][:, axis] for i in idx]

@@ -7,6 +7,7 @@ checks on each proposed path, after excluding preexisting accepted routes.
 import numpy as np
 from scipy import ndimage as ndi
 
+from .volume_geometry import gaussian_volume
 from .volume_ridges import _CONNECTED, acceptable, supported_path
 # Preserve the original import paths for the optical and angle audits.
 from .volume_ridges import (
@@ -52,7 +53,7 @@ def pooled_support(contrast, valid, floor, spacing, cfg, n):
     clipped = np.minimum(contrast, floor)
     if valid is not None:
         clipped[~valid] = 0.
-    ndi.gaussian_filter(clipped, extra, mode='constant', output=clipped)
+    gaussian_volume(clipped, extra, mode='constant', output=clipped)
     return clipped > sigma * np.sqrt(2 * np.log(resels))
 
 

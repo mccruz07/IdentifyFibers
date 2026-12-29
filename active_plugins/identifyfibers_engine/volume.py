@@ -6,18 +6,21 @@ from typing import Optional
 import numpy as np
 from scipy import ndimage as ndi
 from scipy.special import ndtri
-from skimage.filters import threshold_otsu
 
-from . import binary_contacts, volume_parallel
+from . import binary_contacts, volume_parallel, crossing, volume_tips
+from .testcache11 import reuse_sato
+from .thresholds import threshold_otsu
 from .depth_contact import crossed_cores, recover_depth
 from .volume_companion import beside
 from .volume_fade import _lateral, link_fades
-from .volume_geometry import _MIN_WAVE, _curve_metrics, assign, normalize
+from .volume_geometry import (
+    _MIN_WAVE, _curve_metrics, assign, component_distance, gaussian_volume, half_height_length, normalize,
+)
 from .volume_profile import extend
 from .volume_ridges import (
     _CONNECTED, acceptable, separate_contact, spatial_support, supported_path,
 )
-from .volume_trace import traces
+from .volume_trace import traces, covered_return
 
 
 @dataclass(frozen=True)
@@ -29,6 +32,8 @@ class Settings3D:
     max_angle: float = 35.0
     hysteresis: bool = False
     ridge_hysteresis: bool = False
+    continuity: bool = False
+    depth_correction: bool = False
 
 
 @dataclass
@@ -153,13 +158,32 @@ def _sato_block(smooth, crop, sigma, spacing, valid, out):
                 v = _derivative(first, j, [-0.5, 0, 0.5])[crop]
                 cross.append(v * sigma**2 / (spacing[i] * spacing[j]))
 
+    # Sparse backgrounds produce many all-zero Hessians. Their response
+    # is exactly zero; gather occupied samples before the double-precision
+    # curvature tests when this saves work.
+    selected = None
+    domain = valid
+    reference = out
+    if np.count_nonzero(smooth != 0) < smooth.size // 2:
+        keep = diag[0] != 0
+        for entry in diag[1:] + cross:
+            keep |= entry != 0
+        keep &= valid
+        selected = np.flatnonzero(keep)
+        if not len(selected):
+            return
+        diag = [x.ravel()[selected] for x in diag]
+        cross = [x.ravel()[selected] for x in cross]
+        domain = True
+        reference = out.ravel()[selected]
+
     a, b, c = [x.astype(float) for x in diag]
     d, e, f = [x.astype(float) for x in cross]
     size = np.abs(a)
     for x in (b, c, d, e, f):
         np.maximum(size, np.abs(x), out=size)
     margin = size * (64 * np.finfo(float).eps)
-    candidate = valid & (size > 0)
+    candidate = domain & (size > 0)
     # Interlacing: a positive definite leading 2x2 block rules out two
     # negative eigenvalues. A negative leading minor guarantees a positive
     # eigenvalue, so a negative determinant then means exactly one negative.
@@ -172,7 +196,11 @@ def _sato_block(smooth, crop, sigma, spacing, valid, out):
     minor_margin = 2 * size * margin
     candidate &= ~((a > margin) & (minor > minor_margin))
     det = c*minor + f*(2*d*e - a*f) - b*e*e
-    candidate &= ~((minor < -minor_margin) & (det < -8 * size * minor_margin))
+    # A positive diagonal also certifies a positive Rayleigh quotient.
+    # In either case a strictly negative determinant excludes a second
+    # negative eigenvalue. Leave the same rounding guard on the diagonal.
+    positive = (minor < -minor_margin) | (a > margin) | (b > margin) | (c > margin)
+    candidate &= ~(positive & (det < -8 * size * minor_margin))
     del minor, minor_margin, det
 
     # AM-GM gives sqrt(lambda1 * lambda2) <= (lambda3 - trace)/2
@@ -188,7 +216,7 @@ def _sato_block(smooth, crop, sigma, spacing, valid, out):
         # eigvalsh are cast from double precision to float32.
         upper = np.maximum(upper + margin, 0.) * (1 + np.finfo(np.float32).eps)
         upper = np.nextafter(upper.astype(np.float32), np.float32(np.inf))
-        candidate &= (np.sqrt(upper * upper) > out)
+        candidate &= (np.sqrt(upper * upper) > reference)
     if candidate.any():
         index = np.flatnonzero(candidate)
         h = np.empty((len(index), 3, 3), np.float32)
@@ -199,11 +227,13 @@ def _sato_block(smooth, crop, sigma, spacing, valid, out):
         eigen = _negative_pair(h)
         value = np.sqrt(np.maximum(-eigen[:, 0], 0) * np.maximum(-eigen[:, 1], 0))
         # Reuse the selected indices where the output has a flat view.
+        if selected is not None:
+            index = selected[index]
         if out.flags.c_contiguous:
             flat = out.ravel()
             flat[index] = np.maximum(flat[index], value)
         else:
-            out[candidate] = np.maximum(out[candidate], value)
+            out.flat[index] = np.maximum(out.flat[index], value)
 
 
 def tubeness(image, valid, spacing, settings):
@@ -214,8 +244,13 @@ def tubeness(image, valid, spacing, settings):
         return out
     nz, ny, nx = image.shape
     block = max(1, _SMOOTH_VOXELS // (ny * nx))
-    depth = max(1, _HESSIAN_VOXELS // (ny * nx))
-    rows = max(1, _HESSIAN_VOXELS // (depth * nx))
+    # Keep full X rows and balance Y and Z to reduce the fraction of
+    # repeated halo work. One-plane tiles otherwise use three Z planes
+    # for every derivative. Keep the original workspace bound.
+    budget = max(1, _HESSIAN_VOXELS // nx)
+    rows = min(ny, int(np.sqrt(budget)))
+    depth = min(block, budget // rows)
+    rows = budget // depth
     for sigma in np.unique(
         np.geomspace(settings.width_min / 2, settings.width_max / 2, 3)
     ):
@@ -228,9 +263,9 @@ def tubeness(image, valid, spacing, settings):
             # negative curvatures along a bright volume edge. Reflect at
             # acquisition faces. Normalize over known samples near holes
             # or parent boundaries so missing pixels are not dark samples.
-            smooth = ndi.gaussian_filter(original[lo:hi], scales, mode="reflect")
+            smooth = gaussian_volume(original[lo:hi], scales, mode="reflect")
             if not valid[lo:hi].all():
-                weight = ndi.gaussian_filter(valid[lo:hi].astype(np.float32), scales,
+                weight = gaussian_volume(valid[lo:hi].astype(np.float32), scales,
                                              mode="reflect")
                 np.divide(smooth, weight, out=smooth, where=weight > 0)
                 del weight
@@ -274,7 +309,7 @@ def _contrast_floor(contrast, valid, independent):
     return max(independent, center + 3 * sigma)
 
 
-def _full_gaussian_weights(shape, scales):
+def _face_weights(shape, scales):
     """Blur a full validity mask with zero padding at lower cost.
 
     Before each separable pass the mask is constant on that axis. Each
@@ -299,7 +334,25 @@ def _full_gaussian_weights(shape, scales):
         keep = [slice(None)] * len(shape)
         keep[axis] = slice(near.max() + 1)
         weights = weights[tuple(keep)]
+    return weights, indices
+
+
+def _full_gaussian_weights(shape, scales):
+    weights, indices = _face_weights(shape, scales)
     return weights[np.ix_(*indices)]
+
+
+def _normalize_faces(blurred, scales):
+    """Normalize independent XY planes in place without expanding a Z stack."""
+    weights, (z, y, x) = _face_weights(blurred.shape, scales)
+    np.maximum(weights, 1e-7, out=weights)
+    # Cache the most recent face distance. All interior planes share it.
+    last = None
+    for plane, k in zip(blurred, z):
+        if last != k:
+            divisor = weights[k, y[:, None], x]
+            last = k
+        plane /= divisor
 
 
 def _contrast_evidence(raw, valid, spacing, cfg, *, include_noiseless=False):
@@ -314,6 +367,11 @@ def _contrast_evidence(raw, valid, spacing, cfg, *, include_noiseless=False):
             domain = np.moveaxis(valid, axis, 0)
             differences = differences[domain[1:] & domain[:-1]]
         if differences.size >= 16:
+            # A strict majority of exact zeros makes both medians zero.
+            if np.count_nonzero(differences != 0) * 2 < differences.size:
+                estimates.append(0.)
+                del differences
+                break
             median = np.median(differences, overwrite_input=True)
             np.subtract(differences, median, out=differences)
             np.abs(differences, out=differences)
@@ -330,17 +388,18 @@ def _contrast_evidence(raw, valid, spacing, cfg, *, include_noiseless=False):
     large = (2 * cfg.width_max) / spacing
 
     def mean(sigma):
+        blurred = gaussian_volume(signal, sigma, mode="constant")
         if complete:
-            weight = _full_gaussian_weights(valid.shape, sigma)
+            _normalize_faces(blurred, sigma)
         else:
-            weight = ndi.gaussian_filter(valid.astype(np.float32), sigma, mode="constant")
-        np.maximum(weight, 1e-7, out=weight)
-        blurred = ndi.gaussian_filter(signal, sigma, mode="constant")
-        blurred /= weight
+            weight = gaussian_volume(valid.astype(np.float32), sigma, mode="constant")
+            np.maximum(weight, 1e-7, out=weight)
+            blurred /= weight
         return blurred
 
     center = mean(small)
-    contrast = center - mean(large)
+    contrast = mean(large)
+    np.subtract(center, contrast, out=contrast)
     gain = 1.0
     for sigma in small:
         radius = int(4 * sigma + 0.5)
@@ -364,11 +423,40 @@ def _contrast_evidence(raw, valid, spacing, cfg, *, include_noiseless=False):
     # for raw signal seeds. Skip its filter if it cannot improve contrast.
     envelope = max(1., np.sqrt(2*np.log(np.count_nonzero(valid)))/3)
     if floor * ratio > independent * envelope:
-        local = center - mean(np.sqrt(r2)/spacing)
+        local = mean(np.sqrt(r2)/spacing)
+        np.subtract(center, local, out=local)
         cutoff = _contrast_floor(local, valid, independent) * envelope
         if 0 < cutoff < floor * ratio:
             return local, cutoff
     return contrast, floor
+
+
+def _box_envelope(values, domain, size, upper):
+    """Separable extrema by combining overlapping shifted intervals.
+
+    The original filter uses half-sample reflection. For a centered
+    max/min box, simply truncating the support at an image face gives
+    exactly the same set of distinct samples.
+    """
+    op = np.maximum if upper else np.minimum
+    source = values.copy()
+    if not domain.all():
+        source[~domain] = -np.inf if upper else np.inf
+    target = np.empty_like(source)
+    for axis, width in enumerate(size):
+        reach = 0
+        radius = min(width // 2, source.shape[axis] - 1)
+        while reach < radius:
+            # At a face, the center must already cover every sample
+            # between it and a shifted center outside the volume.
+            step = min(radius - reach, reach + 1)
+            a, b = np.moveaxis(source, axis, 0), np.moveaxis(target, axis, 0)
+            b[:step] = a[:step]
+            op(a[step:], a[:-step], out=b[step:])
+            op(b[:-step], a[step:], out=b[:-step])
+            source, target = target, source
+            reach += step
+    return source
 
 
 def _bright_side(contrast, floor, valid, spacing, cfg):
@@ -394,8 +482,8 @@ def _bright_side(contrast, floor, valid, spacing, cfg):
         lo, hi = max(0, z - halo), min(nz, end + halo)
         domain = valid[lo:hi]
         values = contrast[lo:hi]
-        high = ndi.maximum_filter(np.where(domain, values, -np.inf), size=size)
-        low = ndi.minimum_filter(np.where(domain, values, np.inf), size=size)
+        high = _box_envelope(values, domain, size, True)
+        low = _box_envelope(values, domain, size, False)
         high -= values
         np.subtract(values, low, out=low)
         inner = slice(z - lo, end - lo)
@@ -409,7 +497,7 @@ def _assign(mask, paths, image, spacing):
     return assign(mask, paths, image, spacing, min_wave=_MIN_WAVE)
 
 
-def _recover(strong, possible, support, contrast, floor, spacing, cfg, n, *, roi=None, ridge=None):
+def _recover(strong, possible, support, contrast, floor, spacing, cfg, n, *, roi=None, ridge=None, raw=None):
     """Return the retained foreground and supported single-tube reconstructions."""
     # One third of the contrast cutoff is an effective noise scale.
     # The empirical guard can include an offset from the local background.
@@ -459,7 +547,7 @@ def _recover(strong, possible, support, contrast, floor, spacing, cfg, n, *, roi
                 taken[key] = True
         if not taken[key]:
             pair = volume_parallel.recover_pair(contrast, subset, spacing, cfg, floor, n, box, roi,
-                                                ridge, groups, key)
+                                                ridge, groups, key, raw=raw)
             if pair is not None:
                 for part in pair:
                     accepted[box][tuple(part.T)] = True
@@ -469,7 +557,7 @@ def _recover(strong, possible, support, contrast, floor, spacing, cfg, n, *, roi
                strong, possible, signal, groups, anchors, taken, ridge=ridge)
     extend(accepted, routes, contrast, floor, spacing, cfg, n, roi,
            strong, possible, groups, anchors)
-    del groups, signal
+    del groups, core, seeds, signal
     beside(accepted, routes, contrast, floor, spacing, cfg, n, roi, strong, ridge)
     return accepted, routes
 
@@ -501,13 +589,58 @@ FEATURES = (
     "IntensityIntegrated",
     "TouchesImageEdge",
     "FallbackTrace",
+    "HalfHeightLength_um",
+    "ComponentPathCount",
+    "TouchesAnalysisEdge",
+    "RejoiningPathCount",
 )
+
+
+def _rejoining_counts(paths):
+    """Both tips of one open path touch the same other open path.
+    Some points of the former must be off the latter to form a detour.
+    """
+    from collections import defaultdict
+    owners = defaultdict(set)
+    open_ends = {}
+    for i, p in enumerate(paths):
+        if p is None:
+            continue
+        a, b = tuple(p[0]), tuple(p[-1])
+        if a != b:
+            open_ends[i] = (a,b)
+            owners[a].add(i)
+            owners[b].add(i)
+    for i in open_ends:
+        for pt in paths[i][1:-1]:
+            key = tuple(pt)
+            if key in owners:
+                owners[key].add(i)
+    exclusive = set()
+    for i,(a,b) in open_ends.items():
+        for j in owners[a].intersection(owners[b]) - {i}:
+            pair = tuple(sorted((i,j)))
+            if pair in exclusive:
+                continue
+            support = set(map(tuple,paths[j]))
+            if any(tuple(q) not in support for q in paths[i][1:-1]):
+                exclusive.add(pair)
+
+    counts = [0] * len(paths)
+    for i, j in exclusive:
+        counts[i] += 1
+        counts[j] += 1
+    return counts
 
 
 def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binary=None):
     image = np.asarray(image)
     settings = settings or Settings3D()
     spacing = np.asarray(spacing, float)
+    if settings.depth_correction and (binary is not None or not settings.ridge_hysteresis):
+        raise ValueError("Depth correction requires a grayscale volume with ridge hysteresis.")
+    if settings.continuity and (binary is not None or not settings.ridge_hysteresis):
+        raise ValueError("Continuity requires a grayscale volume with ridge hysteresis.")
     if image.ndim != 3 or min(image.shape) < 1:
         raise ValueError("Expected a grayscale volume with axes Z,Y,X.")
     if image.shape[0] < 2:
@@ -542,7 +675,7 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
     result = VolumeResult(
         np.zeros(image.shape, np.int32),
         np.zeros(image.shape, bool),
-        None if binary is not None else np.zeros(image.shape, np.float32),
+        None if binary is not None or parents is None else np.zeros(image.shape, np.float32),
         [],
     )
     if parents is None:
@@ -564,11 +697,33 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
         if parents is not None:
             roi = (parents[box] == parent) & roi
         raw = image[box]
+        # A clipped outline can bias lengths. For irregular domains test
+        # only assigned voxels and their face neighbors, without allocating
+        # another dense 3D mask.
+        whole_roi = parents is None and roi.all()
         evidence = None
         repairs = []
         if binary is None:
-            response = tubeness(raw, roi, spacing, settings)
-            result.enhanced[box][roi] = response[roi]
+            # Fit independently within each parent. Only detection and contrast
+            # support see the adjusted volume. Ownership and intensity statistics
+            # below always read the unmodified acquisition.
+            detection = raw
+            if settings.depth_correction:
+                from .depth10 import prepare
+                fit = {}
+                detection = prepare(raw, roi, spacing, settings, diagnostics=fit)
+            response = reuse_sato(
+                tubeness, detection, roi,
+                (settings.width_min, settings.width_max, tuple(spacing),
+                 settings.depth_correction),
+                spacing, settings,
+            )
+            if parents is None:
+                # tubeness already returns a fresh float32 image with zeros
+                # outside the ROI. Do not gather and copy the entire volume.
+                result.enhanced = response
+            else:
+                result.enhanced[box][roi] = response[roi]
             positives = response[roi & (response > 0)]
             if not positives.size:
                 continue
@@ -583,10 +738,10 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                 del weak
             del positives, response
             if foreground.any() and settings.ridge_hysteresis:
-                if not spatial_support(raw, roi):
+                if not spatial_support(detection, roi):
                     continue
             if foreground.any():
-                evidence = _contrast_evidence(raw, roi, spacing, settings,
+                evidence = _contrast_evidence(detection, roi, spacing, settings,
                                               include_noiseless=settings.ridge_hysteresis)
                 if settings.ridge_hysteresis:
                     contrast, floor = evidence
@@ -596,13 +751,13 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                     else:
                         foreground, repairs = _recover(
                             foreground, allowed, support, *evidence, spacing, settings,
-                            np.count_nonzero(roi), roi=roi, ridge=result.enhanced[box])
+                            np.count_nonzero(roi), roi=roi, ridge=result.enhanced[box], raw=detection)
                         allowed = None
                     del support
                 if allowed is not None and foreground.any():
                     foreground = ndi.binary_propagation(
                         foreground, structure=np.ones((3, 3, 3), bool), mask=allowed)
-            del allowed
+            del allowed, detection
         else:
             foreground = roi & binary[box]
         components, n = ndi.label(foreground, structure=np.ones((3, 3, 3)))
@@ -619,18 +774,28 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
             size = comp.sum()
             if size < 2:
                 continue
-            # A simple (possibly closed) voxel chain uses at most one
-            # diagonal step per vertex. Skip impossible small ridge islands.
-            if binary is None and settings.ridge_hysteresis and size * diagonal < settings.min_length:
-                continue
+            if binary is None and settings.ridge_hysteresis:
+                # With at most three sites there is no degree-three
+                # junction. A connected component with exactly one site
+                # per plane along an axis is a chain as well. Else a
+                # trace may revisit a junction, so size alone cannot
+                # bound the number of steps. Use its measured arc.
+                if size <= 3 or size == max(comp.shape):
+                    if size * diagonal < settings.min_length:
+                        continue
+                    if comp.size == size and size == max(comp.shape):
+                        if size * spacing[comp.shape.index(size)] < settings.min_length:
+                            continue
             offset = np.array([b.start + s.start for b, s in zip(box, sub)])
-            distance = ndi.distance_transform_edt(np.pad(comp, 1), sampling=spacing)[
-                1:-1, 1:-1, 1:-1
-            ]
+            # The thinning graph only uses distances in the geodesic
+            # fallback. Delay them until a supported-path check or a
+            # retained trajectory actually needs the width field.
+            distance = None
             single = None
             if (binary is None and settings.ridge_hysteresis and number not in recovered
                     and np.linalg.norm((np.asarray(comp.shape)-1)*spacing) >= max(
                         2*settings.width_max, settings.min_length)):
+                distance = component_distance(comp, spacing)
                 single = supported_path(
                     evidence[0][sub], comp, comp, spacing, settings, distance=distance
                 )
@@ -647,6 +812,9 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                 candidates, fallback = traces(
                     comp, distance, spacing, settings.max_angle,
                     max(settings.width_max, 2 * min(spacing)),
+                    # Ridge recovery examines the complete candidate set.
+                    evidence=(evidence[0][sub], evidence[1])
+                    if evidence is not None and not settings.ridge_hysteresis else None,
                 )
                 # Recheck an apparent split at an axial overpass without
                 # adding any voxels or overriding binary input.
@@ -659,10 +827,28 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                                             evidence[1], spacing, settings)
                     if pair is not None:
                         candidates, fallback = pair, True
+                if binary is None and settings.ridge_hysteresis and candidates:
+                    pair = crossing.split(comp, raw[sub], spacing, settings.width_max,
+                                          settings.min_length, settings.max_angle, candidates)
+                    if pair is not None and all(acceptable(
+                            p, evidence[0][sub], evidence[1], spacing, settings) for p in pair):
+                        candidates, fallback = pair, True
+                if (binary is None and settings.ridge_hysteresis and not fallback
+                        and len(candidates) == 1):
+                    alt = covered_return(comp, candidates[0], spacing, settings)
+                    if alt is not None and acceptable(alt, evidence[0][sub], evidence[1],
+                                                      spacing, settings):
+                        candidates = [alt]
+            if settings.continuity and not fallback and len(candidates) > 1:
+                candidates = volume_tips.reconnect(
+                    candidates, comp, evidence[0][sub], evidence[1], spacing, settings)
             paths = []
             lengths = []
             for path in candidates:
-                curve, length, voxel_length = _curve_metrics(path, spacing)
+                curve, length, voxel_length = _curve_metrics(
+                    path, spacing, minimum=settings.min_length)
+                if curve is None:
+                    continue
                 if evidence is not None:
                     contrast, floor = evidence
                     if np.median(contrast[sub][tuple(path.T)]) < floor:
@@ -672,8 +858,16 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                     lengths.append((curve, length, voxel_length))
             if not paths:
                 continue
+            if distance is None:
+                distance = component_distance(comp, spacing)
             grown = _assign(comp, paths, raw[sub], spacing)
             bounds = ndi.find_objects(grown, max_label=len(paths))
+            component_paths = sum(b is not None for b in bounds)
+            # Limit comparisons to measured objects in this parent and
+            # connected component. Discarded candidates cannot flag a fiber.
+            returning = (_rejoining_counts(
+                [path if b is not None else None for path, b in zip(paths, bounds)]
+            ) if component_paths > 1 else [0] * len(paths))
             for i, (path, (curve, length, voxel_length)) in enumerate(
                 zip(paths, lengths), 1
             ):
@@ -700,6 +894,20 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                 result.labels[tuple(vox.T)] = label
                 result.centers[tuple(points.T)] = True
                 border = np.any((vox == 0) | (vox == np.asarray(image.shape) - 1))
+                cut = border
+                if not cut and not whole_roi:
+                    local = vox - [s.start for s in box]
+                    cut = np.any((local == 0) | (local == np.asarray(roi.shape)-1))
+                    if not cut:
+                        cut = any(not roi[tuple((local + sign*unit).T)].all()
+                                  for unit in np.eye(3,dtype=int) for sign in (-1,1))
+                optical_length = np.nan
+                if binary is None and settings.ridge_hysteresis and not cut:
+                    # The contrast array has the parent ROI as its origin.
+                    local_origin = np.array([s.start for s in sub]) * spacing
+                    optical_length = half_height_length(
+                        curve + local_origin, spacing, evidence[0], evidence[1],
+                        roi, settings.width_max)
                 values = (
                     length,
                     voxel_length,
@@ -713,6 +921,10 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                     np.sum(original, dtype=float),
                     int(border),
                     int(fallback),
+                    optical_length,
+                    component_paths,
+                    int(cut),
+                    returning[i - 1],
                 )
                 result.fibers.append(
                     dict(
@@ -722,4 +934,7 @@ def analyze_volume(image, spacing, settings=None, mask=None, parents=None, binar
                         **dict(zip(FEATURES, values)),
                     )
                 )
+                if settings.depth_correction:
+                    result.fibers[-1]["DepthLogSlopePerUm"] = fit["slope"]
+                    result.fibers[-1]["DepthBackgroundRange"] = fit["background_range"]
     return result

@@ -8,11 +8,11 @@ import numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from scipy.special import ndtri
-from skimage.graph import MCP_Geometric
 
+from .geodesic import shortest_path
 from .volume_fade import _kernel
 from .volume_geometry import OFFSETS
-from .volume_ridges import _ends, acceptable, allowed_turns
+from .volume_ridges import _ends, acceptable, allowed_turns, turn_span
 
 
 def _refine(a, points):
@@ -25,7 +25,10 @@ def _refine(a, points):
         hi = a[tuple(np.minimum(points+d, np.array(a.shape)-1).T)]
         curve = (top-lo) + (top-hi)
         result[:, j] += np.divide(.5*(hi-lo), curve, out=np.zeros_like(top),
-                                  where=curve > 0)
+                                  # A boundary peak has no second neighbor.
+                                  # Retain its observed coordinate.
+                                  where=(curve > 0) & (points[:, j] > 0)
+                                  & (points[:, j] < a.shape[j]-1))
     return result[:, 1:]
 
 
@@ -310,7 +313,118 @@ def _touches_other(path, core, groups, key, start):
     return False
 
 
-def recover_pair(contrast, core, spacing, cfg, floor, n, box, roi, ridge, groups, key):
+def _confirm_pair(raw, roi, core, pitch, step, cfg):
+    """Check a double ridge on alternating cross sections.
+
+    The first dimension is longitudinal. Peak locations are estimated
+    without blurring along that axis. Odd planes predict peak locations on
+    even ones, and vice versa. On the unfiltered image each predicted side
+    must exceed its common midpoint on average in both directions. Initial
+    support and axis selection are shared, so this is a consistency check,
+    not independent validation or a statistical test.
+    """
+    valid = np.isfinite(raw)
+    if roi is not None:
+        valid &= roi
+    sigma = np.minimum(.5, cfg.width_min / (2 * pitch))
+    sigma[0] = 0.
+    samples = np.where(valid, raw, 0.).astype(float, copy=False)
+    image = ndi.gaussian_filter(samples, sigma, mode="constant")
+    weight = ndi.gaussian_filter(valid.astype(float), sigma, mode="constant")
+    np.divide(image, weight, out=image, where=weight > 0)
+    image[~valid] = -np.inf
+    peaks = core & valid & (image == ndi.maximum_filter(image, (1, 3, 3)))
+    idx = np.flatnonzero(peaks.sum((1, 2)) >= 2)
+    if len(idx) < 4:
+        return False
+    pts = np.argwhere(peaks)
+    pts = pts[np.lexsort((-image[tuple(pts.T)], pts[:, 0]))]
+    base = pts[np.searchsorted(pts[:, 0], idx)[:, None] + np.arange(2), 1:].astype(float)
+    del peaks, image, weight
+    batches = []
+    for parity in (0, 1):
+        train = idx % 2 == parity
+        x, z = idx[train], base[train]
+        if len(x) < 2:
+            return False
+        # Identify the common transverse ordering on training planes only.
+        d = z[:, 1] - z[:, 0]
+        axis = np.argmax(np.median(abs(d), axis=0))
+        reverse = d[:, axis] < 0
+        z[reverse] = z[reverse, ::-1]
+        d[reverse] *= -1
+        delta = np.median(d, axis=0)
+        error = np.linalg.norm((d-delta) * pitch[1:], axis=1)
+        keep = ((d[:, axis] >= 1) &
+                (error <= max(np.linalg.norm(delta*pitch[1:])/2, max(pitch[1:]))))
+        x, z = x[keep], z[keep]
+        if len(x) < 2:
+            return False
+        # Only interpolate bracketed planes. Do not estimate across a
+        # long gap or rely on just one test plane per parity.
+        test = np.arange(x[0]+1, x[-1], 2)
+        right = np.searchsorted(x, test)
+        narrow = (x[right]-x[right-1])*step <= max(cfg.width_max, 2*step)
+        test, right = test[narrow], right[narrow]
+        if len(test) < 2:
+            return False
+        alpha = ((test-x[right-1])/(x[right]-x[right-1]))[:, None, None]
+        sides = (1-alpha)*z[right-1] + alpha*z[right]
+        loc = np.concatenate((sides, sides.mean(axis=1, keepdims=True)), axis=1)
+        coords = np.column_stack((test.repeat(3), loc.reshape(-1, 2))).T
+        usable = ndi.map_coordinates(valid, coords, order=1, output=float)
+        full = (usable.reshape(-1, 3) >= 1-np.finfo(float).eps).all(axis=1)
+        if full.sum() < 2:
+            return False
+        profile = ndi.map_coordinates(samples, coords, order=1).reshape(-1, 3)[full]
+        difference = profile[:, :2]-profile[:, 2:]
+        batches.append(difference)
+        if not np.all(difference.mean(axis=0) > 0):
+            return False
+    # Require improvement over a zero-mean contrast after one extra
+    # parameter for the positive difference on each side (BIC penalty).
+    # Correlated samples and conditional selection preclude a p-value.
+    delta = np.concatenate(batches)
+    n = len(delta)
+    return bool(np.all(np.mean(delta**2, axis=0) >
+                       np.var(delta, axis=0) * np.exp(np.log(n)/n)))
+
+
+def _fine_signal(raw, roi, box, pitch, cfg):
+    """Read the actual exposure with at most half a voxel of extra blur.
+
+    The ordinary small-scale contrast can fuse two peaks in an oversampled
+    direction. Propose guides at the sampling scale, with the full filter
+    halo and normalized weights across the boundary of the parent object.
+    These samples do not replace the contrast or the original intensities.
+    """
+    sigma = np.minimum(.5, cfg.width_min / (2 * pitch))
+    halo = np.floor(4 * sigma + .5).astype(int)
+    outer = tuple(slice(max(0, b.start-h), min(nx, b.stop+h))
+                  for b, h, nx in zip(box, halo, raw.shape))
+    inner = tuple(slice(b.start-o.start, b.stop-o.start) for b, o in zip(box, outer))
+    values = raw[outer]
+    valid = np.isfinite(values)
+    if roi is not None:
+        valid &= roi[outer]
+    # Local affine normalization gives equivalent peak positions and does
+    # not let intensities in another ROI enter the convolution.
+    if not valid.any():
+        return None
+    lo = float(values[valid].min())
+    hi = float(values[valid].max())
+    if not hi > lo:
+        return None
+    scaled = np.zeros(values.shape, np.float32)
+    scaled[valid] = (values[valid].astype(float)-lo)/(hi-lo)
+    smooth = ndi.gaussian_filter(scaled, sigma, mode='constant')
+    weight = ndi.gaussian_filter(valid.astype(np.float32), sigma, mode='constant')
+    np.divide(smooth, weight, out=smooth, where=weight > 0)
+    smooth[~valid] = 0
+    return smooth[inner]
+
+
+def recover_pair(contrast, core, spacing, cfg, floor, n, box, roi, ridge, groups, key, *, raw=None):
     """Propose disjoint paths only for a well-supported longitudinal pair."""
     if ridge is None or core.sum() < 4:
         return
@@ -329,10 +443,38 @@ def recover_pair(contrast, core, spacing, cfg, floor, n, box, roi, ridge, groups
     pitch = spacing[order]
     a = contrast[box].transpose(order)
     c = core.transpose(order)
-    pair = _tracks(a, c, pitch, step, cfg)
-    if pair is None:
+
+    def checked(paths):
+        if not cfg.continuity or paths is None:
+            return paths
+        domain = None if roi is None else roi[box].transpose(order)
+        if raw is not None and _confirm_pair(raw[box].transpose(order), domain, c,
+                                             pitch, step, cfg):
+            return paths
+        return None
+
+    frame = _tracks(a, c, pitch, step, cfg)
+    if frame is not None:
+        old = _follow(frame, contrast, core, cfg, floor, n, box, roi, ridge,
+                      groups, key, order, step, pitch, direction, fine=False)
+        if old is not None:
+            return checked(old)
+    if not cfg.continuity or raw is None:
         return
-    tracks, idx = pair
+    detail = _fine_signal(raw, roi, box, spacing, cfg)
+    if detail is None:
+        return
+    frame = _tracks(detail.transpose(order), c, pitch, step, cfg)
+    if frame is not None:
+        return checked(_follow(frame, contrast, core, cfg, floor, n, box, roi, ridge,
+                       groups, key, order, step, pitch, direction, fine=True))
+
+
+def _follow(frame, contrast, core, cfg, floor, n, box, roi, ridge, groups,
+            key, order, step, pitch, direction, *, fine):
+    tracks, idx = frame
+    a = contrast[box].transpose(order)
+    c = core.transpose(order)
     local = groups[box].transpose(order)
     mask = (a > 0) & (ridge[box].transpose(order) > 0) & ((local == key) | (local == 0))
     if roi is not None:
@@ -340,11 +482,24 @@ def recover_pair(contrast, core, spacing, cfg, floor, n, box, roi, ridge, groups
     candidates = np.argwhere(mask | c)
     plane = candidates[:, 0]
     difference = candidates[:, 1:] - tracks[:, plane]
-    distance = np.sum(difference**2, axis=2)
+    if fine:
+        # Resolve the competing guides in physical space, in units of
+        # the finer transverse sample. Preserve legacy index weights
+        # for the original search.
+        distance = np.sum((difference * pitch[1:] / min(pitch[1:]))**2, axis=2)
+    else:
+        distance = np.sum(difference**2, axis=2)
     owner = np.argmin(distance, axis=0)
     strong = c[tuple(candidates.T)]
     # A third arm beyond both physical envelopes vetoes the pair.
-    if _outside(candidates[strong], tracks, pitch, cfg.width_max):
+    if fine:
+        # Two measurement cells may touch even when their centers are apart.
+        # Test distance to the centerline before testing for a third distal support.
+        span = np.maximum(abs(difference[:, strong]) - 1, 0.) * pitch[1:]
+        distal = np.min(np.sum(span**2, axis=2), axis=0) > (cfg.width_max/2)**2
+    else:
+        distal = slice(None)
+    if _outside(candidates[strong][distal], tracks, pitch, cfg.width_max):
         return
     offset = np.array([sl.start for sl in box])[order]
     edt = ndi.distance_transform_edt(np.pad(c, 1), sampling=pitch)[1:-1, 1:-1, 1:-1]
@@ -363,9 +518,15 @@ def recover_pair(contrast, core, spacing, cfg, floor, n, box, roi, ridge, groups
         if not runs:
             return
         for left, right in runs:
-            # One transverse voxel diagonal around the guide. Each sample
-            # is admitted to the search on exactly one side of the pair.
-            within = (owner == k) & (plane >= left) & (plane <= right) & (distance[k] <= 2)
+            # The regular search uses one transverse voxel diagonal.
+            # The fine search allows the width envelope to reach the
+            # voxel face. Each sample still belongs to just one side.
+            if fine:
+                offset_um = np.maximum(abs(difference[k]) - .5, 0.) * pitch[1:]
+                inside = np.sum(offset_um**2, axis=1) <= (cfg.width_max/2)**2
+            else:
+                inside = distance[k] <= 2
+            within = (owner == k) & (plane >= left) & (plane <= right) & inside
             cap = candidates[within & strong]
             if len(cap) < 2:
                 return
@@ -378,10 +539,9 @@ def recover_pair(contrast, core, spacing, cfg, floor, n, box, roi, ridge, groups
             cost[pos] = 1 + distance[k, within]
             if floor > 0:
                 cost[pos] /= np.minimum(1., a[pos].astype(float)/floor)
-            mcp = MCP_Geometric(cost, sampling=tuple(pitch))
-            if not np.isfinite(mcp.find_costs([first], [last])[0][last]):
+            path = shortest_path(cost, first, last, pitch)
+            if path is None:
                 return
-            path = np.asarray(mcp.traceback(last))
             if not acceptable(path, a, floor, pitch, cfg):
                 return
             extra = ~c[tuple(path.T)]
@@ -392,7 +552,8 @@ def recover_pair(contrast, core, spacing, cfg, floor, n, box, roi, ridge, groups
                 guide = np.column_stack((planes, tracks[k, planes]))
                 weak = np.isin(planes, path[extra, 0])
                 if not allowed_turns(guide, guide*pitch, pitch, weak,
-                                     cfg.width_max, cfg.max_angle):
+                                     turn_span(cfg, pitch) if fine else cfg.width_max,
+                                     cfg.max_angle):
                     return
             native = path[:, np.argsort(order)]
             if _touches_other(native, core, groups, key, [sl.start for sl in box]):

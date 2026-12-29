@@ -3,8 +3,8 @@ import numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from scipy.special import ndtr
-from skimage.graph import MCP_Geometric
 
+from .geodesic import shortest_path
 from .volume_geometry import OFFSETS, _curve_metrics
 
 _CONNECTED = np.ones((3, 3, 3), bool)
@@ -64,7 +64,62 @@ def _has_arms(core, point, axis, spacing, width):
     return np.count_nonzero(multiple)*spacing[axis] >= width
 
 
-def supported_path(signal, valid, core, spacing, cfg, *, distance=None, floor=None):
+def _paired_outliers(stray):
+    """An isolated boundary measurement alone does not establish a side branch."""
+    if len(stray) < 2:
+        return False
+    seen = set()
+    for p in map(tuple, stray):
+        if any((p[0]+a, p[1]+b, p[2]+c) in seen for a, b, c in OFFSETS):
+            return True
+        seen.add(p)
+    return False
+
+
+def _axial_outliers(edge, center, signal, support, spacing, radius):
+    """Test boundary voxels against a subvoxel estimate of the axial crest.
+
+    A geodesic samples actual voxels. Its measured trajectory is unchanged.
+    Along a coarse Z axis a bright crest between planes can cause the
+    boundary cells opposite the chosen sample to appear beyond the width.
+    Use a concave fit only inside the measured three-voxel support and never
+    allow the guide outside the original center voxel.
+    """
+    outside = np.ones(len(edge), bool)
+    z, y, x = center.T
+    k = np.flatnonzero((z > 0) & (z + 1 < len(signal)))
+    if not len(k):
+        return outside
+    z, y, x = center[k].T
+    valid = support[z-1, y, x] & support[z, y, x] & support[z+1, y, x]
+    low = signal[z-1, y, x].astype(float)
+    top = signal[z, y, x].astype(float)
+    high = signal[z+1, y, x].astype(float)
+    curvature = 2*top - low - high
+    slope = (high-low)/2
+    valid &= (curvature > 0) & (abs(slope) <= curvature)
+    shift = np.clip(slope[valid]/curvature[valid], -.5, .5)
+    k = k[valid]
+    offset = (edge[k] - center[k]).astype(float)
+    offset[:, 0] -= shift
+    physical = np.maximum(abs(offset)-.5, 0.) * spacing
+    outside[k] = np.sum(physical**2, axis=1) > radius**2
+    return outside
+
+
+def turn_span(cfg, spacing):
+    """For a dim bend, compare tangents across one nominal width.
+
+    Using the widest admissible bundle to measure the turn of a thin
+    filament can turn a succession of small bends into a single corner.
+    Resolve at least one sample on the coarsest axis. Only the direction
+    estimator uses this span. Keep the angle and the notch veto unchanged.
+    """
+    return max(np.sqrt(cfg.width_min * cfg.width_max), max(spacing))
+
+
+def supported_path(signal, valid, core, spacing, cfg, *, distance=None, floor=None,
+                   axial_refine=False):
     """Keep the graph whenever the isolated one-tube hypothesis fails."""
     contiguous = distance is not None
     width = cfg.width_max
@@ -110,37 +165,38 @@ def supported_path(signal, valid, core, spacing, cfg, *, distance=None, floor=No
         )[1:-1, 1:-1, 1:-1]
     costs = np.full(valid.shape, np.inf)
     costs[valid] = 1. / (distance[valid] * signal[valid].astype(float))
-    mcp = MCP_Geometric(costs, sampling=tuple(spacing))
-    if not np.isfinite(mcp.find_costs([first], [last])[0][last]):
+    path = shortest_path(costs, first, last, spacing)
+    if path is None:
         return
-    path = np.asarray(mcp.traceback(last))
     curve = path * spacing
     # Do not absorb side arms into a putative single tube.
     # The support of a measured voxel is its calibrated cell. Measure
     # from its nearest face/edge/corner rather than rounding Z to XY.
     _, nearest = cKDTree(curve).query(xyz)
-    offset = np.maximum(0., np.abs(xyz-curve[nearest]) - spacing/2)
+    # When reconnecting separate arms we know both the boundary cell and
+    # the path cell, but neither subvoxel location. Measure their minimum
+    # separation. A resolved continuous shaft keeps the stricter test.
+    slack = spacing if cfg.continuity and not contiguous else spacing/2
+    offset = np.maximum(0., np.abs(xyz-curve[nearest]) - slack)
     outside = np.sum(offset*offset, axis=1) > (width/2)**2
     if np.any(outside):
         # A single protruding boundary sample cannot define a side
         # segment. Any connected extension with two voxels still vetoes.
         stray = point[outside]
-        if len(stray) > 1:
-            # Chebyshev distance one is 26-connectivity. Stop as soon as a
-            # connected pair outside the envelope is demonstrated.
-            seen = set()
-            for p in map(tuple, stray):
-                if any((p[0]+a, p[1]+b, p[2]+c) in seen for a,b,c in OFFSETS):
-                    return
-                seen.add(p)
+        if len(stray) > 1 and axial_refine and spacing[0] > max(spacing[1:]):
+            stray = stray[_axial_outliers(stray, path[nearest[outside]], signal,
+                                           valid, spacing, width/2)]
+        if _paired_outliers(stray):
+            return
     if contiguous:
         return path
-    del costs, distance, mcp
+    del costs, distance
     test = ~core[tuple(path.T)]
     if unresolved_notch(signal[tuple(path.T)], curve, test, width,
                         floor=floor, core=core, spacing=spacing):
         return
-    if allowed_turns(path, curve, spacing, test, width, cfg.max_angle):
+    span = turn_span(cfg, spacing) if cfg.continuity else width
+    if allowed_turns(path, curve, spacing, test, span, cfg.max_angle):
         return path
 
 

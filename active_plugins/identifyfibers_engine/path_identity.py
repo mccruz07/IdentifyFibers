@@ -8,6 +8,7 @@ from heapq import heappop, heappush
 
 import numpy as np
 from .spatial import PathBoxes
+from .scanlines import _line_filter
 from scipy.spatial import cKDTree
 from scipy import ndimage as ndi
 from skimage.draw import line
@@ -45,6 +46,15 @@ def _tail(path, other, distance, mask, proximity=None):
     near = separation <= 1.5
     if not near[-3:].any():
         return None
+    # Even if every nearby sample were both supported and parallel, the
+    # accepted run must cover 8 px. Use the same oriented arclength as the
+    # later decision; a run ending in any of the last three sites cannot
+    # start before the last distant point preceding those sites.
+    distant = np.flatnonzero(~near[:-3])
+    first = distant[-1]+1 if len(distant) else 0
+    arc = _arc(path)
+    if arc[-1] - arc[first] < 8.:
+        return None
     # A lattice segment of length <= 1.5 has no interior pixel.
     near &= ((separation == 0) | (mask[tuple(path.T)] & mask[tuple(other[indices].T)]))
     parallel = np.abs(np.sum(_tangent(path)*_tangent(other)[indices], axis=1)) >= np.cos(np.deg2rad(25))
@@ -57,7 +67,8 @@ def _tail(path, other, distance, mask, proximity=None):
     start = end
     while start > 0 and matched[start-1]:
         start -= 1
-    arc = _arc(path)
+    if arc[end]-arc[start] < 8.:
+        return None
     radius = float(np.median(distance[path[start:end+1, 0], path[start:end+1, 1]]))
     if arc[end]-arc[start] < max(8., 4*radius):
         return None
@@ -81,7 +92,25 @@ def _tail(path, other, distance, mask, proximity=None):
     return cut, turn-other_turn, arc[-1]-arc[cut]
 
 
-def resolve_shared_tails(paths, distance, mask, minimum_length=0.):
+def _owners(paths, components):
+    """Index complete FIRE paths by foreground component.
+
+    FIRE walks and their connectors never leave their component. Tails
+    and splits can only shorten them. A path that starts alone in a
+    component therefore cannot participate in any later conflict. Other
+    tracers, which may cross gaps, omit components and retain all pairs.
+    """
+    if components is None:
+        return [0] * len(paths), [len(paths)]
+    ids = [int(components[p[0, 0], p[0, 1]]) for p in paths]
+    # Only allocate storage for represented components.
+    sizes = {}
+    for cid in ids:
+        sizes[cid] = sizes.get(cid, 0) + 1
+    return ids, sizes
+
+
+def resolve_shared_tails(paths, distance, mask, minimum_length=0., *, components=None):
     """Keep the smoother continuation when two traces reuse a long terminal arc.
 
     Matching requires <=1.5 px separation, axial agreement <=25 degrees,
@@ -93,7 +122,8 @@ def resolve_shared_tails(paths, distance, mask, minimum_length=0.):
     """
     paths = [np.asarray(p, dtype=int).copy() for p in paths]
     boxes = PathBoxes()
-    lengths = [_arc(p)[-1] for p in paths]
+    owners, counts = _owners(paths, components)
+    lengths = [0.] * len(paths)
     versions = [0] * len(paths)
     trees = [None] * len(paths)
     queue = []
@@ -122,10 +152,14 @@ def resolve_shared_tails(paths, distance, mask, minimum_length=0.):
                                  j, versions[i], versions[j]))
 
     for i, path in enumerate(paths):
+        if len(path) < 12 or counts[owners[i]] < 2:
+            continue
+        lengths[i] = _arc(path)[-1]
         boxes.insert(i, path)
         for j in boxes.neighbors(i, 2):
-            consider(i, j)
-            consider(j, i)
+            if owners[i] == owners[j]:
+                consider(i, j)
+                consider(j, i)
 
     resolved = 0
     while queue:
@@ -141,8 +175,9 @@ def resolve_shared_tails(paths, distance, mask, minimum_length=0.):
         boxes.remove(i)
         boxes.insert(i, paths[i])
         for j in boxes.neighbors(i, 2):
-            consider(i, j)
-            consider(j, i)
+            if owners[i] == owners[j]:
+                consider(i, j)
+                consider(j, i)
         resolved += 1
     return paths, resolved
 
@@ -150,14 +185,23 @@ def resolve_shared_tails(paths, distance, mask, minimum_length=0.):
 def _canonical(path):
     """Make geometric tie breaks independent of tracing order and direction."""
     p = np.asarray(path, dtype=int)
+    # Compare endpoints first. Only closed paths can tie on both.
+    if len(p):
+        a, b = (p[0, 0], p[0, 1]), (p[-1, 0], p[-1, 1])
+        if a != b:
+            return p if a < b else p[::-1].copy()
     return p if tuple(p.ravel()) <= tuple(p[::-1].ravel()) else p[::-1].copy()
 
 
-def _prepare_signal(image, mask, region=None):
+def _prepare_signal(image, mask, region=None, *, dark=False):
     """Light denoising for transverse valley checks, never for measurements."""
     if image is None:
         return None
     image = np.asarray(image, float)
+    # Both the duplicate filter and acute tip search expect bright peaks.
+    # Reverse only this evidence, leaving raw photometry untouched.
+    if dark:
+        image = -image
     if image.shape != mask.shape:
         raise ValueError("Identity image and mask must have the same shape")
     valid = np.isfinite(image)
@@ -170,7 +214,7 @@ def _prepare_signal(image, mask, region=None):
         return None  # no photometric evidence for a wider matching tolerance
     # Normalize without upper clipping: a bright peak must not erase a valley.
     signal = np.maximum(np.where(valid, image, low)-low, 0)/(high-low)
-    return ndi.gaussian_filter(signal, .6, mode="nearest")
+    return _line_filter(ndi.gaussian_filter, signal, .6, mode="nearest")
 
 
 def has_valley(signal, rows, cols):
@@ -206,7 +250,7 @@ def _corridor_matches(p, q, distance, mask, signal=None, expand=True, proximity=
     return near, indices, separation
 
 
-def _candidate_runs(p, q, distance, mask, signal=None, expand=False, proximity=None):
+def _candidate_runs(p, q, distance, mask, signal=None, expand=False, proximity=None, arcs=None):
     """Long, supported, parallel corridors, including internal overlaps.
 
     This is a centerline identity test, not an object-distance or dilation rule.
@@ -215,21 +259,34 @@ def _candidate_runs(p, q, distance, mask, signal=None, expand=False, proximity=N
     near, indices, separation = _corridor_matches(p, q, distance, mask, signal, expand, proximity)
     if np.count_nonzero(near) < 5:
         return
-    parallel = np.abs(np.sum(_tangent(p)*_tangent(q)[indices], axis=1)) >= np.cos(np.deg2rad(25))
-    edges = np.diff(np.r_[False, near, False].astype(int))
-    ap, aq = _arc(p), _arc(q)
-    for start, stop in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)):
+    # Reject short runs before constructing tangent fields, querying
+    # reciprocal support or evaluating the width of a candidate.
+    edges = np.flatnonzero(near[1:] != near[:-1])+1
+    if near[0]:
+        edges = np.concatenate(([0], edges))
+    if near[-1]:
+        edges = np.concatenate((edges, [len(near)]))
+    ap, aq = (_arc(p), _arc(q)) if arcs is None else arcs
+    parallel = None
+    for start, stop in zip(edges[::2], edges[1::2]):
         end = stop-1
-        if end-start < 4 or np.mean(parallel[start:stop]) < .8:
+        if end-start < 4 or ap[end]-ap[start] < 8.:
             continue
         j0, j1 = sorted((int(indices[start]), int(indices[end])))
+        shared = min(ap[end]-ap[start], aq[j1]-aq[j0])
+        if shared < 8.:
+            continue
+        if parallel is None:
+            tangents = _tangent(p)
+            parallel = np.abs(np.sum(tangents*_tangent(q)[indices], axis=1)) >= np.cos(np.deg2rad(25))
+        if np.mean(parallel[start:stop]) < .8:
+            continue
         # Require reciprocal support across the entire other interval: nearest
         # indices can jump over a real loop/detour and must not erase that arm.
         reverse_near, _, _ = _corridor_matches(q[j0:j1+1], p[start:stop], distance, mask, signal, expand)
         if not np.all(reverse_near):
             continue
         radius = float(np.median(distance[p[start:stop, 0], p[start:stop, 1]]))
-        shared = min(ap[end]-ap[start], aq[j1]-aq[j0])
         # Between nearby junctions a genuine duplicate can span only one
         # local width. Requiring two widths left these short trunks with two
         # owners. Keep the absolute 8 px floor and all direction/support tests
@@ -243,7 +300,7 @@ def _candidate_runs(p, q, distance, mask, signal=None, expand=False, proximity=N
             if shared < max(12., 6*radius):
                 continue
         if signal is not None:
-            tangent = _tangent(p)[start:stop]
+            tangent = tangents[start:stop]
             delta = q[indices[start:stop]]-p[start:stop]
             signed = tangent[:, 0]*delta[:, 1]-tangent[:, 1]*delta[:, 0]
             # Passing from one side to the other is a crossing, not a retrace.
@@ -261,25 +318,28 @@ def _candidate_runs(p, q, distance, mask, signal=None, expand=False, proximity=N
         yield start, end, j0, j1, shared, radius
 
 
-def _shared_runs(p, q, distance, mask, signal=None, tree=None):
+def _shared_runs(p, q, distance, mask, signal=None, tree=None, arcs=None):
     # Preserve established coincident-run repairs. Expanding the search alone
     # can otherwise join a valid narrow run to a nearby diverging arm, causing
     # the stricter wide-run tests to reject the entire original candidate.
     seen = set()
     proximity = (cKDTree(q) if tree is None else tree).query(p)
     sep = proximity[0]
-    if np.count_nonzero(sep <= (1.5 if signal is None else 4.)) < 5:
-        return
-    wide = signal is not None and np.any((sep > 1.5) & (sep <= 4.))
+    tight = np.count_nonzero(sep <= 1.5)
+    # On the pixel grid, no distance lies strictly between sqrt(2) and
+    # two. Compute the wider test only for genuinely new samples.
+    wide = signal is not None and np.count_nonzero(sep <= 4.) >= max(5, tight+1)
     for expand in (False, True) if wide else (False,):
-        for run in _candidate_runs(p, q, distance, mask, signal, expand, proximity):
+        if not expand and tight < 5:
+            continue
+        for run in _candidate_runs(p, q, distance, mask, signal, expand, proximity, arcs):
             key = run[:4]
             if key not in seen:
                 seen.add(key)
                 yield run
 
 
-def resolve_shared_segments(paths, distance, mask, minimum_length=0., image=None, *, signal=None):
+def resolve_shared_segments(paths, distance, mask, minimum_length=0., image=None, *, signal=None, components=None):
     """Give each long shared corridor one centerline owner before propagation.
 
     Retain the path with the smoother continuation through the corridor. If
@@ -293,6 +353,8 @@ def resolve_shared_segments(paths, distance, mask, minimum_length=0., image=None
     >=max(12 px, three local widths), no resolved intensity valley and no
     side-switch crossing. Without image evidence, the original 1.5 px limit
     remains. Neither the mask nor the measured input intensity is modified.
+    For sampled polylines, both arcs must reach 8 px and one must provide
+    at least five consecutive matched samples. No samples are interpolated.
     """
     if signal is None:
         signal = _prepare_signal(image, mask)
@@ -302,16 +364,16 @@ def resolve_shared_segments(paths, distance, mask, minimum_length=0., image=None
     # Monotone IDs retain list order when a losing path is replaced by its
     # exclusive arms. Unchanged pairs keep their original priority in the heap.
     initial = paths
+    owners, counts = _owners(initial, components)
     paths = {}
     lengths = {}
+    arcs = {}
     boxes = PathBoxes()
     queue = []
 
     def consider(i, j, tree):
         p, q = paths[i], paths[j]
-        if min(len(p), len(q)) < 6 or max(lengths[i], lengths[j]) < minimum_length:
-            return
-        for a, b, c, d, shared, radius in _shared_runs(p, q, distance, mask, signal, tree):
+        for a, b, c, d, shared, radius in _shared_runs(p, q, distance, mask, signal, tree, (arcs[i], arcs[j])):
             span = max(8, int(np.ceil(4*radius)))
             turns = []
             for path, lo, hi in ((p, a, b), (q, c, d)):
@@ -332,10 +394,29 @@ def resolve_shared_segments(paths, distance, mask, minimum_length=0., image=None
 
     def insert(index, path):
         paths[index] = path
-        lengths[index] = _arc(path)[-1]
+        if counts[owners[index]] < 2:
+            return
+        # A five-point polyline with a two-pixel stride already spans 8 px.
+        # Use measured length even for short, non-lattice input paths.
+        arc = _arc(path)
+        lengths[index] = arc[-1]
+        # Even with complete reciprocal support the shared arc cannot
+        # exceed the length of the shorter path.
+        if lengths[index] < 8.:
+            return
+        arcs[index] = arc
         boxes.insert(index, path)
         tree = None
         for other in boxes.neighbors(index, margin):
+            if owners[index] != owners[other] or max(lengths[index], lengths[other]) < minimum_length:
+                continue
+            # _candidate_runs tests five consecutive samples on its first
+            # path and reciprocal support on the second. If only one path
+            # has enough samples, its sort position must not veto the test.
+            if len(paths[other]) < 5:
+                if len(path) >= 5:
+                    consider(index, other, None)
+                continue
             if tree is None:
                 tree = cKDTree(path)
             consider(other, index, tree)
@@ -350,9 +431,10 @@ def resolve_shared_segments(paths, distance, mask, minimum_length=0., image=None
             continue
         p = paths.pop(loser)
         boxes.remove(loser)
-        del lengths[loser]
+        del lengths[loser], arcs[loser]
         for arm in (p[:lo+1], p[hi:]):
             if len(arm) >= 2:
+                owners.append(owners[loser])
                 insert(next_index, _canonical(arm).copy())
                 next_index += 1
         resolved += 1

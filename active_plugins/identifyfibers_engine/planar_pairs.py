@@ -93,7 +93,8 @@ def _path(curve, domain, cfg):
             return q[i:j]
 
 
-def separate(signal, domain, cfg, noise, tracks):
+def separate(signal, domain, cfg, noise, tracks, *, diagnostic=None,
+             region=None, extent=None):
     """Follow a common bend using a local intensity centroid and two offsets."""
     width = cfg.max_width
     length = cfg.minimum_length / cfg.pixel_size
@@ -102,8 +103,10 @@ def separate(signal, domain, cfg, noise, tracks):
     # of a unit cell allows for discretization of an oblique bounding box.
     area = int(domain.sum())
     diagonal = np.sqrt(2.)
+    if extent is None:
+        extent = domain.shape
     if area < max(2, 2 * cfg.minimum_area) or area > (
-            np.hypot(*domain.shape) + diagonal) * (3 * width + diagonal):
+            np.hypot(*extent) + diagonal) * (3 * width + diagonal):
         return
     points = np.argwhere(domain)
     frame = _frame(points)
@@ -113,7 +116,7 @@ def separate(signal, domain, cfg, noise, tracks):
     normal = np.array([-axis[1], axis[0]])
     t = (points - center) @ axis
     d = (points - center) @ normal
-    if np.ptp(t) < max(length + width, 2 * width) or np.ptp(d) > 3 * width:
+    if np.ptp(t) < max(length + width, 2 * width, cfg.tangent_points) or np.ptp(d) > 3 * width:
         return
     # Register the raw profiles without smoothing across the two ridges.
     bins = np.rint(t - t.min()).astype(int)
@@ -133,6 +136,12 @@ def separate(signal, domain, cfg, noise, tracks):
     span = int(np.ceil(abs(d - offset[bins]).max())) + 1
     offsets = np.arange(-span, span + .5, .5)
     query = (base[tip:-tip, None] + offsets[:, None] * normal).transpose(2, 0, 1)
+    # An unknown flank at an ROI boundary is not a measured intensity
+    # drop. Require all bilinear samples to belong to this observation.
+    if region is not None:
+        support = ndi.map_coordinates(region, query, order=1, output=float)
+        if not np.allclose(support, 1., rtol=0., atol=np.spacing(1.)):
+            return
     profiles = ndi.map_coordinates(signal, query, order=1)
     peaks = _crests(profiles, offsets, noise, cfg)
     if peaks is None:
@@ -150,6 +159,10 @@ def separate(signal, domain, cfg, noise, tracks):
         return
     pair = [_path(base + lane * normal, domain, cfg) for lane in peaks]
     if any(path is None for path in pair):
+        # A second ridge can survive the transverse contrast test even
+        # when the pixel support cannot sustain two continuous traces.
+        if diagnostic is not None:
+            diagnostic["unsupported_pair"] = True
         return
     # Distinct lanes must not share a pixel even after lattice snapping.
     flat = [np.ravel_multi_index(path.T, domain.shape) for path in pair]
@@ -287,7 +300,12 @@ def _radiometric_support(image, region, main, secondary, cfg):
     half = .25 * np.count_nonzero(spread > .5 * spread.max())
     if half < .5:
         return False
-    t = np.arange(-np.floor(half), np.floor(half) + 1)
+    # Even a subpixel half-width needs the adjacent detector samples.
+    # Otherwise the patch contains only the joint and log(size) = 0
+    # erases the observed noise penalty. Keep the measured optical width
+    # for the interruption model, independent of the sampling window.
+    reach = max(1, int(np.floor(half)))
+    t = np.arange(-reach, reach + 1)
     patch = t[:, None, None] * v + t[None, :, None] * m
     observed = sample(joint + patch)
     if observed is None:

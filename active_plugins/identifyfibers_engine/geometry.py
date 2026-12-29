@@ -4,56 +4,236 @@ Independent region partition. Separate path-identity checks use intensity upstre
 """
 import heapq
 import colorsys
+from math import atan2
 import numpy as np
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 
 
-def centerline_direction_tensor(fibers, shape):
+def forward_aligned(a, b, limit):
+    # Use unnormalized vectors. A zero setting accepts exactly collinear
+    # diagonals, independently of the rounding of their Euclidean lengths.
+    dot = a @ b
+    return dot > 0 and atan2(abs(a[0] * b[1] - a[1] * b[0]), dot) <= limit
+
+
+def centerline_direction_tensor(fibers, shape, *, target=None):
     """Continuous local tangent information, averaged as axial tensors.
 
     The tensor is built from entire accepted centerlines, never their centroids.
     Equal competing orthogonal directions cancel the anisotropic term, so an
     unresolved crossing does not arbitrarily inherit the last fiber's direction.
-    Nearest-line extension is only a direction prior; propagation stays masked.
+    Nearest-line extension is a direction prior. Propagation stays masked.
+    When target is supplied, only the requested sites have defined values.
     """
-    yy, yx, xx = [np.zeros(shape, float) for _ in range(3)]
-    count = np.zeros(shape, float)
+    lookup, channels = _tangent_sites(fibers, shape)
+    if channels is None:
+        return tuple(np.zeros(shape, float) for _ in range(3))
+    if target is None:
+        return _extend(lookup, channels)
+    return _target_tensor(lookup, channels, target)
+
+
+def _tangent_sites(fibers, shape):
+    # The dense four-channel accumulator is mostly empty for thin paths.
+    # A lookup raster maps supported pixels to their values (row 0 is zero).
+    indices, values = [], []
     for fiber in fibers:
         p = np.asarray(fiber.coordinates, dtype=int)
         if len(p) < 2:
             continue
         index = np.arange(len(p))
         tangent = p[np.minimum(index+3, len(p)-1)] - p[np.maximum(index-3, 0)]
-        length = np.linalg.norm(tangent, axis=1)
-        good = length > 0
-        p = p[good]; tangent = tangent[good]/length[good, None]
-        indices = (p[:, 0], p[:, 1])
-        np.add.at(yy, indices, tangent[:, 0]**2)
-        np.add.at(yx, indices, tangent[:, 0]*tangent[:, 1])
-        np.add.at(xx, indices, tangent[:, 1]**2)
-        np.add.at(count, indices, 1)
-    support = count > 0
-    if not support.any():
-        return yy, yx, xx
+        indices.append(np.ravel_multi_index(p.T, shape))
+        values.append(tangent)
+    if not indices:
+        return None, None
+    tangent = np.concatenate(values)
+    length = np.linalg.norm(tangent, axis=1)
+    good = length > 0
+    if not good.any():
+        return None, None
+    ty, tx = (tangent[good]/length[good, None]).T
+    pixels, site = np.unique(np.concatenate(indices)[good], return_inverse=True)
+    site += 1
+    lookup = np.zeros(shape, np.int32 if len(pixels) <= np.iinfo(np.int32).max else np.intp)
+    lookup.flat[pixels] = np.arange(1, len(pixels)+1)
+    channels = np.zeros((4, len(pixels)+1))
+    for dest, data in zip(channels, (ty**2, ty*tx, tx**2, 1.)):
+        np.add.at(dest, site, data)
+    return lookup, channels
+
+
+# On the 2D pixel lattice the Euclidean feature transform breaks distance
+# ties by column first and row second. Probe nearby sites in precisely that
+# order. The radius only changes the cost of the search: remote queries
+# always use the complete set of tangent sites.
+_NEAR_RADIUS = 6
+_OFFSETS = sorted((x*x+y*y, x, y)
+                  for x in range(-_NEAR_RADIUS, _NEAR_RADIUS+1)
+                  for y in range(-_NEAR_RADIUS, _NEAR_RADIUS+1)
+                  if x*x+y*y <= _NEAR_RADIUS**2)
+
+
+def _nearest_sites(lookup, rows, cols):
+    radius = _NEAR_RADIUS
+    pad = np.pad(lookup, radius)
+    width = pad.shape[1]
+    pending = (rows+radius)*width + cols+radius
+    index = np.arange(len(rows))
+    sites = np.empty(len(rows), lookup.dtype)
+    data = pad.ravel()
+    for _, dx, dy in _OFFSETS:
+        found = data[pending+dy*width+dx]
+        hit = found != 0
+        if hit.any():
+            sites[index[hit]] = found[hit]
+            index, pending = index[~hit], pending[~hit]
+            if not len(index):
+                return sites
+    # Prefer a raster transform if a large area is far from any fiber.
+    if len(index) > lookup.size//64:
+        return None
+    points = np.column_stack(np.nonzero(lookup))
+    query = np.column_stack((rows[index], cols[index]))
+    tree = cKDTree(points)
+    dist, nearest = tree.query(query, k=2)
+    ids = nearest[:, 0]
+    tied = np.flatnonzero(dist[:, 0] == dist[:, 1])
+    if len(tied):
+        # Query the complete shell, including all equidistant sites.
+        radii = np.nextafter(dist[tied, 0], np.inf)
+        for i, choices in zip(tied, tree.query_ball_point(query[tied], radii)):
+            ids[i] = min(choices, key=lambda j: (points[j, 1], points[j, 0]))
+    sites[index] = lookup[tuple(points[ids].T)]
+    return sites
+
+
+def _smooth_sites(lookup, channels, sites):
+    # Sigma 1, truncate 4, constant zero outside. Preserve SciPy's symmetric
+    # summation order, including its intermediate rounding between axes.
+    # Only horizontal support around requested sites needs the vertical pass.
+    weights = ndi.gaussian_filter1d(np.eye(1, 9, 4)[0], 1., mode='constant')
+    needed = np.unique(sites)
+    pixels = np.flatnonzero(lookup)[needed-1]
+    pad = np.pad(lookup, 4)
+    width = pad.shape[1]
+    y, x = np.divmod(pixels, lookup.shape[1])
+    horizontal = ((y+4)*width+x)[:, None] + np.arange(9)
+    index = np.zeros(pad.size, np.int32)
+    index[horizontal] = 1
+    positions = np.flatnonzero(index)
+    index[positions] = np.arange(len(positions))
+    horizontal = index[horizontal].T.copy()
+    del index
+    data = pad.ravel()
+    vertical = [data[positions+i*width] for i in range(-4, 5)]
+
+    def convolve(samples, offsets):
+        result = samples[offsets[4]] * weights[4]
+        for i in range(4):
+            result += (samples[offsets[i]] + samples[offsets[8-i]]) * weights[i]
+        return result
+
+    smoothed = np.zeros_like(channels)
+    for dest, channel in zip(smoothed, channels):
+        dest[needed] = convolve(convolve(channel, vertical), horizontal)
+    return smoothed, needed
+
+
+def _target_tensor(lookup, channels, target):
+    # The sparse plan is bounded in both raster and sample space. Use
+    # the tiled plan for densely occupied masks and very large images.
+    if (lookup.size <= 8_388_608 and channels.shape[1] <= 262_144
+            and np.count_nonzero(target) <= min(524_288, lookup.size//6)):
+        rows, cols = np.nonzero(target)
+        sites = _nearest_sites(lookup, rows, cols)
+        if sites is not None:
+            smooth, needed = _smooth_sites(lookup, channels, sites)
+            weight = np.maximum(smooth[3, needed], 1e-12)
+            a, b, c = smooth[:3, needed] / weight
+            trace = a+c
+            minor = (trace - np.sqrt((a-c)**2 + 4*b*b))/2
+            norm = np.maximum(trace, 1e-12)
+            result = tuple(np.zeros(lookup.shape, float) for _ in range(3))
+            for dest, response in zip(result, (a-minor, b, c-minor)):
+                smooth[0, needed] = response/norm
+                dest[rows, cols] = smooth[0, sites]
+            return result
+    # Use all paths, including nearby undisputed components, as direction
+    # evidence. Only pixels of disputed components will be queried.
+    # Block size and initial search radius control temporary space and
+    # retries only. Neither truncates the search or alters the metric.
+    shape = lookup.shape
+    result = tuple(np.zeros(shape, float) for _ in range(3))
+    block = 192
+    for y in range(0, shape[0], block):
+        for x in range(0, shape[1], block):
+            local = target[y:y+block, x:x+block]
+            if not local.any():
+                continue
+            rows, cols = np.nonzero(local)
+            rows += y
+            cols += x
+            # Keep four more pixels for the full support of sigma=1. Any
+            # unseen site must be strictly farther than the accepted radius.
+            radius = 8
+            while True:
+                margin = radius + 4
+                i, j = max(0, rows.min()-margin), max(0, cols.min()-margin)
+                box = np.s_[i:rows.max()+margin+1, j:cols.max()+margin+1]
+                if radius >= block:
+                    # Avoid repeated tile expansions across broad foreground.
+                    del result
+                    return _extend(lookup, channels)
+                if lookup[box].any():
+                    nearest = ndi.distance_transform_edt(
+                        lookup[box] == 0, return_distances=False, return_indices=True)
+                    r, c = rows-i, cols-j
+                    p, q = nearest[:, r, c]
+                    if lookup[box].shape == shape or np.max((p-r)**2 + (q-c)**2) <= radius**2:
+                        break
+                radius *= 2
+            tile = _extend(lookup[box], channels, (p, q))
+            for out, values in zip(result, tile):
+                out[rows, cols] = values
+    return result
+
+
+def _extend(lookup, channels, nearest=None):
     # Smooth only locally around the paths, then extend their tangent estimates.
-    weight = np.maximum(ndi.gaussian_filter(count, 1., mode="constant")[support], 1e-12)
-    del count
-    a, b, c = [ndi.gaussian_filter(t, 1., mode="constant")[support] / weight
-               for t in (yy, yx, xx)]
-    del yy, yx, xx
+    support = lookup > 0
+
+    def smooth(channel):
+        return ndi.gaussian_filter(channel[lookup], 1., mode="constant")[support]
+
+    weight = np.maximum(smooth(channels[3]), 1e-12)
+    a, b, c = [smooth(t) / weight for t in channels[:3]]
     trace = a + c
     contrast = np.sqrt((a-c)**2 + 4*b*b)
     minor = (trace-contrast)/2
     norm = np.maximum(trace, 1e-12)
-    nearest = ndi.distance_transform_edt(~support, return_distances=False, return_indices=True)
-    index = np.zeros(shape, dtype=np.intp)
+    if nearest is None:
+        nearest = ndi.distance_transform_edt(~support, return_distances=False, return_indices=True)
+    index = np.zeros(support.shape, dtype=lookup.dtype)
     index[support] = np.arange(len(weight))
     site = index[tuple(nearest)]
     return ((a-minor)/norm)[site], (b/norm)[site], ((c-minor)/norm)[site]
 
 
+def partition_competition(components, lookup, group_sizes, fibers, markers, intensity, weight):
+    """Propagate only where multiple paths compete for the same component."""
+    grown = lookup[components]
+    disputed = (group_sizes > 1)[components]
+    tensor = centerline_direction_tensor(fibers, markers.shape, target=disputed) if weight else None
+    labels = partition_regions(disputed, markers, intensity, tensor, weight,
+                               normalization_mask=grown > 0)
+    grown[disputed] = labels[disputed]
+    return grown
 
-def partition_regions(mask, markers, intensity, direction_tensor=None, direction_weight=1.):
+
+def partition_regions(mask, markers, intensity, direction_tensor=None, direction_weight=1.,
+                      *, normalization_mask=None):
     """Multi-source geodesic Voronoi partition of a foreground mask.
 
     Every centerline marker is fixed. Eight-connected path cost is Euclidean
@@ -68,17 +248,20 @@ def partition_regions(mask, markers, intensity, direction_tensor=None, direction
     if not np.isfinite(direction_weight) or direction_weight < 0:
         raise ValueError("Direction guidance must be finite and nonnegative")
     mask = np.asarray(mask, bool)
-    labels = np.where(mask, markers, 0).astype(np.int32)
+    labels = np.zeros(mask.shape, np.int32)
+    np.copyto(labels, markers, where=mask, casting="unsafe")
     values = np.asarray(intensity, float)
-    finite = mask & np.isfinite(values)
+    # Preserve the same contrast scale across all accepted components.
+    finite = (mask if normalization_mask is None else normalization_mask) & np.isfinite(values)
     normalized = np.zeros(mask.shape, float)
     if finite.any():
         lo, hi = np.percentile(values[finite], (1, 99))
         if hi > lo:
+            finite &= mask
             normalized[finite] = np.clip((values[finite]-lo)/(hi-lo), 0, 1)
     costs = np.full(mask.shape, np.inf)
-    seeds = np.argwhere(labels > 0)
-    costs[labels > 0] = 0
+    seeds = np.nonzero(labels > 0)
+    costs[seeds] = 0
     height, width = mask.shape
     steps = [(dy, dx, np.hypot(dy, dx)) for dy in (-1, 0, 1)
              for dx in (-1, 0, 1) if dy or dx]
@@ -86,36 +269,57 @@ def partition_regions(mask, markers, intensity, direction_tensor=None, direction
     # Centerlines seed the full length of each fiber. Most regions fill in a
     # few transverse steps. Relax many active pixels together, using exactly
     # the scalar cost and tie rule. Every improvement returns to the frontier.
-    y, x = seeds.T
+    y, x = seeds
+    if len(y) >= 256:
+        available = (mask & (markers == 0)).ravel()
+        flat_costs, flat_labels = costs.ravel(), labels.ravel()
+        norm = normalized.ravel()
+        guided = direction_tensor is not None and direction_weight
+        if guided:
+            a, b, c = (v.ravel() for v in direction_tensor)
     for _ in range(64):
         if len(y) < 256:
             break
-        source_cost, owner = costs[y, x], labels[y, x]
+        source = y * width + x
+        source_cost, owner = flat_costs[source], flat_labels[source]
         changed = []
         for dy, dx, length in steps:
-            yy, xx = y + dy, x + dx
-            use = (yy >= 0) & (yy < height) & (xx >= 0) & (xx < width)
-            k = np.flatnonzero(use)
-            k = k[mask[yy[k], xx[k]] & (markers[yy[k], xx[k]] == 0)]
+            # A linear step is valid only if it cannot wrap across a row.
+            valid = (x > 0 if dx < 0 else x < width-1) if dx else None
+            if dy:
+                rows = y > 0 if dy < 0 else y < height-1
+                valid = rows if valid is None else valid & rows
+            k = np.flatnonzero(valid)
+            shift = dy*width + dx
+            k = k[available[source[k] + shift]]
             if not len(k):
                 continue
-            sy, sx, ty, tx = y[k], x[k], yy[k], xx[k]
+            # Both penalties are nonnegative. This bound keeps exact ties
+            # for the owner comparison and skips already cheaper sites.
+            dest = source[k] + shift
+            possible = source_cost[k] + length <= flat_costs[dest]
+            k, dst = k[possible], dest[possible]
+            if not len(k):
+                continue
+            src = source[k]
             penalty = 0.
-            if direction_tensor is not None and direction_weight:
-                a, b, c = direction_tensor
-                penalty = ((a[sy,sx]+a[ty,tx])*dy*dy +
-                           2*(b[sy,sx]+b[ty,tx])*dy*dx +
-                           (c[sy,sx]+c[ty,tx])*dx*dx)/(2*length*length)
+            if guided:
+                if dy and dx:
+                    penalty = ((a[src]+a[dst]) + 2*(b[src]+b[dst])*dy*dx +
+                               (c[src]+c[dst]))/(2*length*length)
+                else:
+                    channel = a if dy else c
+                    penalty = (channel[src]+channel[dst])/2.
             candidate = source_cost[k] + length * (
-                1 + 2*np.abs(normalized[sy,sx]-normalized[ty,tx]) +
+                1 + 2*np.abs(norm[src]-norm[dst]) +
                 direction_weight*np.maximum(0., penalty))
-            previous = costs[ty, tx]
-            better = (candidate < previous) | ((candidate == previous) & (owner[k] < labels[ty, tx]))
+            previous = flat_costs[dst]
+            better = (candidate < previous) | ((candidate == previous) & (owner[k] < flat_labels[dst]))
             if better.any():
-                ty, tx = ty[better], tx[better]
-                costs[ty, tx] = candidate[better]
-                labels[ty, tx] = owner[k[better]]
-                changed.append(ty*width + tx)
+                dst = dst[better]
+                flat_costs[dst] = candidate[better]
+                flat_labels[dst] = owner[k[better]]
+                changed.append(dst)
         if not changed:
             return labels
         y, x = np.divmod(np.unique(np.concatenate(changed)), width)

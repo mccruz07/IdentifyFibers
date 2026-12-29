@@ -3,8 +3,8 @@ from collections import defaultdict
 import numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
-from skimage.graph import MCP_Geometric
 
+from .geodesic import shortest_path
 from .planar_pairs import complete_crossing, separate
 
 
@@ -45,10 +45,9 @@ def _tube(signal, smooth, valid, core, bg, noise, cfg, radius, tracks):
     costs = np.full(valid.shape, np.inf)
     support = valid & (smooth > 0)
     costs[support] = 1. / (distance[support] * smooth[support])
-    mcp = MCP_Geometric(costs)
-    if not np.isfinite(mcp.find_costs([first], [last])[0][last]):
+    path = shortest_path(costs, first, last)
+    if path is None:
         return
-    path = np.asarray(mcp.traceback(last))
     # Measure the distance to the path pixels as unit cells, so that
     # an even-width tube remains admissible on the discrete lattice.
     tree = cKDTree(path)
@@ -129,7 +128,7 @@ def _supported_fade(path, signal, missed, bg, noise, cfg, radius):
     return all(qualified[i:j].any() for i, j in bounds)
 
 
-def recover(paths, mask, enhanced, region, cfg, evidence, image=None):
+def recover(paths, mask, enhanced, region, cfg, evidence, image=None, *, warnings=None):
     """Use existing ridge evidence to reconnect two visible ends across a fade.
 
     The extra domain is used for searches only. Add only supported center
@@ -154,23 +153,38 @@ def recover(paths, mask, enhanced, region, cfg, evidence, image=None):
     for i, path in enumerate(paths):
         groups[domains[tuple(path[0])]].append(i)
     changed = {}
+    review = set()
+    # The registered profile can span the full transverse extent of
+    # an admissible pair plus one detector pixel for second differences.
+    # Halo samples are evidence only, never extra traversable foreground.
+    margin = int(np.ceil(3 * cfg.max_width)) + 1
     for key, idx in groups.items():
         if not key:
             continue
         nlong = sum(len(paths[i]) >= cfg.max_width for i in idx)
         if not nlong:
             continue
-        box = boxes[key - 1]
+        tight = boxes[key - 1]
+        extent = tuple(s.stop - s.start for s in tight)
+        minimum = cfg.minimum_length / cfg.pixel_size
+        check_pair = np.hypot(*extent) >= max(minimum + cfg.max_width, 2 * cfg.max_width)
+        if not check_pair and nlong < 2:
+            continue
+        box = tuple(slice(max(0, s.start - margin), min(n, s.stop + margin))
+                    for s, n in zip(tight, mask.shape))
         origin = np.array([s.start for s in box])
         valid = domains[box] == key
         tracks = [paths[i] - origin for i in idx]
-        minimum = cfg.minimum_length / cfg.pixel_size
-        if np.hypot(*valid.shape) >= max(minimum + cfg.max_width, 2 * cfg.max_width):
+        # A neighboring domain cannot supply evidence for this one.
+        observed = region[box] & (valid | (domains[box] == 0))
+        if check_pair:
             domain = valid & (mask[box] | evidence["foreground"][box])
-            pair = separate(signal[box], domain, cfg, noise, tracks)
+            diagnostic = {}
+            pair = separate(signal[box], domain, cfg, noise, tracks, diagnostic=diagnostic,
+                            region=observed, extent=extent)
             if pair is None and image is not None:
                 pair = complete_crossing(tracks, domain, cfg, mask[box] & valid,
-                                         image[box], region[box])
+                                         image[box], observed)
             if pair is not None:
                 for j in idx:
                     changed[j] = []
@@ -179,9 +193,12 @@ def recover(paths, mask, enhanced, region, cfg, evidence, image=None):
                     mask[tuple(q.T)] = True
                 changed[idx[0]] = pair
                 continue
+            if diagnostic.get("unsupported_pair"):
+                review.update(idx)
         if nlong < 2:
             continue
-        path = _tube(signal[box], smooth[box], valid, mask[box] & valid,
+        local = np.where(observed, signal[box], bg)
+        path = _tube(local, smooth[box], valid, mask[box] & valid,
                      bg, noise, cfg, radius, tracks)
         if path is None:
             continue
@@ -190,4 +207,12 @@ def recover(paths, mask, enhanced, region, cfg, evidence, image=None):
         for i in idx:
             changed[i] = []
         changed[idx[0]] = [path]
-    return [p for i, q in enumerate(paths) for p in changed.get(i, [q])], bool(changed)
+    # A group can be replaced by a single tube. Map its warning to the
+    # returned indices before short-path rejection and object renumbering.
+    output = []
+    for i, q in enumerate(paths):
+        for p in changed.get(i, [q]):
+            if warnings is not None and i in review:
+                warnings.add(len(output))
+            output.append(p)
+    return output, bool(changed)

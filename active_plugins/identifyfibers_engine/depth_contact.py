@@ -56,7 +56,11 @@ def _independent(primary, path, missing, signal, floor, spacing, width, roi):
             p, q = p[valid], q[valid]
         if not len(p):
             return False
-        spill = max(spill, np.median(signal[tuple(q.T)]/signal[tuple(p.T)]))
+        source, adjacent = signal[tuple(p.T)], signal[tuple(q.T)]
+        if not (np.all(source > 0) and np.isfinite(source).all()
+                and np.isfinite(adjacent).all()):
+            return False
+        spill = max(spill, np.median(adjacent/source))
     near, far = missing[0], missing[-1]+1
     values = signal[tuple(path.T)]
     base = min(np.median(values[:near]), np.median(values[far:]))
@@ -111,7 +115,7 @@ def recover_depth(signal, valid, core, spacing, cfg, floor, roi=None):
             continue
         passage = path[missing]
         other = labels == i
-        maximum = ndi.maximum_filter(np.where(other, signal, 0), size=size)
+        maximum = ndi.maximum_filter(np.where(other, signal, -np.inf), size=size)
         if not np.all(maximum[tuple(passage.T)] > signal[tuple(passage.T)]):
             continue
         distance = ndi.distance_transform_edt(np.pad(other, 1), sampling=spacing)

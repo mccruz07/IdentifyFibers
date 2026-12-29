@@ -4,18 +4,57 @@ import numpy as np
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 from cellprofiler_core.image import Image
 from cellprofiler_core.object import Objects
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, ValidationError
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.text import Float
 from .cellprofiler_module import IdentifyFibers as PlanarModule
+from .probability11 import PROBABILITY, external_foreground
+from . import options11
 from .volume_summary import SUMMARY_KEYS, summarize, parent_summaries, table_rows
 from .volume import FEATURES, Settings3D, analyze_volume
+
+
+def _relative_spacing(image):
+    """CellProfiler normalizes Z, Y, X spacing to the Y pixel size."""
+    message = ("Expected finite positive relative spacing in Z, Y, X order "
+               "with Y = 1. Check NamesAndTypes and the image provider.")
+    try:
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            relative = np.asarray(image.spacing, dtype=float)
+    except (TypeError, IndexError, ValueError) as exc:
+        raise ValueError(message) from exc
+    if (relative.shape != (3,) or not np.isfinite(relative).all()
+            or np.any(relative <= 0) or relative[1] != 1):
+        raise ValueError(message)
+    return relative
+
+
+def _display_paths(fibers, shape):
+    """Color by trace ID. Reserve one display-only value for shared sites.
+
+    This array never backs the output Objects or the binary skeleton.
+    Repeated visits within a single path count once. A third visitor
+    cannot count a previously shared voxel again.
+    """
+    canvas = np.zeros(shape, dtype=np.int32)
+    marker = len(fibers) + 1
+    shared = 0
+    for index, fiber in enumerate(fibers, 1):
+        path = fiber["path"]
+        where = tuple(path.T)
+        previous = canvas[where]
+        fresh = (previous != 0) & (previous != marker)
+        if fresh.any():
+            coords = np.ravel_multi_index(tuple(path[fresh].T), shape)
+            shared += np.unique(coords).size
+        canvas[where] = np.where(previous != 0, marker, index)
+    return canvas, shared
 
 
 class IdentifyFibers(PlanarModule):
     # CellProfiler displays the public class docstring. Keep a single guide.
     __doc__ = PlanarModule.__doc__
-    variable_revision_number = 16
+    variable_revision_number = 18
     VOLUME = "3D volume"
     # Literal choice and position in the revision-15 serialized schema.
     _VOLUME_REV15 = "3D volume (test candidate)"
@@ -56,13 +95,33 @@ class IdentifyFibers(PlanarModule):
         )
         self.vol_seg = Choice(
             "3D segmentation source",
-            ["Sato + Otsu", "Sato + hysteresis", "Sato + ridge hysteresis", "CellProfiler binary volume"],
-            doc="Start with Sato + Otsu. Try Sato + hysteresis if a visible fiber fades. Try Sato + ridge hysteresis for two nearby peaks or a dim bend. Follow each path through Z to check for false connections. CellProfiler binary volume uses a registered mask and creates no enhanced image.",
+            ["Sato + ridge hysteresis", "Sato + continuity", "Sato + Otsu", "Sato + hysteresis", "CellProfiler binary volume", PROBABILITY],
+            doc="Start with Sato + ridge hysteresis for nearby peaks and dim bends. Try Sato + continuity if a bent strand breaks or two close peaks collapse into one. Continuity also checks whether opposing branch tips can join inside the same foreground. Inspect both ends and the dim interval in consecutive Z planes. A real gap or two close ends can be ambiguous. Check a blank region and a broad isolated fiber for false tracks. Otsu uses one global threshold. Ordinary hysteresis can also include faint background between fibers. CellProfiler binary volume uses your mask and creates no enhanced image. The probability mode thresholds a separate map on the same grid and also skips enhancement.",
         )
+        self.refine_junctions = Binary(
+            "Reassess four-arm junctions?", False,
+            doc="Test alternative pairings at isolated four-arm contacts. Turn on when a trace switches fibers at a crossing. Check both arms against the input. Fiber_JunctionRefined marks reassigned paths. A projection cannot establish which fiber is on top.",
+        )
+        self.bridge_gaps = Binary(
+            "Link tips across weak signal?", False,
+            doc="Turn on to test aligned tips in separate regions for a faint continuation. Inspect the original image before accepting a link. Fiber_InferredLength reports the length attributed to the connector in pixels. The original intensities and foreground mask are preserved.",
+        )
+        self.protect_valleys = Binary(
+            "Separate parallel ridges with a valley?", False,
+            doc="Try this when two parallel fibers form one region. Look for two bright peaks and a sustained darker interval across the pair. Compare an isolated thick fiber. A dark stripe within a single fiber can also produce two peaks.",
+        )
+        self.depth_correction = Binary(
+            "Compensate for contrast loss with depth?", False,
+            doc="Use only when signal fades systematically along Z. Compare deep and shallow planes for false tracks. Biological changes in brightness can mimic attenuation. Fiber3D_DepthLogSlopePerUm and Fiber3D_DepthBackgroundRange report the log slope per µm and background shift per parent. Intensities use original voxels.",
+        )
+        options11.create(self)
         self.skeleton_image.doc = (
             "In 2D the binary skeleton includes paths before length filtering. "
             "In 3D it contains the centerlines of accepted objects. "
-            "Paths can meet at junctions."
+            "In the 3D preview, a white center voxel belongs to two or more "
+            "accepted paths. This can be a crossing. Follow both IDs above "
+            "and below the contact. A zero count does not rule out a merged bundle. "
+            "The saved skeleton is binary. Each object voxel has one owner."
         )
 
     def volumetric(self):
@@ -76,7 +135,11 @@ class IdentifyFibers(PlanarModule):
             self.vol_max,
             self.vol_length,
             self.vol_seg,
-        ]
+            self.refine_junctions,
+            self.bridge_gaps,
+            self.protect_valleys,
+            self.depth_correction,
+        ] + options11.settings(self)
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number <= 14:
@@ -95,37 +158,74 @@ class IdentifyFibers(PlanarModule):
                 raise ValueError("Incomplete or invalid IdentifyFibers revision 15 settings.")
             if values[index] == self._VOLUME_REV15:
                 values[index] = self.VOLUME
-            return values, 16
+            setting_values, variable_revision_number = values, 16
+        if variable_revision_number == 16:
+            # Append only. No earlier pipeline opts in to a changed analysis.
+            if len(setting_values) != 36:
+                raise ValueError("Incomplete or invalid IdentifyFibers revision 16 settings.")
+            setting_values, variable_revision_number = list(setting_values) + ["No"] * 4, 17
+        if variable_revision_number == 17:
+            if len(setting_values) != 40:
+                raise ValueError("Incomplete or invalid IdentifyFibers revision 17 settings.")
+            return list(setting_values) + list(options11.DEFAULTS), 18
         return setting_values, variable_revision_number
+
+    def _planar_controls(self):
+        if self.threshold_method.value in ("CellProfiler binary image", PROBABILITY, "Oriented tracks"):
+            return {}
+        options = {"refine_junctions": self.refine_junctions, "bridge_gaps": self.bridge_gaps}
+        if self.threshold_method.value in ("Ridge hysteresis", "Ridge + contact check"):
+            options["protect_valleys"] = self.protect_valleys
+        return options
+
+    def _planar_options(self):
+        return {name: True for name, field in self._planar_controls().items() if field.value}
+
+    def _depth_available(self):
+        return self.vol_seg.value in ("Sato + ridge hysteresis", "Sato + continuity")
+
+    def _depth_enabled(self):
+        return self._depth_available() and self.depth_correction.value
+
+    def _volume_features(self):
+        return tuple(FEATURES) + (("DepthLogSlopePerUm", "DepthBackgroundRange") if self._depth_enabled() else ())
 
     def visible_settings(self):
         if self.workflow.value != self.VOLUME:
-            return [self.workflow] + super().visible_settings()
+            fields = [self.workflow] + super().visible_settings()
+            fields.extend(field for field in self._planar_controls().values()
+                          if self.show_advanced.value or field.value)
+            return fields + options11.visible(self)
         fields = [self.workflow, self.input_image, self.analysis_mode]
         if self.analysis_mode.value == self.MODE_OBJECTS:
             fields.append(self.input_objects)
         fields += [self.output_objects, self.y_um, self.vol_seg]
-        if self.vol_seg.value != "CellProfiler binary volume":
+        if self.vol_seg.value not in ("CellProfiler binary volume", PROBABILITY):
             fields.extend([self.vol_min, self.vol_max, self.threshold_correction])
         else:
-            fields.extend([self.binary_image, self.vol_max])
+            if self.vol_seg.value == PROBABILITY:
+                fields.extend([self.probability_image, self.probability_cutoff, self.vol_max])
+            else:
+                fields.extend([self.binary_image, self.vol_max])
         fields.extend([self.vol_length, self.show_advanced])
         if self.show_advanced.value:
             fields.extend([self.crossing_max_angle, self.skeleton_image])
-            if self.vol_seg.value != "CellProfiler binary volume":
+            if self.vol_seg.value not in ("CellProfiler binary volume", PROBABILITY):
                 fields.append(self.enhanced_image)
-        return fields
+        if self._depth_available() and (self.show_advanced.value or self.depth_correction.value):
+            fields.append(self.depth_correction)
+        return fields + options11.visible(self)
 
     def _image_outputs(self):
         """Image names produced by run(), including names hidden in the simple UI."""
         if self.workflow.value == self.VOLUME:
-            if self.vol_seg.value != "CellProfiler binary volume":
+            if self.vol_seg.value not in ("CellProfiler binary volume", PROBABILITY):
                 return [self.skeleton_image, self.enhanced_image]
             return [self.skeleton_image]
         outputs = [self.enhanced_image, self.skeleton_image, self.uncovered_image]
         if self.use_fft.value:
             outputs.extend([self.fft_plot_name, self.fft_report_name])
-        return outputs
+        return outputs + options11.images(self)
 
     def other_providers(self, group):
         # CellProfiler discovers only visible Name settings automatically.
@@ -135,7 +235,7 @@ class IdentifyFibers(PlanarModule):
         visible = {s.key() for s in self.visible_settings()}
         return [s.value for s in self._image_outputs() if s.key() not in visible]
 
-    def _validate_names(self):
+    def _validate_names(self, pipeline):
         if (self.analysis_mode.value == self.MODE_OBJECTS and
                 self.input_objects.value == self.output_objects.value):
             raise ValidationError(
@@ -145,11 +245,34 @@ class IdentifyFibers(PlanarModule):
         binary = (
             self.vol_seg.value == "CellProfiler binary volume"
             if self.workflow.value == self.VOLUME
-            else self.threshold_method.value == "CellProfiler binary image"
+            else self.threshold_method.value in ("CellProfiler binary image", PROBABILITY)
         )
         used = {self.input_image.value}
-        if binary:
+        if options11.probability(self):
+            used.add(self.probability_image.value)
+        elif binary:
             used.add(self.binary_image.value)
+        if pipeline is not None:
+            # Include channels from unrelated modules. CellProfiler would
+            # otherwise replace an existing image silently in ImageSet.add.
+            if hasattr(pipeline, "get_provider_dictionary"):
+                used.update(pipeline.get_provider_dictionary(self.skeleton_image.group, self))
+            for other in pipeline.modules():
+                if other.module_name != self.module_name or other.module_num >= self.module_num:
+                    continue
+                if other.output_objects.value == self.output_objects.value:
+                    raise ValidationError(
+                        "Give each IdentifyFibers module a distinct output object name.",
+                        self.output_objects,
+                    )
+                used.update(s.value for s in other._image_outputs())
+            if hasattr(pipeline, "get_provider_dictionary"):
+                objects = pipeline.get_provider_dictionary(self.output_objects.group, self)
+                if self.output_objects.value in objects:
+                    raise ValidationError(
+                        f"Object name '{self.output_objects.value}' is already in use. "
+                        "Choose a different name for the fiber objects.", self.output_objects,
+                    )
         visible = {s.key() for s in self.visible_settings()}
         for output in self._image_outputs():
             if output.value in used:
@@ -163,74 +286,110 @@ class IdentifyFibers(PlanarModule):
 
     def validate_module(self, pipeline):
         super().validate_module(pipeline)
-        self._validate_names()
+        self._validate_names(pipeline)
+        options11.validate(self)
         if self.workflow.value == self.VOLUME:
             if not np.isfinite(self.y_um.value) or self.y_um.value <= 0:
                 raise ValidationError(
                     "Enter the acquired Y pixel size in micrometres.", self.y_um
                 )
             if (
-                self.vol_seg.value != "CellProfiler binary volume"
+                self.vol_seg.value not in ("CellProfiler binary volume", PROBABILITY)
                 and self.vol_min.value > self.vol_max.value
             ):
                 raise ValidationError(
                     "Maximum width must be at least minimum width.", self.vol_max
                 )
 
-        elif self.use_fft.value and not 0 <= self.fft_low.value < self.fft_high.value <= 0.5:
-            raise ValidationError("Set the FFT maximum above the minimum, up to 0.5 cycles/pixel.", self.fft_high)
+            numeric = [self.vol_max, self.vol_length, self.crossing_max_angle]
+            if self.vol_seg.value not in ("CellProfiler binary volume", PROBABILITY):
+                numeric.extend([self.vol_min, self.threshold_correction])
+        else:
+            numeric = [self.min_width, self.max_width, self.minimum_length,
+                       self.boundary_direction_weight, self.crossing_max_angle, self.neighbor_radius]
+            if self.min_width.value > self.max_width.value:
+                raise ValidationError(
+                    "Maximum width must be at least minimum width.", self.max_width
+                )
+            if self.threshold_method.value in self._automatic_methods:
+                numeric.append(self.threshold_correction)
+                if not 0 <= self.threshold_lower.value <= self.threshold_upper.value <= 1:
+                    raise ValidationError(
+                        "Show advanced settings and use ordered threshold bounds between 0 and 1.",
+                        self.threshold_upper if self.show_advanced.value else self.show_advanced,
+                    )
+            elif self.threshold_method.value == "Manual":
+                numeric.append(self.threshold_value)
+            elif self.threshold_method.value == "Percentile":
+                numeric.append(self.threshold_percentile)
+            if self.use_fft.value and not 0 <= self.fft_low.value < self.fft_high.value <= 0.5:
+                raise ValidationError("Set the FFT maximum above the minimum, up to 0.5 cycles/pixel.", self.fft_high)
+        visible = {setting.key() for setting in self.visible_settings()}
+        for setting in numeric:
+            if not np.isfinite(setting.value):
+                raise ValidationError(
+                    f"Enter a finite number for {setting.text}.",
+                    setting if setting.key() in visible else self.show_advanced,
+                )
 
-    def _summary_key(self, key):
-        # Several module instances may measure the same image and parent set.
+    def _volume_suffix(self, pipeline):
+        # Preserve custom 3D names even if this is the only module.
         name = self.output_objects.value
-        return key if name == "Fibers" else key + "_" + name
+        return self._instance_suffix(pipeline) if name == "Fibers" else "_" + name
 
     def _spacing_keys(self, pipeline):
         # Preserve existing CSV headers for a single module, including old
         # custom object names. Never replace a preceding volume's calibration.
         if pipeline is not None:
-            for module in pipeline.modules():
+            for module in pipeline.modules(exclude_disabled=False):
                 if module is self or module.module_num == self.module_num:
                     break
-                if (module.module_name == self.module_name and module.enabled
+                if (module.module_name == self.module_name
                         and module.workflow.value == self.VOLUME):
                     return tuple(k + "_" + self.output_objects.value for k in self.SPACING)
         return self.SPACING
 
     def _volume_schema(self, pipeline):
         obj = self.output_objects.value
-        schema = [(obj, "Fiber3D", key, COLTYPE_FLOAT) for key in FEATURES]
+        suffix = self._volume_suffix(pipeline)
+        schema = [(obj, "Fiber3D", key, COLTYPE_FLOAT) for key in self._volume_features()]
         schema += [(obj, "Location", "Center_" + axis, COLTYPE_FLOAT) for axis in "XYZ"]
         schema += [
             (obj, "Number", "Object_Number", COLTYPE_INTEGER),
             ("Image", "Count", obj, COLTYPE_INTEGER),
         ]
         schema += [("Image", "Fiber3D", key, COLTYPE_FLOAT) for key in self._spacing_keys(pipeline)]
-        schema += [("Image", "FiberSummary", self._summary_key(key), COLTYPE_FLOAT) for key in SUMMARY_KEYS]
+        schema += [("Image", "FiberSummary", key + suffix, COLTYPE_FLOAT) for key in SUMMARY_KEYS]
         if self.analysis_mode.value == self.MODE_OBJECTS:
             parent = self.input_objects.value
             schema += [
                 (obj, "Parent", parent, COLTYPE_INTEGER),
                 (parent, "Children", obj + "_Count", COLTYPE_INTEGER),
             ]
-            schema += [(parent, "FiberSummary", self._summary_key(key), COLTYPE_FLOAT) for key in SUMMARY_KEYS]
-        return schema
+            schema += [(parent, "FiberSummary", key + suffix, COLTYPE_FLOAT) for key in SUMMARY_KEYS]
+        return schema + options11.schema(self, pipeline)
 
     def get_measurement_columns(self, pipeline):
         if self.workflow.value != self.VOLUME:
-            return super().get_measurement_columns(pipeline)
+            return super().get_measurement_columns(pipeline) + [
+                (obj, cat + "_" + f, typ) for obj, cat, f, typ in options11.schema(self, pipeline)
+            ]
         return [(obj, cat + "_" + f, typ) for obj, cat, f, typ in self._volume_schema(pipeline)]
 
     def get_categories(self, pipeline, object_name):
         if self.workflow.value != self.VOLUME:
-            return super().get_categories(pipeline, object_name)
+            categories = super().get_categories(pipeline, object_name)
+            return categories + sorted({cat for obj, cat, _, _ in options11.schema(self, pipeline)
+                                        if obj == object_name and cat not in categories})
         return sorted(
             {cat for obj, cat, _, _ in self._volume_schema(pipeline) if obj == object_name}
         )
 
     def get_measurements(self, pipeline, object_name, category):
         if self.workflow.value != self.VOLUME:
-            return super().get_measurements(pipeline, object_name, category)
+            original = super().get_measurements(pipeline, object_name, category)
+            return original + [f for obj, cat, f, _ in options11.schema(self, pipeline)
+                               if obj == object_name and cat == category and f not in original]
         return [
             f
             for obj, cat, f, _ in self._volume_schema(pipeline)
@@ -238,10 +397,18 @@ class IdentifyFibers(PlanarModule):
         ]
 
     def run(self, workspace):
-        self._validate_names()
-        source = workspace.image_set.get_image(
-            self.input_image.value, must_be_grayscale=True
-        )
+        from .testcache11 import test_mode_cache
+        with test_mode_cache(self, workspace):
+            return self._run_once(workspace)
+
+    def _run_once(self, workspace):
+        self._validate_names(workspace.pipeline)
+        if options11.probability(self):
+            source = workspace.image_set.get_image(self.input_image.value)
+            if source.pixel_data.ndim != source.dimensions or source.pixel_data.dtype.kind not in "fiu":
+                raise ValueError("Use one grayscale intensity channel as the original signal, separate from the probability map.")
+        else:
+            source = workspace.image_set.get_image(self.input_image.value, must_be_grayscale=True)
         if self.workflow.value != self.VOLUME:
             if source.dimensions != 2:
                 raise ValueError("Select 3D volume in IdentifyFibers for this stack.")
@@ -252,7 +419,11 @@ class IdentifyFibers(PlanarModule):
             )
         if not np.isfinite(self.y_um.value) or self.y_um.value <= 0:
             raise ValueError("Set the physical size of one Y pixel in micrometres.")
-        spacing = np.asarray(source.spacing) * self.y_um.value
+        relative = _relative_spacing(source)
+        spacing = relative * self.y_um.value
+        analysis_mask = source.mask if source.has_mask else None
+        if analysis_mask is not None and analysis_mask.shape != source.pixel_data.shape:
+            raise ValueError("The input mask must match the volume shape.")
         binary = None
         if self.vol_seg.value == "CellProfiler binary volume":
             bm = workspace.image_set.get_image(
@@ -261,18 +432,27 @@ class IdentifyFibers(PlanarModule):
             if (
                 bm.dimensions != 3
                 or bm.pixel_data.shape != source.pixel_data.shape
-                or not np.allclose(bm.spacing, source.spacing)
+                or not np.allclose(_relative_spacing(bm), relative, atol=0.)
             ):
                 raise ValueError(
                     "The binary volume must have the same shape and relative spacing as the input."
                 )
-            binary = (bm.pixel_data & bm.mask) if bm.has_mask else bm.pixel_data
+            # An excluded voxel can clip a path; keep the valid domain
+            # separate from ordinary background in a binary segmentation.
+            binary = bm.pixel_data
+            if bm.has_mask:
+                domain = bm.mask
+                if domain.shape != binary.shape:
+                    raise ValueError("The binary mask must match the volume shape.")
+                analysis_mask = domain if analysis_mask is None else analysis_mask & domain
+        elif self.vol_seg.value == PROBABILITY:
+            binary, analysis_mask = external_foreground(self, workspace, source, analysis_mask, _relative_spacing)
         parents = None
         if self.analysis_mode.value == self.MODE_OBJECTS:
             parents = workspace.object_set.get_objects(self.input_objects.value)
             if parents.parent_image is not None and (
                 parents.parent_image.dimensions != 3
-                or not np.allclose(parents.parent_image.spacing, source.spacing)
+                or not np.allclose(_relative_spacing(parents.parent_image), relative, atol=0.)
             ):
                 raise ValueError(
                     "Parent objects and input volume must use the same voxel spacing."
@@ -285,16 +465,18 @@ class IdentifyFibers(PlanarModule):
             self.vol_min.value if binary is None else self.vol_max.value,
             self.vol_max.value,
             self.vol_length.value,
-            self.threshold_correction.value,
+            self.threshold_correction.value if binary is None else 1.0,
             self.crossing_max_angle.value,
             hysteresis=self.vol_seg.value == "Sato + hysteresis",
-            ridge_hysteresis=self.vol_seg.value == "Sato + ridge hysteresis",
+            ridge_hysteresis=self.vol_seg.value in ("Sato + ridge hysteresis", "Sato + continuity"),
+            continuity=self.vol_seg.value == "Sato + continuity",
+            depth_correction=self._depth_enabled(),
         )
         result = analyze_volume(
             source.pixel_data,
             spacing,
             cfg,
-            source.mask if source.has_mask else None,
+            analysis_mask,
             parents.segmented if parents is not None else None,
             binary,
         )
@@ -310,17 +492,19 @@ class IdentifyFibers(PlanarModule):
             )
         workspace.image_set.add(
             self.skeleton_image.value,
-            Image(result.centers, dimensions=3, parent_image=source),
+            Image(result.centers, dimensions=3, parent_image=source,
+                  mask=analysis_mask if self.vol_seg.value == PROBABILITY else None),
         )
         m = workspace.measurements
         fibers = result.fibers
         m.add_image_measurement("Count_" + name, len(fibers))
         summary = summarize(fibers)
+        suffix = self._volume_suffix(workspace.pipeline)
         for key, value in summary.items():
-            m.add_image_measurement("FiberSummary_" + self._summary_key(key), value)
+            m.add_image_measurement("FiberSummary_" + key + suffix, value)
         for key, v in zip(self._spacing_keys(workspace.pipeline), spacing):
             m.add_image_measurement("Fiber3D_" + key, v)
-        for key in FEATURES:
+        for key in self._volume_features():
             m.add_measurement(
                 name, "Fiber3D_" + key, np.asarray([f[key] for f in fibers], float)
             )
@@ -342,15 +526,25 @@ class IdentifyFibers(PlanarModule):
                 np.bincount(ids, minlength=parents.count + 1)[1:],
             )
             for key, values in parent_summaries(fibers, parents.count).items():
-                m.add_measurement(self.input_objects.value, "FiberSummary_" + self._summary_key(key), values)
+                m.add_measurement(self.input_objects.value, "FiberSummary_" + key + suffix, values)
+        options11.record(self, workspace, result, analysis_mask,
+                         parents.segmented if parents is not None else None, spacing, signal=source.pixel_data)
         if self.show_window:
             d = workspace.display_data
             d.source = source.pixel_data
             d.labels = result.labels
             d.detection = result.enhanced if binary is None else binary
-            d.centers = np.where(result.centers, result.labels, 0)
+            if binary is not None and analysis_mask is not None:
+                d.detection = binary & analysis_mask
+            d.centers, shared = _display_paths(fibers, result.labels.shape)
+            d.shared_sites = shared
             d.count = len(fibers)
             d.volume_rows = table_rows(d.count, summary, spacing)
+            review = sum(f["ComponentPathCount"] > 1 for f in fibers)
+            d.volume_rows.append(["Paths sharing a component", str(review), "objects"])
+            pairs = sum(int(f["RejoiningPathCount"]) for f in fibers) // 2
+            d.volume_rows.append(["Rejoining paths to review", str(pairs), "pairs"])
+            d.volume_rows.append(["Shared center sites", str(shared), "voxels"])
 
     def display(self, workspace, figure):
         if self.workflow.value != self.VOLUME:
@@ -359,7 +553,7 @@ class IdentifyFibers(PlanarModule):
         figure.set_subplots((3, 2), dimensions=3)
         ax = figure.subplot_imshow_grayscale(0, 0, d.source, title="Input fiber volume")
         figure.subplot_imshow_grayscale(
-            1, 0, d.detection, title=self.vol_seg.value, sharexy=ax
+            1, 0, d.detection, title=self.vol_seg.value + (" · depth check" if self._depth_enabled() else ""), sharexy=ax
         )
         # CellProfiler normally randomizes each label panel independently.
         # Reuse the 2D palette and a fixed scale for every Z plane. Only the
@@ -367,14 +561,21 @@ class IdentifyFibers(PlanarModule):
         from matplotlib.colors import ListedColormap
         from .geometry import label_overlay
 
-        palette = ListedColormap(label_overlay(np.arange(d.count + 1)[None, :])[0])
+        colors = label_overlay(np.arange(d.count + 1)[None, :])[0]
+        limit = d.count
+        center_title = "Centerlines"
+        if getattr(d, "shared_sites", 0):
+            colors = np.vstack([colors, np.ones((1, 3), colors.dtype)])
+            limit += 1
+            center_title = "Centerlines (white = shared)"
+        palette = ListedColormap(colors)
         for column, labels, title in (
             (0, d.labels, f"Fiber objects (n={d.count})"),
-            (1, d.centers, "Centerlines"),
+            (1, d.centers, center_title),
         ):
             figure.subplot_imshow(
                 column, 1, labels, title=title, sharexy=ax, normalize=False,
-                colormap=palette, vmin=0, vmax=max(1, d.count), interpolation="nearest",
+                colormap=palette, vmin=0, vmax=max(1, limit), interpolation="nearest",
             )
         # CellProfiler 4.2.8 removes plain Matplotlib axes on a Z change.
         # Its native grid persists while the user navigates the slices.
