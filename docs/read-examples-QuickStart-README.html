@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentifyFibers 2.0.0rc1 · QuickStart · IdentifyFibers 2.0.0rc1</title>
+<meta name="description" content="IdentifyFibers estimates apparent width from your image. Inspect the profiles in a plane or a calibrated Z-stack. Then choose whether to use one range across the study.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v2.0.0rc1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="index.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="index.pt-BR.html">PT</a><a hreflang="es" lang="es" title="Español" href="index.es.html">ES</a></nav></div></header>
+<main><div class="layout"><aside><small>IdentifyFibers</small><a href="index.pt-BR.html">Português</a><a href="index.html">English</a><a href="index.es.html">Español</a><hr><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></aside><article><h1 id="identifyfibers-200rc1--quickstart">IdentifyFibers 2.0.0rc1 · QuickStart</h1>
+<p><a href="read-examples-QuickStart-README.html#português">Português</a> · <a href="read-examples-QuickStart-README.html#english">English</a> · <a href="read-examples-QuickStart-README.html#español">Español</a></p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pipeline</th>
+<th>2D · 3 paths</th>
+<th>3D · 2 paths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Field</td>
+<td><a href="files/examples/QuickStart/2D/input/Field.tif" download>Field.tif</a></td>
+<td><a href="files/examples/QuickStart/3D/input/Field.ome.tif" download>Field.ome.tif</a></td>
+</tr>
+<tr>
+<td>Run</td>
+<td><a href="files/examples/QuickStart/2D/Run.cppipe" download>Run.cppipe</a></td>
+<td><a href="files/examples/QuickStart/3D/Run.cppipe" download>Run.cppipe</a></td>
+</tr>
+<tr>
+<td>Preview</td>
+<td><a href="files/examples/QuickStart/2D/Preview.cppipe" download>Preview.cppipe</a></td>
+<td><a href="files/examples/QuickStart/3D/Preview.cppipe" download>Preview.cppipe</a></td>
+</tr>
+<tr>
+<td>Fixed</td>
+<td><a href="files/examples/QuickStart/2D/Fixed.cppipe" download>Fixed.cppipe</a></td>
+<td><a href="files/examples/QuickStart/3D/Fixed.cppipe" download>Fixed.cppipe</a></td>
+</tr>
+<tr>
+<td>Reference</td>
+<td><a href="files/examples/QuickStart/2D/Reference.cppipe" download>Reference.cppipe</a></td>
+<td><a href="files/examples/QuickStart/3D/Reference.cppipe" download>Reference.cppipe</a></td>
+</tr>
+<tr>
+<td>Standard</td>
+<td><a href="files/examples/QuickStart/2D/reference/Standard.tif" download>Standard.tif</a></td>
+<td><a href="files/examples/QuickStart/3D/reference/Standard.ome.tif" download>Standard.ome.tif</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="português">Português</h2>
+<p>Em cada teste, abra um pipeline do quadro e adicione o <strong>Field</strong> da mesma coluna a <strong>Images</strong>. Apenas para <strong>Reference</strong>, acrescente também <strong>Standard</strong>. Mantenha os nomes originais dos arquivos e escolha uma pasta vazia por teste. Os sinais são simulados.</p>
+<ol>
+<li><strong>Run</strong> mede perfis e traça as fibras. Use <strong>Step</strong> no <strong>Test Mode</strong>. Depois, saia do modo de teste e use <strong>Analyze Images</strong> para exportar os CSV. O exemplo 2D deve produzir três fibras. O 3D contém duas fibras em planos distintos.</li>
+<li><strong>Preview</strong> mede perfis sem traçar objetos. Espere apenas a tabela da imagem, com colunas <code>FiberSurvey_*</code>. Os 57 perfis do exemplo 2D e os 78 do volume provêm de várias posições nas mesmas fibras.</li>
+<li><strong>Fixed</strong> usa os valores completos de <strong>Run</strong>. Compare os dois arquivos <code>Fibers.csv</code> no mesmo computador. Em <code>Image.csv</code>, <code>FiberSetup_Source</code> muda de 1 para 0.</li>
+<li><strong>Reference</strong> estima a faixa em um padrão propositalmente mais fino e mede <strong>Field</strong>. Observe <code>FiberSetup_Source = 2</code> e o novo limite superior. Em um estudo, escolha uma referência representativa, adquirida com a mesma amostragem.</li>
+</ol>
+<h2 id="english">English</h2>
+<p>Open a pipeline and add the <strong>Field</strong> from the same column to <strong>Images</strong>. For <strong>Reference</strong> only, also add <strong>Standard</strong>. Keep the filenames and choose an empty output directory for each run. All signals are simulated.</p>
+<ol>
+<li><strong>Run</strong> surveys and traces. Use <strong>Step</strong> in <strong>Test Mode</strong>, then exit test mode and run <strong>Analyze Images</strong> to write CSVs. Expect three fibers in 2D and two at different depths in 3D.</li>
+<li><strong>Preview</strong> produces only an image table with <code>FiberSurvey_*</code>. The 57 profiles in 2D and 78 across the volume are repeated sections of the same few fibers.</li>
+<li><strong>Fixed</strong> repeats the full precision settings from <strong>Run</strong>. Compare <code>Fibers.csv</code> on the same machine. In <code>Image.csv</code>, <code>FiberSetup_Source</code> changes from 1 to 0.</li>
+<li><strong>Reference</strong> samples a deliberately narrower standard and measures <strong>Field</strong>. Look for <code>FiberSetup_Source = 2</code> and a lower upper bound. For a study, choose a representative reference acquired with the same sampling.</li>
+</ol>
+<h2 id="español">Español</h2>
+<p>Abra un pipeline y añada a <strong>Images</strong> la imagen <strong>Field</strong> de la misma columna. Solo para <strong>Reference</strong>, añada también <strong>Standard</strong>. Mantenga los nombres originales y seleccione una carpeta vacía para cada prueba. Todas las señales son simuladas.</p>
+<ol>
+<li><strong>Run</strong> estima las anchuras y traza las fibras. Pulse <strong>Step</strong> en <strong>Test Mode</strong>. Salga del modo de prueba y pulse <strong>Analyze Images</strong> para guardar los CSV. Debería obtener tres fibras en 2D y dos a distintas profundidades en 3D.</li>
+<li><strong>Preview</strong> genera solo la tabla de imagen con <code>FiberSurvey_*</code>. Los 57 perfiles en 2D y los 78 en el volumen son secciones repetidas de las mismas fibras.</li>
+<li><strong>Fixed</strong> repite los valores de <strong>Run</strong> con toda su precisión. Compare los archivos <code>Fibers.csv</code> en el mismo equipo. En <code>Image.csv</code>, <code>FiberSetup_Source</code> pasa de 1 a 0.</li>
+<li><strong>Reference</strong> estima el intervalo en un patrón deliberadamente más fino y mide <strong>Field</strong>. Observe <code>FiberSetup_Source = 2</code> y el límite superior más bajo. Para su estudio, elija una referencia representativa con el mismo muestreo.</li>
+</ol>
+<h3 id="cellprofiler-428--linux">CellProfiler 4.2.8 · Linux</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th style="text-align:right">Median FWHM</th>
+<th style="text-align:right">Filter widths</th>
+<th>X / Y / Z</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2D · Field</td>
+<td style="text-align:right">7.243 px</td>
+<td style="text-align:right">1–13 px</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2D · Standard</td>
+<td style="text-align:right">3.777 px</td>
+<td style="text-align:right">1–7 px</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3D · Field</td>
+<td style="text-align:right">2.829 µm</td>
+<td style="text-align:right">1.415–5.658 µm</td>
+<td>0.50 / 0.25 / 0.80 µm</td>
+</tr>
+<tr>
+<td>3D · Standard</td>
+<td style="text-align:right">1.068 µm</td>
+<td style="text-align:right">0.50–2.00 µm</td>
+<td>0.50 / 0.25 / 0.80 µm</td>
+</tr>
+</tbody>
+</table></div>
+</article></div></main>
+<footer><div><span>IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

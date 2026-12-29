@@ -1,81 +1,232 @@
 <!doctype html>
 <html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medidas e CSV · IdentifyFibers 1.0</title><meta name="description" content="Com o nome padrão Fibers, cada linha de Fibers.csv descreve um objeto e cada linha de Image.csv resume uma imagem ou um volume. Use ImageNumber e ObjectNumber juntos para localizar uma fibra. O número">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medidas e CSV · IdentifyFibers 2.0.0rc1</title>
+<meta name="description" content="Confira a pré-análise em Image.csv Na prévia, procure FiberSurvey_Supported . O valor 1 indica suporte. Na extração, procure FiberSetup_* . Os sufixos _px e _um distinguem pixels e micr">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
-<link rel="alternate" hreflang="pt" href="../../pt/metrics/"><link rel="alternate" hreflang="es" href="../../es/metrics/"><link rel="alternate" hreflang="en" href="../../en/metrics/"></head>
-<body data-root="../../" data-language="pt" data-topic="metrics">
-<a class="skip" href="#main"></a>
-<header>
-<button id="burger" class="icon"></button>
-<a id="brand" href="../../pt/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
-<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/metrics/" lang="pt">PT</a><a href="../../es/metrics/" lang="es">ES</a><a href="../../en/metrics/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
-</header>
-<div id="veil" hidden></div><aside id="side"><nav><a href="../../pt/">Visão geral</a><a href="../../pt/start/">Primeiros passos</a><a href="../../pt/2d/">Segmentação 2D</a><a href="../../pt/compare/">Comparar métodos</a><a href="../../pt/3d/">Calibração 3D</a><a href="../../pt/masks/">Regiões e máscaras</a><a href="../../pt/troubleshoot/">Solução de problemas</a><a href="../../pt/metrics/">Medidas e CSV</a><a href="../../pt/orientation/">Orientação e FFT</a><a href="../../pt/methods/">Processamento</a><a href="../../pt/cite/">Como citar</a></nav></aside>
-<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../pt/">IdentifyFibers / Documentação</a><div><button id="copyurl" title="Copiar link" aria-label="Copiar link"><span>Copiar link</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Medidas e CSV</h1><section><p>Com o nome padrão <strong>Fibers</strong>, cada linha de <code>Fibers.csv</code> descreve um objeto e cada linha de <code>Image.csv</code> resume uma imagem ou um volume. Use <code>ImageNumber</code> e <code>ObjectNumber</code> juntos para localizar uma fibra. O número do objeto pode mudar entre execuções.</p>
-<table>
+<link rel="alternate" hreflang="pt-BR" href="../../pt/metrics/index.html"><link rel="alternate" hreflang="es" href="../../es/metrics/index.html"><link rel="alternate" hreflang="en" href="../../en/metrics/index.html">
+<noscript><style>#burger,#theme,#search,.crumb button,.viewer,.survey,.calc{display:none} @media(max-width:980px){aside#side{position:static;width:100%;transform:none;padding:8px}nav{display:flex;flex-direction:row;flex-wrap:wrap}nav h2,nav footer{display:none}}</style></noscript>
+<script src="../../if-docs/content.js" defer></script><script src="../../if-docs/search-pt.js" defer></script><script src="../../survey.js" defer></script><script src="../../if-docs/manual.js" defer></script></head><body data-root="../../" data-language="pt" data-topic="metrics">
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header><button id="burger" class="icon" aria-label="Menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg></button>
+<a id="brand" href="../../pt/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span title="Candidata para testes">2.0.0rc1</span></a>
+<div class="utilities"><button id="search" aria-label="Buscar no manual" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><span>Buscar no manual</span><kbd>Ctrl K</kbd></button>
+<div id="lang"><a href="../../pt/metrics/index.html" hreflang="pt-BR" lang="pt-BR" title="Português" aria-current="page">PT</a><a href="../../es/metrics/index.html" hreflang="es" lang="es" title="Español">ES</a><a href="../../en/metrics/index.html" hreflang="en" lang="en" title="English">EN</a></div><button id="theme" class="icon" aria-label="Modo escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z"/></svg></button></div></header>
+<div id="veil" hidden></div><aside id="side"><nav aria-label="Manual interativo"><h2>Comece aqui</h2><a href="../../pt/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Visão geral</a>
+<a href="../../pt/start/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4Q9 2 12 5Q15 2 21 4V20Q16 18 12 21Q8 18 3 20V4Z M12 5V21"/></svg>Primeiros passos</a>
+<a href="../../pt/preanalysis/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4V20M19 4V20M2 12H22M8 9L5 12L8 15M16 9L19 12L16 15"/></svg>Pré-análise</a>
+<h2>Análise de imagens</h2><a href="../../pt/2d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10M14 6H21M4 12H15M19 12H21M4 18H6M10 18H21M10 4H14V8H10ZM15 10H19V14H15ZM6 16H10V20H6Z"/></svg>Segmentação 2D</a>
+<a href="../../pt/compare/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2V22 M9 5H4Q2 5 2 7V17Q2 19 4 19H9 M15 5H20Q22 5 22 7V17Q22 19 20 19H15M5 15L9 11M15 10L21 16"/></svg>Comparar métodos</a>
+<a href="../../pt/3d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7 12 2 22 7 12 12ZM2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>Calibração 3D</a>
+<a href="../../pt/masks/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M8 8H16V16H8Z"/></svg>Regiões e máscaras</a>
+<a href="../../pt/troubleshoot/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17v.1"/></svg>Solução de problemas</a>
+<h2>Interpretação</h2><a href="../../pt/metrics/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4H21V20H3ZM3 9H21M3 14H21M10 9V20"/></svg>Medidas e CSV</a>
+<a href="../../pt/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientação e FFT</a>
+<h2>Referência</h2><a href="../../pt/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Processamento</a>
+<a href="../../pt/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>Como citar</a>
+<footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repositório</a>CellProfiler 4.2.8</footer></nav></aside>
+<main id="main" tabindex="-1"><noscript><p>Ative o JavaScript para usar os controles interativos.</p></noscript><div class="inner article">
+<div class="crumb"><a href="../../pt/index.html">Manual interativo</a><div>
+<button id="copyurl" title="Copiar link" aria-label="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 15L15 9M10 6L12 4A5 5 0 1 1 20 12L18 14M6 10L4 12A5 5 0 1 0 12 20L14 18"/></svg><span>Copiar link</span></button>
+<button id="print" class="icon" title="Imprimir página" aria-label="Imprimir página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6ZM17 11H18"/></svg></button></div></div>
+<h1 id="6-escolha-a-medida-para-sua-pergunta">Escolha a medida para sua pergunta</h1>
+<section class="chapter"><section class="survey" id="survey" aria-labelledby="survey-title">
+<h2 id="survey-title">Compare as larguras entre campos</h2><p>Abra um Image.csv do EstimateFiberWidths ou do IdentifyFibers. O arquivo fica neste navegador. Confira se os campos têm a mesma amostragem e seguem o mesmo protocolo de aquisição.</p>
+<div class="controls"><label class="button primary">Abrir Image.csv<input type="file" accept=".csv,.tsv,.txt" id="local"></label>
+<button class="button" id="demo" type="button">Ver exemplo</button>
+<a download href="../../assets/irm-survey.csv">CSV do exemplo ↓</a></div>
+<p id="origin" class="dim"></p>
+<details id="series" hidden><summary>Conjunto de medidas</summary><select aria-label="Conjunto de medidas"></select></details>
+<div aria-live="polite" id="survey-output"></div>
+<template id="example-data">ImageNumber,FiberSetup_Applied,FiberSetup_DoublePeaks,FiberSetup_Fallback,FiberSetup_MaxWidth_px,FiberSetup_MedianFWHM_px,FiberSetup_MedianHighCut,FiberSetup_MedianLowCut,FiberSetup_MinWidth_px,FiberSetup_MinimumLength_px,FiberSetup_Profiles,FiberSetup_Q25FWHM_px,FiberSetup_Q75FWHM_px,FiberSetup_Scales,FiberSetup_Source,FiberSetup_ThresholdRegions
+1,1.0,0.0,0.0,6.0,2.7225073198126237,0.3496118187904358,0.17001992464065552,1.0,15.0,40.0,2.4323088067783107,3.096794216439166,4.0,1.0,1.0
+2,1.0,0.0,0.0,6.0,2.9137962116760496,0.3378925323486328,0.18016615509986877,1.0,15.0,12.0,2.688700809998381,3.2183174955794445,4.0,1.0,1.0
+3,0.0,0.0,1.0,8.0,3.904873914079582,0.318359911441803,0.1697501838207245,1.0,15.0,1.0,3.904873914079582,3.904873914079582,4.0,1.0,1.0
+4,1.0,0.0,0.0,6.0,3.132322214578809,0.326171875,0.16244521737098694,1.0,15.0,88.0,2.98326481964873,3.4448188915853555,4.0,1.0,1.0
+5,1.0,0.0,0.0,6.0,2.8098719517108286,0.29883110523223877,0.1570044606924057,1.0,15.0,22.0,2.4612711915495424,3.3079925512803214,4.0,1.0,1.0
+6,1.0,0.0,0.0,5.0,2.4694789340370753,0.27539771795272827,0.13501183688640594,1.0,15.0,96.0,2.2253264394749603,2.838198121966029,4.0,1.0,1.0
+7,1.0,0.0,0.0,5.0,2.459977765184738,0.29101696610450745,0.14835122227668762,1.0,15.0,58.0,2.2622885532140042,2.8469679234523375,4.0,1.0,1.0
+8,1.0,0.0,0.0,5.0,2.345129745830582,0.333989679813385,0.176782488822937,1.0,15.0,4.0,2.1885340856527056,2.3700796545282747,4.0,1.0,1.0
+9,1.0,0.0,0.0,4.0,2.0360465171922724,0.29492563009262085,0.15495343506336212,1.0,15.0,17.0,1.8755331908626294,2.1603488639084323,4.0,1.0,1.0
+10,1.0,0.0,0.0,5.0,2.3720957861486753,0.3105471134185791,0.1631568968296051,1.0,15.0,4.0,2.237222618626786,2.5012408381446223,4.0,1.0,1.0
+11,1.0,0.0,0.0,6.0,2.6380130886244015,0.3183601498603821,0.16974866390228271,1.0,15.0,55.0,2.244791758783739,3.0843805360606176,4.0,1.0,1.0
+12,1.0,0.0,0.0,5.0,2.4827611501217266,0.3105472922325134,0.1631583869457245,1.0,15.0,104.0,2.23687467473602,2.8638707064949127,4.0,1.0,1.0
+13,1.0,0.0,0.0,6.0,2.6465110760796255,0.326171875,0.17773616313934326,1.0,15.0,50.0,2.3273901566133164,3.086406449521166,4.0,1.0,1.0
+14,1.0,0.0,0.0,5.0,2.362222869289665,0.28320544958114624,0.14658123254776,1.0,15.0,128.0,2.2215038074692877,2.557393785274865,4.0,1.0,1.0
+15,1.0,0.0,0.0,5.0,2.4922851157863413,0.279296875,0.145646333694458,1.0,15.0,119.0,2.340911633856164,2.786794372165306,4.0,1.0,1.0
+16,1.0,0.0,0.0,6.0,2.7812672328980983,0.32227784395217896,0.1680690050125122,1.0,15.0,62.0,2.534194344256292,3.0389569617312766,4.0,1.0,1.0
+17,1.0,0.0,0.0,6.0,2.7053104678024855,0.3183598518371582,0.1672610342502594,1.0,15.0,74.0,2.5081747839152384,2.963445001877539,4.0,1.0,1.0
+18,1.0,0.0,0.0,6.0,2.900509644288298,0.37305182218551636,0.19745877385139465,1.0,15.0,7.0,2.6718055244345664,3.0404704658374317,4.0,1.0,1.0
+19,1.0,0.0,0.0,7.0,3.364749692876888,0.3222709894180298,0.17309483885765076,1.0,15.0,27.0,2.8528260929563043,3.903788403391017,4.0,1.0,1.0
+20,1.0,0.0,0.0,4.0,1.9720720623888097,0.27148890495300293,0.13945911824703217,1.0,15.0,116.0,1.8172482967547934,2.250243294462189,4.0,1.0,1.0
+21,1.0,0.0,0.0,5.0,2.7486349540563118,0.34961074590682983,0.18914568424224854,1.0,15.0,9.0,2.550203708489447,2.886860000938105,4.0,1.0,1.0
+22,1.0,0.0,0.0,5.0,2.495930613451115,0.2949222922325134,0.15725360810756683,1.0,15.0,42.0,2.3987319584124482,2.7401057774142004,4.0,1.0,1.0
+23,1.0,0.0,0.0,4.0,2.1610506378371244,0.3418017029762268,0.18091660737991333,1.0,15.0,19.0,1.9974938956449653,2.225726110838417,4.0,1.0,1.0
+24,1.0,0.0,0.0,6.0,2.991421325490469,0.3613283932209015,0.19407255947589874,1.0,15.0,23.0,2.771404234493792,3.264994864540573,4.0,1.0,1.0
+25,1.0,0.0,0.0,6.0,2.624576660507792,0.345705509185791,0.18568174540996552,1.0,15.0,13.0,2.4767034687826324,3.238903457602067,4.0,1.0,1.0
+26,1.0,0.0,0.0,4.0,2.079777863276501,0.3261723816394806,0.17009121179580688,1.0,15.0,18.0,1.9265308895766369,2.124984457789362,4.0,1.0,1.0
+27,1.0,0.0,0.0,5.0,2.439959378481628,0.3418005704879761,0.1795808970928192,1.0,15.0,9.0,2.2197749008546968,2.643392612594539,4.0,1.0,1.0
+28,1.0,0.0,0.0,7.0,2.959741968644998,0.33007827401161194,0.1759958267211914,1.0,15.0,25.0,2.743804313991765,3.5975627039273372,4.0,1.0,1.0
+29,1.0,0.0,0.0,5.0,2.2571623986735023,0.3300800323486328,0.17342093586921692,1.0,15.0,22.0,2.1713153544858153,2.5417617133096093,4.0,1.0,1.0
+30,1.0,0.0,0.0,6.0,2.859365057358753,0.3339879512786865,0.17938876152038574,1.0,15.0,22.0,2.586744976546912,3.0176318668315947,4.0,1.0,1.0
+31,1.0,0.0,0.0,5.0,2.3677603843159343,0.3847675025463104,0.2066623866558075,1.0,15.0,9.0,2.1429557812079336,2.607016110474044,4.0,1.0,1.0
+32,0.0,0.0,1.0,8.0,2.1634535217950868,0.3730536997318268,0.20474541187286377,1.0,15.0,2.0,2.1488910476467,2.1780159959434737,4.0,1.0,1.0
+33,1.0,0.0,0.0,5.0,2.165976414788108,0.3417972922325134,0.1688961237668991,1.0,15.0,257.0,2.011336843900995,2.4375835265414056,4.0,1.0,1.0
+34,1.0,0.0,0.0,7.0,3.6477767772506544,0.2167971283197403,0.10797420144081116,1.0,15.0,106.0,3.327401301040124,3.8232294872491144,4.0,1.0,1.0
+35,1.0,0.0,0.0,5.0,2.2489272655142165,0.27539077401161194,0.1446874737739563,1.0,15.0,123.0,2.0167915840300656,2.5297875319547876,4.0,1.0,1.0
+36,1.0,0.0,0.0,5.0,2.3173415480845883,0.291015625,0.14948581159114838,1.0,15.0,123.0,2.1570867351892327,2.4949266436123096,4.0,1.0,1.0
+37,1.0,0.0,0.0,5.0,2.4163448353844728,0.3339856266975403,0.17808225750923157,1.0,15.0,29.0,2.244246944373485,2.6592070264687435,4.0,1.0,1.0
+38,1.0,0.0,0.0,5.0,2.255382368242485,0.2988281548023224,0.157001331448555,1.0,15.0,57.0,2.130458985334385,2.4333602692781096,4.0,1.0,1.0
+39,1.0,0.0,0.0,6.0,2.718718075011255,0.34961268305778503,0.18641623854637146,1.0,15.0,34.0,2.427499790662067,3.167687921238464,4.0,1.0,1.0
+40,1.0,0.0,0.0,4.0,1.9091499378880736,0.3574233055114746,0.1905791163444519,1.0,15.0,52.0,1.8047205673277757,2.029078553504326,4.0,1.0,1.0
+41,1.0,0.0,0.0,5.0,2.3572328552558486,0.3574296832084656,0.19058778882026672,1.0,15.0,33.0,2.1304603899277508,2.729859585009874,4.0,1.0,1.0
+42,1.0,0.0,0.0,5.0,2.70470369052806,0.34961065649986267,0.17821961641311646,1.0,15.0,16.0,2.460350212887907,2.7814060581814153,4.0,1.0,1.0
+43,1.0,0.0,0.0,5.0,2.2114129132701494,0.32617470622062683,0.1675487458705902,1.0,15.0,40.0,2.038770543526686,2.621903779892503,4.0,1.0,1.0
+44,1.0,0.0,0.0,6.0,2.2798180139150217,0.2988319993019104,0.15467050671577454,1.0,15.0,19.0,2.095497473010469,2.962880231147931,4.0,1.0,1.0
+45,1.0,0.0,0.0,8.0,3.7720922615931993,0.36523574590682983,0.19189155101776123,1.0,15.0,10.0,3.485220293817429,4.6918246002677755,4.0,1.0,1.0
+46,0.0,0.0,1.0,8.0,2.8018096745776906,0.32617461681365967,0.17646640539169312,1.0,15.0,2.0,2.754964677660214,2.8486546714951673,4.0,1.0,1.0
+47,0.0,0.0,1.0,8.0,2.723124843292159,0.3417997360229492,0.1782434582710266,1.0,15.0,1.0,2.723124843292159,2.723124843292159,4.0,1.0,1.0
+48,0.0,0.0,1.0,8.0,3.55730990000994,0.3496134877204895,0.1891486644744873,1.0,15.0,1.0,3.55730990000994,3.55730990000994,4.0,1.0,1.0
+49,1.0,0.0,0.0,7.0,3.3820334384139357,0.3300800621509552,0.17599990963935852,1.0,15.0,3.0,2.933924368847748,3.793781801306533,4.0,1.0,1.0
+50,1.0,0.0,0.0,4.0,2.0674509745154674,0.3027365207672119,0.15669035911560059,1.0,15.0,12.0,1.8940093821442097,2.2179285374648856,4.0,1.0,1.0
+51,1.0,0.0,0.0,7.0,3.4754238011029823,0.3300798535346985,0.1772891879081726,1.0,15.0,9.0,3.035802337439783,3.8761502021048306,4.0,1.0,1.0
+52,1.0,0.0,0.0,5.0,2.415239646950504,0.30664223432540894,0.1623048037290573,1.0,15.0,3.0,2.28191812728837,2.497923971953131,4.0,1.0,1.0
+53,1.0,0.0,0.0,6.0,2.895468091407043,0.2988322377204895,0.15817347168922424,1.0,15.0,10.0,2.637986479367873,3.1432038864926253,4.0,1.0,1.0
+54,1.0,0.0,0.0,5.0,2.133554301440542,0.314454585313797,0.16643932461738586,1.0,15.0,7.0,2.002383642468126,2.742128277896477,4.0,1.0,1.0
+55,1.0,0.0,0.0,5.0,2.249248934438092,0.31054773926734924,0.16437211632728577,1.0,15.0,31.0,2.1020334953425293,2.4082362048984725,4.0,1.0,1.0
+56,1.0,0.0,0.0,7.0,2.8031480849398545,0.3144592046737671,0.1652180552482605,1.0,15.0,12.0,2.2548255314889856,3.782363470760918,4.0,1.0,1.0
+57,1.0,0.0,0.0,5.0,2.4178308006810836,0.31836050748825073,0.16477689146995544,1.0,15.0,15.0,1.9785184685889,2.602614740892909,4.0,1.0,1.0
+58,1.0,0.0,0.0,5.0,2.336754726169967,0.3105483651161194,0.16194549202919006,1.0,15.0,8.0,2.2170185540299654,2.51515528796673,4.0,1.0,1.0
+59,1.0,0.0,0.0,5.0,2.5778523665750868,0.31836503744125366,0.16726714372634888,1.0,15.0,5.0,2.4553540762620036,2.9379916821022167,4.0,1.0,1.0
+60,1.0,0.0,0.0,7.0,3.5996153769820607,0.33008450269699097,0.17084813117980957,1.0,15.0,9.0,3.1090701794767606,3.8948662475118097,4.0,1.0,1.0
+61,1.0,0.0,0.0,6.0,2.85531249212288,0.3144586682319641,0.1627604365348816,1.0,15.0,15.0,2.6695442859231564,3.285784941045255,4.0,1.0,1.0
+62,1.0,0.0,0.0,7.0,3.4428633002215436,0.3183601498603821,0.1672622263431549,1.0,15.0,14.0,2.9795322864819775,3.7355026452060396,4.0,1.0,1.0
+63,1.0,0.0,0.0,5.0,1.9621563849195998,0.3066447973251343,0.15991328656673431,1.0,15.0,11.0,1.7432231049957658,2.3589450979467017,4.0,1.0,1.0
+64,1.0,0.0,0.0,6.0,2.661258790532546,0.2597663402557373,0.1364780068397522,1.0,15.0,34.0,2.378416240149507,3.034678564304598,4.0,1.0,1.0
+65,1.0,0.0,0.0,6.0,2.683462771287621,0.26367413997650146,0.13750338554382324,1.0,15.0,54.0,2.284126603918956,3.138407439643882,4.0,1.0,1.0
+66,1.0,0.0,0.0,6.0,2.710886463497569,0.26757827401161194,0.13953715562820435,1.0,15.0,35.0,2.4160304287736203,3.0741857676525903,4.0,1.0,1.0
+</template>
+<template id="survey-language">{&quot;heading&quot;: &quot;Compare as larguras entre campos&quot;, &quot;lead&quot;: &quot;Abra um Image.csv do EstimateFiberWidths ou do IdentifyFibers. O arquivo fica neste navegador. Confira se os campos têm a mesma amostragem e seguem o mesmo protocolo de aquisição.&quot;, &quot;load&quot;: &quot;Abrir Image.csv&quot;, &quot;example&quot;: &quot;Ver exemplo&quot;, &quot;origin&quot;: &quot;Exemplo · 66 campos de microtúbulos, IRM, Ridge hysteresis. A imagem 1 corresponde a IRM_000.&quot;, &quot;download&quot;: &quot;CSV do exemplo&quot;, &quot;local&quot;: &quot;Arquivo local&quot;, &quot;series&quot;: &quot;Conjunto de medidas&quot;, &quot;rows&quot;: &quot;Campos&quot;, &quot;used&quot;: &quot;Com suporte&quot;, &quot;fallback&quot;: &quot;Revisar&quot;, &quot;fixed&quot;: &quot;Fixo&quot;, &quot;reference&quot;: &quot;Referência&quot;, &quot;perImage&quot;: &quot;Por imagem&quot;, &quot;supported&quot;: &quot;Medido&quot;, &quot;empty&quot;: &quot;Nenhuma largura com suporte na imagem-alvo&quot;, &quot;number&quot;: &quot;Imagem&quot;, &quot;samples&quot;: &quot;Perfis&quot;, &quot;configuration&quot;: &quot;Faixa do detector&quot;, &quot;result&quot;: &quot;Origem&quot;, &quot;median&quot;: &quot;Mediana dos campos&quot;, &quot;chart&quot;: &quot;Pontos na ordem do CSV. A altura indica a largura aparente mediana de cada campo. Marcas laranja indicam campos a revisar.&quot;, &quot;independent&quot;: &quot;Cada campo com suporte entra uma vez. Antes de fixar uma faixa comum, inspecione os perfis mais estreitos e os mais largos nas imagens originais.&quot;, &quot;mixed&quot;: &quot;O arquivo contém diferentes calibrações de voxel. Compare os campos de cada calibração separadamente.&quot;, &quot;noSurvey&quot;: &quot;Larguras fixas dispensam a pré-análise. No modo de referência, a FWHM descreve a referência. Essas linhas ficam fora da mediana dos campos.&quot;, &quot;problem&quot;: &quot;Revisar indica que a evidência foi insuficiente. A faixa de reserva serve apenas para configurar o detector.&quot;, &quot;prev&quot;: &quot;Anterior&quot;, &quot;next&quot;: &quot;Próxima&quot;, &quot;filter&quot;: &quot;Só campos a revisar&quot;, &quot;fileError&quot;: &quot;Abra o Image.csv original com FiberSurvey ou FiberSetup. Inclua todas as colunas em ExportToSpreadsheet.&quot;, &quot;loading&quot;: &quot;Lendo o arquivo local…&quot;, &quot;pick&quot;: &quot;Escolha um campo para conferir&quot;, &quot;narrow&quot;: &quot;Mais estreito&quot;, &quot;central&quot;: &quot;Perto da mediana&quot;, &quot;broad&quot;: &quot;Mais largo&quot;, &quot;cue&quot;: &quot;Confira o campo indicado pelo número da imagem no CellProfiler. A seleção usa a largura mediana de cada campo e serve para localizar exemplos. Verifique as pontas e os cruzamentos antes de usar Fix last estimate.&quot;, &quot;noPitch&quot;: &quot;A tabela não informa a calibração completa de cada volume. Confira X, Y e Z antes de comparar os campos.&quot;}</template></section>
+<h2 class="subhead" id="confira-a-pré-análise-em-imagecsv">Confira a pré-análise em Image.csv</h2>
+<p>Na prévia, procure <code>FiberSurvey_Supported</code>. O valor 1 indica suporte. Na extração, procure <code>FiberSetup_*</code>. Os sufixos <code>_px</code> e <code>_um</code> distinguem pixels e micrômetros. Mais de uma instância pode acrescentar um identificador às colunas.</p>
+<div class="table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
+<th>Campo após <code>FiberSetup_</code></th>
+<th>Interpretação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Source</code></td>
+<td>0 para largura fixa, 1 para estimativa por imagem e 2 para referência.</td>
+</tr>
+<tr>
+<td><code>Applied</code> e <code>Fallback</code></td>
+<td>1 indica que a estimativa foi aplicada ou que houve retorno ao padrão, respectivamente. Com faixa fixa ambos são 0.</td>
+</tr>
+<tr>
+<td><code>Profiles</code> e <code>DoublePeaks</code></td>
+<td>Número de perfis aceitos e, em 2D, de perfis com dois picos.</td>
+</tr>
+<tr>
+<td><code>Q25FWHM</code>, <code>MedianFWHM</code> e <code>Q75FWHM</code></td>
+<td>Quartis e mediana dos perfis amostrados. A origem é a referência se <code>Source = 2</code>.</td>
+</tr>
+<tr>
+<td><code>MinWidth</code>, <code>MaxWidth</code> e <code>Scales</code></td>
+<td>Faixa e número de escalas usados. Zero escalas indica <strong>Oriented tracks</strong>.</td>
+</tr>
+<tr>
+<td><code>MinimumLength</code></td>
+<td>Comprimento mínimo definido no pipeline.</td>
+</tr>
+<tr>
+<td><code>ThresholdRegions</code>, <code>MedianLowCut</code> e <code>MedianHighCut</code></td>
+<td>Número de regiões com limiares registrados e medianas dos cortes inferior e superior no sinal processado.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No modo fixo, ative <strong>Export setup measurements for fixed widths?</strong> em <strong>Show advanced settings</strong> para conferir a faixa. As larguras dos perfis ficam ausentes, pois o módulo não mediu novos perfis.</p>
+<p>No guia interativo, abra <strong>Medidas e CSV</strong> e escolha <code>Image.csv</code>. O navegador lê a tabela localmente. Comece pelo exemplo de 66 campos de microtúbulos. Separe os casos de retorno ao padrão e compare as medianas aceitas com as imagens. A distribuição compara campos com a mesma amostragem, sem inferir diferenças biológicas.</p>
+<p>Com três ou mais campos aceitos de larguras diferentes, os cartões localizam medições estreitas, centrais e largas. A faixa central vem de um campo observado, o inferior dos dois centrais quando há um número par de campos. A escolha não leva em conta o grupo experimental.</p>
+<p><strong><a href="../../assets/Compare.html">Compare 12 resultados na mesma imagem anotada</a></strong></p>
+<p>Alterne entre os três detectores e as quatro origens da faixa de largura. Aumente a imagem sobre uma extremidade ou um cruzamento. Os dois painéis se deslocam juntos. O visor usa resultados já calculados para o campo IRM_000. Você pode abrir o arquivo localmente no navegador.</p>
+<p><strong>Experimente com os três cartões.</strong> No CSV de exemplo, procure as imagens 40, 22 e 45. O Ridge propôs 1–4, 1–5 e 1–8 px, respectivamente. Aplicamos cada faixa aos mesmos 63 campos restantes e contamos, ao todo, 4.186, 5.181 e 8.196 objetos. A escolha da faixa por si só mudou a contagem. Use esses três campos como pontos de inspeção. Antes de fixar a faixa, verifique em campos de cada grupo se ela preserva as pontas e separa as vizinhas.</p>
+<p>Com o nome padrão <strong>Fibers</strong>, cada linha de <code>Fibers.csv</code> descreve um objeto e cada linha de <code>Image.csv</code> resume uma imagem ou um volume. Use <code>ImageNumber</code> e <code>ObjectNumber</code> juntos para localizar uma fibra. O número do objeto pode mudar entre execuções.</p>
+<h2 class="subhead" id="columns">Localize a medida no CSV</h2><div id="column-filter"></div><div class="table" tabindex="0"><table>
+<thead>
+<tr>
 <th>Pergunta</th>
 <th>Coluna 2D</th>
 <th>Coluna 3D</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Quantos objetos foram aceitos?</td>
 <td><code>Count_Fibers</code></td>
 <td><code>Count_Fibers</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Quanto mede o caminho ao longo da fibra?</td>
 <td><code>Fiber_CenterlineLength</code> em px</td>
 <td><code>Fiber3D_PathLength_um</code> em µm</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Qual é a distância reta entre as pontas?</td>
 <td><code>Fiber_EndToEndLength</code> em px</td>
 <td><code>Fiber3D_EndToEnd_um</code> em µm</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Quanto a trajetória se aproxima de uma reta?</td>
 <td><code>Fiber_Straightness</code></td>
 <td><code>Fiber3D_Straightness</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Qual é a largura aparente média?</td>
 <td><code>Fiber_WidthMean</code> em px</td>
 <td><code>Fiber3D_ApparentWidth_um</code> em µm</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Qual é a intensidade média da região?</td>
 <td><code>Fiber_IntensityMean</code></td>
 <td><code>Fiber3D_IntensityMean</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Quanto sinal foi atribuído à região?</td>
 <td><code>Fiber_IntensityIntegrated</code></td>
 <td><code>Fiber3D_IntensityIntegrated</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
+<h2 class="subhead" id="como-conferir-um-caso-duvidoso">Como conferir um caso duvidoso</h2>
+<p><strong>Duas trajetórias passam pela mesma região?</strong> Em <code>Fibers.csv</code>, filtre <code>Fiber_ComponentPathCount</code> (2D) ou <code>Fiber3D_ComponentPathCount</code> (3D) por valores maiores que 1. O número indica quantos trajetos aceitos compartilham aquele componente conectado da máscara, incluindo o atual. Em 2D, se o trajeto fornece marcadores a mais de um componente, aparece o maior grupo. Volte à imagem original e siga cada braço até a outra extremidade. Em uma rede densa, muitos objetos podem receber o mesmo valor. O filtro serve para localizar encontros. Não exclua essas linhas automaticamente. Um valor de 1 também pode corresponder a um feixe que o microscópio não separou.</p>
+<p><strong>A máscara perdeu sinal?</strong> Confira <code>FiberQC_AssignedContrastPercent</code> em <code>Image.csv</code> (2D). Para fibras brilhantes, somamos o sinal que excede a mediana de cada região e calculamos a porcentagem desse total que ficou nos objetos. Cada pixel entra uma única vez. Um campo sem contraste produz um valor ausente. Ruído e sinal difuso também entram na soma. Compare configurações na mesma imagem. A cobertura do esqueleto pode chegar a 100% mesmo quando a máscara perdeu uma fibra inteira.</p>
+<p><strong>O centro é mais claro do que as duas laterais?</strong> Em 2D, no modo Coherence hysteresis, <code>Fiber_FlankSupportFraction</code> informa a fração dos pontos do trajeto em que há amostras válidas no centro e nas duas faixas laterais. Um valor de 1 indica que foi possível avaliar os dois lados ao longo de todo o trajeto. Uma máscara estreita pode deixar poucos perfis utilizáveis. Inspecione esses objetos antes de incluí-los. Essa fração descreve a amostragem e não estima a probabilidade de acerto.</p>
+<p><strong>Dois ramos se separam e voltam a se encontrar?</strong> Em 3D, <code>Fiber3D_RejoiningPathCount</code> conta os parceiros distintos para os quais as duas pontas de um trajeto aberto estão no outro, com pelo menos um ponto fora dele. Cada parceiro registra o par. Confira planos Z consecutivos para distinguir uma alça de uma falha na máscara. O indicador preserva os dois trajetos. O valor zero não descarta outros tipos de sobreposição.</p>
+<p><strong>Está comparando versões?</strong> Em uma junção 3D com duas direções igualmente plausíveis, esta versão calcula a diferença entre os índices dos voxels antes de aplicar a calibração. A escolha do ramo pode mudar. Use a mesma versão e calibração em todos os grupos e confira os planos originais.</p>
+<p><strong>Faltou uma fibra paralela de sinal fraco?</strong> Em 2D, com Ridge hysteresis e reconstrução de cruzamentos, <code>Fiber_RidgePairWarning</code> vale 1 quando os perfis transversais mostram duas cristas persistentes e faltam pontos de suporte para traçar as duas. Inspecione o objeto e os vizinhos na imagem original. O valor 0 inclui métodos e regiões onde a verificação não foi executada. Uma interrupção verdadeira também pode gerar esse aviso. Evite somar uma fibra à contagem com base nele. Diminuir o limiar pode unir os lados de uma lacuna.</p>
+<p><strong>A fibra foi cortada?</strong> O valor 1 em <code>Fiber_TouchesAnalysisEdge</code> (2D) ou <code>Fiber3D_TouchesAnalysisEdge</code> (3D) indica que a região atribuída toca o limite da imagem, uma amostra excluída ou o limite do objeto que delimita a análise. O contato ocorre por uma aresta do pixel ou uma face do voxel. Uma fibra pode acompanhar a borda sem ter sido cortada. Inspecione as pontas e compare a distribuição dos comprimentos com e sem os objetos sinalizados. O plugin mantém os dois grupos.</p>
+<p>Para montar uma lista de inspeção, coloque uma cópia de <code>Fibers.csv</code> na raiz do repositório completo e execute <code>python tools/review_objects.py Fibers.csv review.csv</code>. Exporte as colunas de controle e o comprimento da trajetória. A lista mantém todos os identificadores e coloca os objetos sinalizados no início de cada imagem. Uma trajetória sem aviso ainda pode conter um erro.</p>
+<p><strong>Onde a fibra termina?</strong> Use <code>Fiber3D_PathLength_um</code> para o comprimento da linha central. Em <strong>Sato + ridge hysteresis</strong>, compare com <code>Fiber3D_HalfHeightLength_um</code>. Essa medida estima a distância ao longo do traçado até o ponto em que o contraste cai à metade do nível interno de cada ponta. É útil para fontes com sinal relativamente uniforme e término abrupto. Uma ponta arredondada pode parecer mais longa. Se o perfil for ambíguo, cortado ou muito fraco, a estimativa pode ficar ausente. Registre quantos valores faltaram. Os resumos e o filtro de comprimento continuam usando a linha central.</p>
 <p><strong>Comprimento.</strong> No exemplo 2D com Otsu, <code>FiberSummary_MeanCenterlineLength</code> vale 45,502 px e <code>FiberSummary_MeanLength</code> vale 46,693 px. O segundo resume <code>Fiber_Length</code>, o eixo maior da região. Para medir uma curva, use a primeira coluna. Se os pixels forem quadrados, multiplique a trajetória em px pelo tamanho do pixel em µm. Em 3D, <code>Fiber3D_VoxelPathLength_um</code> acompanha os passos entre voxels. <code>Fiber3D_PathLength_um</code> acompanha a curva suavizada.</p>
 <p><strong>Forma e largura.</strong> A retidão divide a distância entre pontas pelo comprimento da trajetória. Quanto mais perto de 1, mais reta a fibra. Em 2D, <code>Fiber_Tortuosity</code> é a razão inversa quando definida. <code>Fiber_CurvatureMean</code> e <code>Fiber_CurvatureMaximum</code> medem mudanças de direção por unidade de comprimento. São sensíveis à amostragem. A largura deriva da distância ao fundo da máscara antes da divisão em regiões. Cruzamentos, desfoque e feixes podem aumentá-la.</p>
 <p><strong>Intensidade e tamanho da região.</strong> Cada pixel ou voxel atribuído pertence a um objeto. A intensidade integrada soma o sinal de entrada nesses pontos. Compare aquisições com exposição, ganho e amostragem compatíveis. Para medir área em 2D, aplique <strong>MeasureObjectSizeShape</strong> a <strong>Fibers</strong>. Em 3D, consulte <code>Fiber3D_Volume_um3</code>.</p>
 <p><strong>Vizinhança em 2D.</strong> <code>Fiber_NearestCentroidDistance</code> mede a distância ao centroide mais próximo na mesma região, mesmo fora do raio. <code>Fiber_Isolated</code> indica ausência de vizinhos dentro do raio. <code>Fiber_NeighborAlignment</code> resume a semelhança de orientação com esses vizinhos.</p>
-<h3 id="topic0">Resumos e imagens de saída</h3>
+<p><strong>Os trajetos são iguais, mas a intensidade mudou?</strong> Verifique a escala de leitura e compare os limites entre as regiões. Em 25 pilhas de 8 bits, a leitura pelo CellProfiler preservou os caminhos do motor executado com inteiros. Em 11 delas, alguns voxels passaram de um objeto a outro. Um voxel pesa mais na soma de uma região pequena. Mantenha a mesma forma de importação ao comparar os grupos.</p>
+<h2 class="subhead" id="resumos-e-imagens-de-saída"><span id="topic0" class="old-anchor"></span>Resumos e imagens de saída</h2>
 <ul>
 <li>Para comprimento total, use <code>FiberSummary_TotalCenterlineLength</code> em 2D e <code>FiberSummary_TotalPathLength_um</code> em 3D. Com <strong>Within objects</strong>, veja também <code>Children_Fibers_Count</code> na tabela das regiões e <code>Parent_</code> seguido do nome da região na tabela das fibras.</li>
 <li>Em 3D, <code>FiberSummary_MeanObjectIntensity</code> dá o mesmo peso a cada fibra. <code>FiberSummary_TotalIntegratedIntensity</code> soma o sinal de todas as regiões atribuídas. <code>FiberSummary_TotalVolume_um3</code> soma os volumes. Sem fibras, os totais são zero e as médias e medianas ficam indefinidas (<code>NaN</code>).</li>
 <li>Examine <code>Fiber3D_TouchesImageEdge</code> e <code>Fiber3D_FallbackTrace</code>. O primeiro indica contato com a borda da aquisição. O segundo identifica uma rota alternativa. Confira essas trajetórias antes de interpretar comprimentos extremos.</li>
 <li>Em 2D, <code>FiberSkeleton</code> inclui trajetórias anteriores ao filtro de comprimento. Em 3D, mostra as linhas centrais aceitas. O exemplo 2D salva essa imagem. Para guardar também o realce, o diagnóstico ou o relatório, configure <strong>SaveImages</strong> para cada saída.</li>
-<li>Compare métodos 2D em execuções separadas. Dois módulos no mesmo pipeline podem gravar resumos nas mesmas colunas. Em 3D, nomes personalizados de objetos aparecem como sufixos nos resumos. Use nomes distintos para objetos e imagens.</li>
+<li>Escolha nomes diferentes para os objetos e imagens de saída de cada módulo IdentifyFibers, inclusive nas opções ocultas. A primeira instância mantém os nomes anteriores das colunas. Nas seguintes, os resumos de imagem e de objetos parentais, o controle de qualidade e a FFT recebem o sufixo do objeto, por exemplo <code>_Actina</code>. Os nomes 3D personalizados continuam identificando os resumos. Módulos desativados entram na ordem. Confira as colunas usadas nas etapas seguintes ao atualizar, reordenar ou remover módulos.</li>
 </ul>
-</section><div class="jump"><a href="../../pt/troubleshoot/"><small>Página anterior</small>Solução de problemas</a><a href="../../pt/orientation/"><small>Próxima página</small>Orientação e FFT</a></div></div></main>
-<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
-<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+</section>
+<div class="jump"><a href="../../pt/troubleshoot/index.html"><small>← Página anterior</small>Solução de problemas</a><a href="../../pt/orientation/index.html"><small>Próxima página →</small>Orientação e FFT</a></div></div></main>
+<dialog id="finder" aria-label="Buscar no manual"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Buscar no manual" placeholder="Buscar no manual">
+<button class="icon" id="quit" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
+<dialog id="light" aria-label="Ampliar"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>
 <div role="status" id="toast"></div>
-<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Comparação interativa, busca e calculadora requerem JavaScript.</p></noscript>
-<script src="../../if-docs/content.js"></script>
-<script src="../../if-docs/manual.js"></script>
 </body></html>

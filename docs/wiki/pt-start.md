@@ -1,16 +1,19 @@
-# Primeiros passos
+# Faça o primeiro teste
 
-[Visão geral](pt-home.md)　/　**Português** · [Español](es-start.md) · [English](en-start.md)
+**PT** · [ES](es-start.md) · [EN](en-start.md)
 
-Você quer saber se as fibras ficaram mais curtas depois de um tratamento. Na imagem tratada, a marcação também está mais fraca. Se o programa perder o sinal no meio de uma fibra, ele pode contar dois fragmentos curtos. **Como distinguir uma alteração na amostra de uma falha no traçado?**
+[Visão geral](pt-home.md) · [Manual interativo](https://mccruz07.github.io/IdentifyFibers/pt/start/) · [Baixar plugin](../downloads/IdentifyFibers-2.0.0rc1-Plugin.zip)
 
-Escolha uma fibra isolada, um trecho fraco e um cruzamento. Marque onde você espera encontrar as extremidades. Use esses mesmos três locais para avaliar cada ajuste. Os nomes em inglês neste manual são os que aparecem no CellProfiler 4.2.8.
+**Comece com um campo de três fibras simuladas.** A mais fraca tende a ser a primeira a desaparecer quando o limiar aumenta. Acompanhe as três de uma ponta à outra.
 
-1. Extraia o pacote. Nas preferências do CellProfiler, selecione `active_plugins` como pasta de plugins. Mantenha `identifyfibers.py` e a pasta `identifyfibers_engine` juntos. Reinicie o programa.
-2. Abra [demo/Fiber2D_demo.cppipe](../../demo/Fiber2D_demo.cppipe). Em **Images**, adicione apenas [tests/fixtures/2B_D9_ROI2.tif](../../tests/fixtures/2B_D9_ROI2.tif). Escolha uma pasta de saída vazia.
-3. Entre em **Test Mode**. Ative a exibição do módulo **IdentifyFibers** e avance com **Step** até ver o resultado. Compare os três locais que você escolheu.
-4. Saia do modo de teste e use **Analyze Images**. Abra `Image.csv` para ver o resumo e `Fibers.csv` para examinar cada trajetória. Neste exemplo, espere **105 objetos** e comprimento médio de **45,502 px**.
+1. Extraia o pacote. Em **Preferences → Plugins Directory**, selecione `active_plugins`. Mantenha `identifyfibers.py`, `estimatefiberwidths.py` e a pasta completa `identifyfibers_engine` juntos. Retire as cópias antigas e reinicie o CellProfiler.
+2. Abra [Run.cppipe](../../examples/QuickStart/2D/Run.cppipe). Em **Images**, adicione apenas [Field.tif](../../examples/QuickStart/2D/input/Field.tif). Selecione uma pasta de saída vazia.
+3. Entre em **Test Mode**. Ative o ícone do olho e avance com **Step** até executar **IdentifyFibers**. Com **Parameter setup → Estimate per image**, procure três trajetórias, inclusive a de menor brilho.
+4. Saia do modo de teste e clique em **Analyze Images**. Em `Image.csv`, confira as colunas `FiberSetup_*`. Em `Fibers.csv`, cada linha corresponde a um objeto.
 
+**[EstimateFiberWidths · Como o plugin escolheu esta faixa?](pt-preanalysis.md)**
+
+Para conferir a compatibilidade com a versão anterior, abra [Fiber2D_demo](../../demo/Fiber2D_demo.cppipe) com [2B_D9_ROI2.tif](../../tests/fixtures/2B_D9_ROI2.tif). O exemplo com Otsu usa larguras fixas e produziu 105 objetos em Linux. A imagem de colágeno abaixo ilustra outro campo.
 Para montar seu próprio pipeline, adicione **Object Processing → IdentifyFibers** depois de definir o canal em **NamesAndTypes**. Selecione um canal em tons de cinza com fibras claras sobre fundo escuro. Acrescente **ExportToSpreadsheet** para gerar tabelas e **SaveImages** para salvar as imagens que desejar.
 
 ### Leia a imagem antes de olhar a contagem
@@ -28,4 +31,6 @@ Para montar seu próprio pipeline, adicione **Object Processing → IdentifyFibe
 
 Uma linha central correta pode ter uma região mal delimitada. Isso afeta a intensidade atribuída à fibra, mesmo que o comprimento esteja correto. A contagem do painel considera toda a área analisada, inclusive o que está fora do zoom.
 
-[Visão geral](pt-home.md) · [Segmentação 2D](pt-2d.md)
+---
+
+[Visão geral](pt-home.md) · [Pré-análise →](pt-preanalysis.md)

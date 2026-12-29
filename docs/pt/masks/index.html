@@ -1,42 +1,97 @@
 <!doctype html>
 <html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Regiões e máscaras · IdentifyFibers 1.0</title><meta name="description" content="Quero medir as fibras dentro de cada região de tecido. Em Analyze fibers in, selecione Within objects e escolha os objetos que delimitam as regiões em Select parent objects. Eles precisam estar defini">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regiões e máscaras · IdentifyFibers 2.0.0rc1</title>
+<meta name="description" content="Em uma imagem em tons de cinza, a pré-análise estima uma faixa comum para o campo, respeitando a máscara e a área dos objetos selecionados. Na extração, cada região elegível pode ter um">
 <link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
-<link rel="alternate" hreflang="pt" href="../../pt/masks/"><link rel="alternate" hreflang="es" href="../../es/masks/"><link rel="alternate" hreflang="en" href="../../en/masks/"></head>
-<body data-root="../../" data-language="pt" data-topic="masks">
-<a class="skip" href="#main"></a>
-<header>
-<button id="burger" class="icon"></button>
-<a id="brand" href="../../pt/"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span>1.0</span></a>
-<div class="utilities"><button id="search"></button><div id="lang"><a href="../../pt/masks/" lang="pt">PT</a><a href="../../es/masks/" lang="es">ES</a><a href="../../en/masks/" lang="en">EN</a></div><button id="theme" class="icon"></button></div>
-</header>
-<div id="veil" hidden></div><aside id="side"><nav><a href="../../pt/">Visão geral</a><a href="../../pt/start/">Primeiros passos</a><a href="../../pt/2d/">Segmentação 2D</a><a href="../../pt/compare/">Comparar métodos</a><a href="../../pt/3d/">Calibração 3D</a><a href="../../pt/masks/">Regiões e máscaras</a><a href="../../pt/troubleshoot/">Solução de problemas</a><a href="../../pt/metrics/">Medidas e CSV</a><a href="../../pt/orientation/">Orientação e FFT</a><a href="../../pt/methods/">Processamento</a><a href="../../pt/cite/">Como citar</a></nav></aside>
-<main id="main" tabindex="-1"><div class="inner article"><div class="crumb"><a href="../../pt/">IdentifyFibers / Documentação</a><div><button id="copyurl" title="Copiar link" aria-label="Copiar link"><span>Copiar link</span></button><button id="print" class="icon" title="Imprimir página"></button></div></div><h1>Regiões e máscaras</h1><section><p><strong>Quero medir as fibras dentro de cada região de tecido.</strong> Em <strong>Analyze fibers in</strong>, selecione <strong>Within objects</strong> e escolha os objetos que delimitam as regiões em <strong>Select parent objects</strong>. Eles precisam estar definidos antes do IdentifyFibers e não podem se sobrepor. Uma fibra que atravessa duas regiões pode contribuir com um segmento em cada uma. Para seguir a fibra pelo campo, use <strong>Entire image</strong>.</p>
+<link rel="alternate" hreflang="pt-BR" href="../../pt/masks/index.html"><link rel="alternate" hreflang="es" href="../../es/masks/index.html"><link rel="alternate" hreflang="en" href="../../en/masks/index.html">
+<noscript><style>#burger,#theme,#search,.crumb button,.viewer,.survey,.calc{display:none} @media(max-width:980px){aside#side{position:static;width:100%;transform:none;padding:8px}nav{display:flex;flex-direction:row;flex-wrap:wrap}nav h2,nav footer{display:none}}</style></noscript>
+<script src="../../if-docs/content.js" defer></script><script src="../../if-docs/search-pt.js" defer></script><script src="../../if-docs/manual.js" defer></script></head><body data-root="../../" data-language="pt" data-topic="masks">
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header><button id="burger" class="icon" aria-label="Menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg></button>
+<a id="brand" href="../../pt/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span title="Candidata para testes">2.0.0rc1</span></a>
+<div class="utilities"><button id="search" aria-label="Buscar no manual" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><span>Buscar no manual</span><kbd>Ctrl K</kbd></button>
+<div id="lang"><a href="../../pt/masks/index.html" hreflang="pt-BR" lang="pt-BR" title="Português" aria-current="page">PT</a><a href="../../es/masks/index.html" hreflang="es" lang="es" title="Español">ES</a><a href="../../en/masks/index.html" hreflang="en" lang="en" title="English">EN</a></div><button id="theme" class="icon" aria-label="Modo escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z"/></svg></button></div></header>
+<div id="veil" hidden></div><aside id="side"><nav aria-label="Manual interativo"><h2>Comece aqui</h2><a href="../../pt/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Visão geral</a>
+<a href="../../pt/start/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4Q9 2 12 5Q15 2 21 4V20Q16 18 12 21Q8 18 3 20V4Z M12 5V21"/></svg>Primeiros passos</a>
+<a href="../../pt/preanalysis/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4V20M19 4V20M2 12H22M8 9L5 12L8 15M16 9L19 12L16 15"/></svg>Pré-análise</a>
+<h2>Análise de imagens</h2><a href="../../pt/2d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10M14 6H21M4 12H15M19 12H21M4 18H6M10 18H21M10 4H14V8H10ZM15 10H19V14H15ZM6 16H10V20H6Z"/></svg>Segmentação 2D</a>
+<a href="../../pt/compare/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2V22 M9 5H4Q2 5 2 7V17Q2 19 4 19H9 M15 5H20Q22 5 22 7V17Q22 19 20 19H15M5 15L9 11M15 10L21 16"/></svg>Comparar métodos</a>
+<a href="../../pt/3d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7 12 2 22 7 12 12ZM2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>Calibração 3D</a>
+<a href="../../pt/masks/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M8 8H16V16H8Z"/></svg>Regiões e máscaras</a>
+<a href="../../pt/troubleshoot/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17v.1"/></svg>Solução de problemas</a>
+<h2>Interpretação</h2><a href="../../pt/metrics/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4H21V20H3ZM3 9H21M3 14H21M10 9V20"/></svg>Medidas e CSV</a>
+<a href="../../pt/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientação e FFT</a>
+<h2>Referência</h2><a href="../../pt/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Processamento</a>
+<a href="../../pt/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>Como citar</a>
+<footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repositório</a>CellProfiler 4.2.8</footer></nav></aside>
+<main id="main" tabindex="-1"><noscript><p>Ative o JavaScript para usar os controles interativos.</p></noscript><div class="inner article">
+<div class="crumb"><a href="../../pt/index.html">Manual interativo</a><div>
+<button id="copyurl" title="Copiar link" aria-label="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 15L15 9M10 6L12 4A5 5 0 1 1 20 12L18 14M6 10L4 12A5 5 0 1 0 12 20L14 18"/></svg><span>Copiar link</span></button>
+<button id="print" class="icon" title="Imprimir página" aria-label="Imprimir página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6ZM17 11H18"/></svg></button></div></div>
+<h1 id="4-use-uma-região-ou-uma-máscara">Use uma região ou uma máscara</h1>
+<section class="chapter">
+<p>Em uma imagem em tons de cinza, a pré-análise estima uma faixa comum para o campo, respeitando a máscara e a área dos objetos selecionados. Na extração, cada região elegível pode ter um limiar próprio. Uma máscara binária ou um mapa de probabilidades fornecido como fonte de segmentação dispensa a pré-análise.</p>
+<p><strong>Quero medir as fibras dentro de cada região de tecido.</strong> Em <strong>Analyze fibers in</strong>, selecione <strong>Within objects</strong> e escolha os objetos que delimitam as regiões em <strong>Select parent objects</strong>. Eles precisam estar definidos antes do IdentifyFibers e não podem se sobrepor. Uma fibra que atravessa duas regiões pode contribuir com um segmento em cada uma. Para seguir a fibra pelo campo, use <strong>Entire image</strong>.</p>
 <p><strong>Já tenho uma máscara binária.</strong> Mantenha a imagem em tons de cinza como entrada para medir a intensidade e forneça a máscara no campo separado. Confira se as imagens têm o mesmo tamanho e estão alinhadas.</p>
-<table>
+<div class="table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Modo</th>
 <th>O que acontece com a máscara</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>CellProfiler binary image</strong> em 2D</td>
 <td>A máscara define o primeiro plano. O fechamento e o filtro de área continuam ativos. Use raio 0 e área mínima 1 px² para evitar essas duas alterações. O realce Sato continua disponível para inspeção.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>CellProfiler binary volume</strong> em 3D</td>
 <td>A máscara precisa ter o mesmo espaçamento da pilha. O módulo pula o realce e não produz <code>FiberEnhanced</code>. A largura máxima ainda ajuda a estimar a direção nos encontros entre fibras.</td>
 </tr>
 </tbody>
-</table>
-</section><div class="jump"><a href="../../pt/3d/"><small>Página anterior</small>Calibração 3D</a><a href="../../pt/troubleshoot/"><small>Próxima página</small>Solução de problemas</a></div></div></main>
-<dialog id="finder"><form method="dialog"><span id="glass"></span><input type="search" autocomplete="off" id="ask"><button class="icon" id="quit"></button></form><div id="hits"></div></dialog>
-<dialog id="light"><div class="lbar"><button id="resize"></button><button class="icon" id="close"></button></div><div id="stage"></div></dialog>
+</table></div>
+<h2 class="subhead" id="localize-as-fibras-em-um-mapa-e-meça-o-sinal-original">Localize as fibras em um mapa e meça o sinal original</h2>
+<p><strong>Para que serve o mapa de probabilidade?</strong> O mapa fornece valores de 0 a 1 na mesma grade da imagem. O IdentifyFibers aplica o limiar ao mapa e mede a intensidade no canal original. O plugin não ajusta nem executa modelos preditivos. Se você utilizou um modelo externo, registre-o separadamente.</p>
+<p>Um classificador pode reconhecer uma fibra tênue mesmo quando a intensidade varia ao longo dela. Para preservar essa variação, selecione a imagem original em <strong>Select the input fiber image</strong>. Carregue um segundo canal com a probabilidade de cada pixel ou voxel pertencer a uma fibra. Em <strong>Fiber probability map</strong>, escolha esse canal e defina <strong>Minimum foreground probability</strong>. Confira o <a href="../../read-examples-Workflow11-README.html#português">exemplo em 2D ou 3D</a>.</p>
+<p>Use uma imagem em tons de cinza com valores finitos de 0 a 1. Confira a escala após a importação. O mapa deve ser finito em toda a interseção das máscaras dos dois canais, inclusive fora dos objetos parentais. Um valor de 0,5 entra quando o corte é 0,5. O corte deve ser maior que zero e pode chegar a 1. Aumentá-lo pode separar vizinhas e romper fibras fracas. Diminuí-lo pode recuperar pontas e unir estruturas próximas. Escolha o corte em campos de calibração e preserve-o ao comparar grupos. Uma imagem com identificadores de objetos requer outro tratamento. Se você já tem uma máscara binária, selecione o modo binário.</p>
+<p>Os canais precisam estar registrados. Confira um detalhe nas bordas e outro no centro de cada imagem. As dimensões, o espaçamento relativo e recortes conhecidos ajudam a detectar erros, mas duas imagens da mesma forma ainda podem estar deslocadas. A análise usa a interseção das máscaras. O fechamento fica desligado em 2D. A área mínima e o comprimento mínimo ainda podem remover estruturas. O realce em 2D permanece disponível para inspeção. O modo 3D ignora o realce. A análise global por transformada rápida de Fourier (FFT) continua usando o sinal e a máscara do canal original.</p>
+<h2 class="subhead" id="verifique-o-que-foi-medido">Verifique o que foi medido</h2>
+<p>Em <strong>Show advanced settings?</strong>, ative somente o que responde à sua pergunta.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pergunta</th>
+<th>Opção</th>
+<th>Como interpretar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Por que falta um trecho?</td>
+<td><strong>Create a 2D tracing review image?</strong></td>
+<td>Salve <code>FiberReview</code> com SaveImages. Verde indica regiões aceitas, ciano indica eixos e branco marca eixos que se cruzam ou coincidem. Amarelo indica trajetos curtos rejeitados, magenta marca esqueleto descoberto e cinza identifica outros pixels candidatos sem objeto. A cor informa o estado observado. Ela não permite atribuir toda lacuna à perda de contraste.</td>
+</tr>
+<tr>
+<td>O objeto depende do corte?</td>
+<td><strong>Test sensitivity to the 2D threshold?</strong></td>
+<td>Em métodos automáticos, repita a análise com dois fatores de correção. Por exemplo, 1 com variação de 5% gera 0,95 e 1,05. O algoritmo mantém os limites do limiar. Se ambos forem atingidos, confira se os cortes efetivos mudaram.</td>
+</tr>
+<tr>
+<td>Quanto espaço separa as regiões?</td>
+<td><strong>Measure space between accepted fibers?</strong></td>
+<td>Compare a ocupação, a fração de fundo avaliável e a distância ao mesmo tempo. Uma perda de fibras tênues também pode aumentar o espaço medido.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para cada região, <code>Fiber_StabilityScore</code> guarda o menor índice de Dice das duas comparações. O índice vale duas vezes a área comum dividida pela soma das áreas. As duas regiões precisam escolher uma à outra como parceira única. Sem correspondência recíproca em uma das repetições, o escore vale zero e <code>Fiber_LengthRange_px</code> fica indefinido. Caso contrário, o intervalo corresponde à maior menos a menor extensão do eixo nas três análises. Uma região espúria também pode obter escore 1. Este ensaio mede sensibilidade ao parâmetro e acrescenta duas execuções. Não use o escore isoladamente para selecionar fibras verdadeiras.</p>
+<p><code>FiberNetwork_OccupiedFraction</code> é a fração da área ou do volume válido ocupada pelas regiões aceitas. Para cada centro de fundo, medimos a distância ao centro de fibra mais próximo <strong>na região segmentada</strong>, dentro do mesmo objeto parental quando houver. A distância só entra na média se for estritamente menor que a distância ao primeiro centro fora da área válida. <code>FiberNetwork_UncensoredVoidFraction</code> informa a fração de fundo que atendeu a esse critério. <code>FiberNetwork_MeanVoidClearance_px</code> ou <code>_um</code> reúne os centros elegíveis em pixels ou micrômetros. Sem centros elegíveis, a média fica indefinida. O resultado depende da máscara e do campo de visão. Ele não estima o diâmetro dos poros.</p>
+<p><strong>Durante o ajuste.</strong> O Test Mode pode reutilizar a resposta de Sato se o sinal, a área e os parâmetros do filtro permanecerem iguais. Modifique um ajuste por vez e compare os mesmos trechos. O limite compartilhado é de 64 MiB. Respostas maiores são recalculadas. As etapas posteriores continuam sendo executadas.</p>
+</section>
+<div class="jump"><a href="../../pt/3d/index.html"><small>← Página anterior</small>Calibração 3D</a><a href="../../pt/troubleshoot/index.html"><small>Próxima página →</small>Solução de problemas</a></div></div></main>
+<dialog id="finder" aria-label="Buscar no manual"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Buscar no manual" placeholder="Buscar no manual">
+<button class="icon" id="quit" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
+<dialog id="light" aria-label="Ampliar"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>
 <div role="status" id="toast"></div>
-<noscript><style>#search,#theme,#burger,.crumb button{display:none}section img{max-width:100%}section{overflow:auto}</style><p>Comparação interativa, busca e calculadora requerem JavaScript.</p></noscript>
-<script src="../../if-docs/content.js"></script>
-<script src="../../if-docs/manual.js"></script>
 </body></html>
