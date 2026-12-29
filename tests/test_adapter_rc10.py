@@ -58,6 +58,8 @@ def test_exported_measures_and_raw_intensity(tmp_path,name,method,key,blank):
         im.fill(0.)
     original=im.copy()
     module=IdentifyFibers()
+    # These fixtures test the original switches under the fixed preset.
+    module.width_mode.value = "Fixed widths"
     module.set_module_num(1)
     module.show_window=True
     module.input_image.value="Signal"

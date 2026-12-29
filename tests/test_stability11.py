@@ -221,6 +221,8 @@ def test_optional_columns_and_validation_follow_the_selected_workflow():
 def test_pipeline_preserves_primary_and_writes_results_in_object_order(tmp_path, blank):
     c = _cp()
     m = c.IdentifyFibers()
+    # Reference analysis below uses the original fixed Otsu width interval.
+    m.width_mode.value = "Fixed widths"
     m.set_module_num(1)
     m.input_image.value = "Signal"
     m.minimum_length.value = 8.

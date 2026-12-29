@@ -13,13 +13,13 @@ from identifyfibers_engine.options11 import DEFAULTS
 from identifyfibers_engine.volume_summary import SUMMARY_KEYS
 
 
-def test_revision13_preserves_parameter_positions_through_revision18():
+def test_revision13_preserves_parameter_positions_through_revision19():
     module = IdentifyFibers()
     old = json.loads((Path(__file__).parent / "fixtures/settings_revision13.json").read_text())
     values, revision = module.upgrade_settings(old["values"], 13, "IdentifyFibers")
     expected = [v for i, v in enumerate(old["values"]) if i not in (15, 16, 30)]
-    assert revision == module.variable_revision_number == 18
-    assert values == expected + list(module.VOLUME_DEFAULTS) + ["No"]*4 + list(DEFAULTS)
+    assert revision == module.variable_revision_number == 19
+    assert values == expected + list(module.VOLUME_DEFAULTS) + ["No"]*4 + list(DEFAULTS) + ["Fixed widths", "None", "No", "No", "0.0", "0.0"]
     assert values[30] == "2D image"
 
 
@@ -35,10 +35,10 @@ def test_revision15_changes_only_the_dimensionality_choice(choice):
     saved = old.copy()
     new, revision = module.upgrade_settings(old, 15, "IdentifyFibers")
     assert old == saved
-    assert revision == 18
+    assert revision == 19
     expected = "2D image" if choice == "2D image" else "3D volume"
-    assert new == saved[:30] + [expected] + saved[31:] + ["No"]*4 + list(DEFAULTS)
-    assert module.upgrade_settings(new, revision, "IdentifyFibers") == (new, 18)
+    assert new == saved[:30] + [expected] + saved[31:] + ["No"]*4 + list(DEFAULTS) + ["Fixed widths", "None", "No", "No", "0.0", "0.0"]
+    assert module.upgrade_settings(new, revision, "IdentifyFibers") == (new, 19)
 
 
 @pytest.mark.parametrize("n", [0, 30, 35, 37])
@@ -48,7 +48,7 @@ def test_malformed_revision15_is_not_silently_treated_as_2d(n):
 
 
 def test_newer_revisions_are_left_to_cellprofiler():
-    assert IdentifyFibers().upgrade_settings(["future"], 19, "IdentifyFibers") == (["future"], 19)
+    assert IdentifyFibers().upgrade_settings(["future"], 20, "IdentifyFibers") == (["future"], 20)
 
 
 @pytest.mark.parametrize("use_parent", [False, True])
@@ -77,9 +77,9 @@ def test_malformed_revision16_is_detected(n):
 
 def test_revision16_leaves_all_four_options_off_and_preserves_values():
     m = IdentifyFibers()
-    assert len(m.settings()) == 47
+    assert len(m.settings()) == 53
     old = [s.value_text for s in m.settings()[:36]]
     old[35] = "Sato + continuity"
     values, version = m.upgrade_settings(tuple(old), 16, m.module_name)
-    assert version == 18 and values == old + ["No"]*4 + list(DEFAULTS)
+    assert version == 19 and values == old + ["No"]*4 + list(DEFAULTS) + ["Fixed widths", "None", "No", "No", "0.0", "0.0"]
     assert m.upgrade_settings(values, version, m.module_name) == (values, version)

@@ -54,11 +54,15 @@ def test_interface_and_legacy_choices():
     assert m.threshold_method.value == "Ridge hysteresis"
     assert "Coherence hysteresis" in m.threshold_method.choices
     m.threshold_method.value = "Coherence hysteresis"
+    assert m.width_mode.value == "Estimate per image"
+    assert m.threshold_correction not in m.visible_settings()
+    m.width_mode.value = "Fixed widths"
+    m.record_setup.value = False
     assert m.threshold_correction in m.visible_settings()
     old = [v.value_text for v in m.settings()]
-    assert m.upgrade_settings(old[:36], 16, "IdentifyFibers") == (old, 18)
-    assert m.upgrade_settings(old[:40], 17, "IdentifyFibers") == (old, 18)
-    assert m.upgrade_settings(old, 18, "IdentifyFibers") == (old, 18)
+    assert m.upgrade_settings(old[:36], 16, "IdentifyFibers") == (old, 19)
+    assert m.upgrade_settings(old[:40], 17, "IdentifyFibers") == (old, 19)
+    assert m.upgrade_settings(old[:47], 18, "IdentifyFibers") == (old, 19)
     m.workflow.value = m.VOLUME
     assert "RejoiningPathCount" in FEATURES
     assert "Fiber3D_RejoiningPathCount" in {

@@ -144,9 +144,10 @@ def test_cellprofiler_preserves_explicit_methods():
     m.threshold_method.value = "Otsu"
     m.vol_seg.value = "Sato + Otsu"
     old = [v.value_text for v in m.settings()]
-    assert m.upgrade_settings(old[:36], 16, "IdentifyFibers") == (old, 18)
-    assert m.upgrade_settings(old[:40], 17, "IdentifyFibers") == (old, 18)
-    assert m.upgrade_settings(old, 18, "IdentifyFibers") == (old, 18)
+    migrated = old[:47] + ["Fixed widths", "None", "No", "No", "0.0", "0.0"]
+    for n, rev in ((36, 16), (40, 17), (47, 18)):
+        assert m.upgrade_settings(old[:n], rev, "IdentifyFibers") == (migrated, 19)
+    assert m.upgrade_settings(old, 19, "IdentifyFibers") == (old, 19)
     assert (m.output_objects.value, "Fiber_ComponentPathCount") in {
         r[:2] for r in m.get_measurement_columns(None)
     }

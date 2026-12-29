@@ -75,8 +75,8 @@ def test_revision17_every_switch_preserved():
         original = first + list(switches)
         given = tuple(original)
         result, revision = m.upgrade_settings(given, 17, m.module_name)
-        assert result == original + ["None", "0.5", "No", "No", "FiberReview", "No", "5.0"]
-        assert revision == m.variable_revision_number == 18
+        assert result == original + ["None", "0.5", "No", "No", "FiberReview", "No", "5.0", "Fixed widths", "None", "No", "No", "0.0", "0.0"]
+        assert revision == m.variable_revision_number == 19
         assert m.upgrade_settings(result, revision, m.module_name)[0] == result
     for n in (0, 39, 41):
         with pytest.raises(ValueError, match="revision 17"):

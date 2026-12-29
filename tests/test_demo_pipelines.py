@@ -28,7 +28,7 @@ CASES = {
 def test_saved_workflow_settings(name, method):
     text = (DEMO / (name + ".cppipe")).read_text(encoding="utf-8")
     header = next(line for line in text.splitlines() if line.startswith("IdentifyFibers:["))
-    assert "|variable_revision_number:18|" in header
+    assert "|variable_revision_number:19|" in header
     fields = dict(line.strip().split(":", 1) for line in text.splitlines()
                   if line.startswith("    ") and ":" in line)
     volume = name.startswith("Fiber3D")
@@ -76,7 +76,7 @@ def test_build_demo_reproduces_all_ten_workflows_and_phantom(tmp_path):
             assert all(pixels.attrib["PhysicalSize" + a + "Unit"] == "µm" for a in "ZYX")
 
 
-def test_cellprofiler_roundtrip_revisions_15_to_18():
+def test_cellprofiler_roundtrip_revisions_15_to_19():
     pytest.importorskip("cellprofiler")
     pytest.importorskip("cellprofiler_core")
     # CellProfiler discovers plugins once per process. Keep that state local.
@@ -92,6 +92,14 @@ def _roundtrip():
 
     for name in CASES:
         current = (DEMO / (name + ".cppipe")).read_text(encoding="utf-8")
+        expected = current
+        full = current.splitlines(keepends=True)
+        start = next(i for i, line in enumerate(full) if line.startswith("IdentifyFibers:[")) + 1
+        assert [s.strip().split(":", 1)[1] for s in full[start+47:start+53]] == [
+            "Fixed widths", "None", "No", "No", "0.0", "0.0"]
+        del full[start+47:start+53]
+        full[start-1] = full[start-1].replace("revision_number:19|", "revision_number:18|")
+        current = "".join(full)
         header = next(line for line in current.splitlines() if line.startswith("IdentifyFibers:["))
         legacy_header = header.replace("|variable_revision_number:18|", "|variable_revision_number:15|")
         assert header != legacy_header, name
@@ -109,12 +117,12 @@ def _roundtrip():
         )
         if name.startswith("Fiber3D"):
             assert "3D volume (test candidate)" in legacy, name
-        for revision, text in ((15, legacy), (16, old), (17, prior), (18, current)):
+        for revision, text in ((15, legacy), (16, old), (17, prior), (18, current), (19, expected)):
             pipeline = Pipeline()
             pipeline.load(io.StringIO(text))
             saved = io.StringIO()
             pipeline.dump(saved, save_image_plane_details=False)
-            assert saved.getvalue() == current, (name, revision)
+            assert saved.getvalue() == expected, (name, revision)
 
 
 if __name__ == "__main__":
