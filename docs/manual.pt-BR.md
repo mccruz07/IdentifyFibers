@@ -1,4 +1,4 @@
-# IdentifyFibers 1.0.1
+# IdentifyFibers 2.0.0rc1
 
 **Português** · [English](manual.en.md) · [Español](manual.es.md) · [Início](../README.pt-BR.md)
 
@@ -6,25 +6,48 @@ Você quer saber se as fibras ficaram mais curtas depois de um tratamento. Na im
 
 Escolha uma fibra isolada, um trecho fraco e um cruzamento. Marque onde você espera encontrar as extremidades. Use esses mesmos três locais para avaliar cada ajuste. Os nomes em inglês neste manual são os que aparecem no CellProfiler 4.2.8.
 
-**Métodos padrão.** Em um módulo novo, comece com **Ridge hysteresis** em 2D ou **Sato + ridge hysteresis** em 3D. Os pipelines salvos mantêm a opção anterior. Compare as pontas e o trecho entre elas na imagem original. Abra a versão 1.0 em uma pasta separada se precisar reproduzir um resultado anterior.
+Em um novo **IdentifyFibers**, selecione o canal e verifique o comprimento mínimo que responde à sua pergunta. **Estimate per image** mede a largura aparente em vários pontos do campo e escolhe uma faixa de filtros. Os métodos iniciais são **Ridge hysteresis** em 2D e **Sato + ridge hysteresis** em 3D.
 
 Esta versão usa filtros de imagem, perfis de intensidade e regras geométricas. Funciona localmente com as bibliotecas do CellProfiler, sem modelos treinados, instalações adicionais ou MATLAB. Pode receber um mapa externo. Para uma análise sem aprendizado de máquina em todas as etapas, use o canal original ou uma máscara obtida por limiarização.
 
-**Versão de referência.** Os cálculos são os mesmos da versão 1.0.1rc12. Documentamos a execução em Linux. Os testes nativos desta versão em macOS e Windows ainda estão pendentes.
+Esta candidata foi testada no CellProfiler 4.2.8 em Linux. As execuções nativas em Windows e macOS ainda precisam de confirmação. Os pipelines da versão 1.0.1 preservam o método e a faixa de larguras. Salve as alterações em outro arquivo.
 
 **Ir direto para** · [Primeiro teste](#1-faça-o-primeiro-teste) · [Limiar em 2D](#2-escolha-a-escala-e-o-limiar-em-2d) · [Calibração 3D](#3-calibre-uma-pilha-z) · [Máscaras](#4-use-uma-região-ou-uma-máscara) · [Solução de problemas](#5-corrija-o-problema-que-você-vê) · [Colunas do CSV](#6-escolha-a-medida-para-sua-pergunta) · [Orientação](#7-interprete-a-orientação-e-o-alinhamento) · [Método e referências](#8-entenda-o-processamento-e-registre-a-análise)
 
 ## 1. Faça o primeiro teste
 
-1. Extraia o pacote. Nas preferências do CellProfiler, selecione `active_plugins` como pasta de plugins. Mantenha `identifyfibers.py` e a pasta `identifyfibers_engine` juntos. Reinicie o programa.
-2. Abra [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe). Em **Images**, adicione apenas [tests/fixtures/2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif). Escolha uma pasta de saída vazia.
-3. Entre em **Test Mode**. Ative a exibição do módulo **IdentifyFibers** e avance com **Step** até ver o resultado. Compare os três locais que você escolheu.
-4. Saia do modo de teste e use **Analyze Images**. Abra `Image.csv` para ver o resumo e `Fibers.csv` para examinar cada trajetória. Neste exemplo, espere **105 objetos** e comprimento médio de **45,502 px**.
+**Comece com um campo de três fibras simuladas.** A mais fraca tende a ser a primeira a desaparecer quando o limiar aumenta. Acompanhe as três de uma ponta à outra.
 
-**Qual referência usar?** Os exemplos abaixo usam Linux. Na RC9, em um Mac, o teste com Otsu também detectou 105 objetos, mas as médias relatadas foram 45,547 px para a linha central e 46,688 px para o eixo maior. Use as contagens para conferir a instalação. Antes de combinar resultados de plataformas diferentes, compare as tabelas por objeto e inspecione as linhas centrais.
+1. Extraia o pacote. Em **Preferences → Plugins Directory**, selecione `active_plugins`. Mantenha `identifyfibers.py`, `estimatefiberwidths.py` e a pasta completa `identifyfibers_engine` juntos. Retire as cópias antigas e reinicie o CellProfiler.
+2. Abra [Run.cppipe](../examples/QuickStart/2D/Run.cppipe). Em **Images**, adicione apenas [Field.tif](../examples/QuickStart/2D/input/Field.tif). Selecione uma pasta de saída vazia.
+3. Entre em **Test Mode**. Ative o ícone do olho e avance com **Step** até executar **IdentifyFibers**. Com **Parameter setup → Estimate per image**, procure três trajetórias, inclusive a de menor brilho.
+4. Saia do modo de teste e clique em **Analyze Images**. Em `Image.csv`, confira as colunas `FiberSetup_*`. Em `Fibers.csv`, cada linha corresponde a um objeto.
 
-**Confira a instalação.** Use o mesmo TIFF com [Fiber2D_ridge](../demo/Fiber2D_ridge.cppipe). Na execução de referência, aparecem **225 objetos**. O exemplo anterior usa Otsu e, por isso, a contagem muda. Em seguida, carregue somente [a pilha sintética](../demo/fiber_phantom.ome.tif) com [Fiber3D_continuity](../demo/Fiber3D_continuity.cppipe). Espere **três trajetórias**. Essas contagens servem para verificar a instalação. Não ajuste seus próprios dados para reproduzi-las.
+### De onde veio a faixa de larguras?
 
+Abra [Preview.cppipe](../examples/QuickStart/2D/Preview.cppipe) com [Field.tif](../examples/QuickStart/2D/input/Field.tif). O módulo **Measurement → EstimateFiberWidths** mede perfis sem traçar fibras. É opcional. O próprio **IdentifyFibers** já faz essa estimativa quando você seleciona a opção automática.
+
+![Três fibras e os locais dos perfis marcados com círculos. O gráfico mostra a distribuição das larguras](assets/preview2d.png)
+
+Imagine uma linha curta cruzando a fibra de um lado ao outro. A intensidade aumenta, atinge um máximo e diminui. A largura à meia altura (*full width at half maximum*, FWHM) é a distância entre os dois pontos onde o sinal atinge metade do contraste entre o fundo e o pico. O desfoque óptico, a marcação e os feixes alteram essa medida.
+
+Os 57 círculos correspondem a 57 perfis nas mesmas três fibras. A mediana foi 7,24 px. A faixa de 1 a 13 px permite ao filtro investigar detalhes finos e estruturas mais largas. O gráfico ordena os perfis por largura. A posição de 50% marca a mediana. A altura de cada ponto indica a fração acumulada de perfis.
+
+### Quando manter os mesmos parâmetros?
+
+Se o tratamento puder alterar a espessura, adaptar a faixa em cada campo pode mudar a população detectada. Faça um piloto com imagens dos dois grupos. Confira a fibra mais fina, um feixe e uma região de marcação fraca. Defina o critério antes da análise final.
+
+| Em **Parameter setup** | Quando escolher |
+|---|---|
+| **Estimate per image** | Para explorar os dados. A cada ciclo o módulo repete a estimativa. Uma imagem anterior nunca fornece o ajuste de um campo sem suporte. |
+| **Estimate from reference** | Para transferir a faixa de um campo representativo. Em **NamesAndTypes**, forneça uma imagem de referência separada em cada ciclo. Mantenha a mesma dimensão, amostragem e condições de aquisição. A referência usa sua própria máscara. |
+| **Fixed widths** | Para repetir uma faixa escolhida e revisada. Permite também digitar os limites de largura. |
+
+**Para guardar uma estimativa**, execute **IdentifyFibers** no **Test Mode** com uma das duas primeiras opções. Depois de uma estimativa aceita, selecione novamente o módulo e clique em **Fix last estimate**. A opção muda para **Fixed widths**. Salve uma cópia do pipeline. O botão transfere os limites com a precisão completa e, quando aplicável, o número de escalas 2D. Os limiares automáticos continuam a responder ao sinal de cada região. Revise **NamesAndTypes** se a referência deixar de ser necessária.
+
+**EstimateFiberWidths** não muda outro módulo. Se preferir copiar a sugestão da prévia manualmente, escolha o mesmo detector e use os valores sem arredondamento de `Image.csv`. Veja os [oito testes com imagens simuladas](../examples/QuickStart/README.md).
+
+Para conferir a compatibilidade com a versão anterior, abra [Fiber2D_demo](../demo/Fiber2D_demo.cppipe) com [2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif). O exemplo com Otsu usa larguras fixas e produziu 105 objetos em Linux. A imagem de colágeno abaixo ilustra outro campo.
 Para montar seu próprio pipeline, adicione **Object Processing → IdentifyFibers** depois de definir o canal em **NamesAndTypes**. Selecione um canal em tons de cinza com fibras claras sobre fundo escuro. Acrescente **ExportToSpreadsheet** para gerar tabelas e **SaveImages** para salvar as imagens que desejar.
 
 ### Leia a imagem antes de olhar a contagem
@@ -44,13 +67,17 @@ Uma linha central correta pode ter uma região mal delimitada. Isso afeta a inte
 
 ## 2. Escolha a escala e o limiar em 2D
 
-Na imagem original, meça a largura perpendicularmente ao eixo de várias fibras isoladas. Se as fibras de interesse têm de 2 a 5 px de espessura, experimente esse intervalo. Medir a largura do feixe inteiro pode dificultar a separação das fibras que o compõem.
+**Antes de processar recortes pequenos**, teste uma referência com mais fibras isoladas na mesma escala. Em 12.641 recortes de pele por geração de segundo harmônico, só 22,2% tiveram suporte. A sobreposição com a área anotada diminuiu com o ajuste automático. Analise as imagens completas quando disponíveis e avalie a transferência da faixa para os recortes.
+
+**Observe as bordas.** Em três campos de colágeno da UW–LOCI, dividimos as mesmas imagens em recortes sem sobreposição. A pré-análise encontrou perfis suficientes em 24 de 24 recortes de 128 × 128 px e em 54 de 96 recortes de 64 × 64 px. Mesmo com a faixa do campo inteiro, a concordância dos eixos com a anotação diminuiu nos recortes menores. Se a fibra atravessa a região que você quer estudar, preserve o entorno durante o traçado. Registre como vai tratar os objetos que cruzam a borda.
+
+Confira os círculos em várias fibras isoladas no canal utilizado para a análise. Se caírem principalmente em feixes espessos ou pontos brilhantes, meça algumas fibras transversalmente. Por exemplo, se tiverem de 2 a 5 px de largura, teste esse intervalo em **Fixed widths**.
 
 ![A largura é medida de um lado ao outro. A trajetória segue a curva. Um cruzamento curto difere de um trecho compartilhado](assets/geometry.pt-BR.svg)
 
-### Comece com quatro ajustes
+### Quatro ajustes que mudam o resultado
 
-Os valores abaixo são os padrões de um módulo novo. Os parâmetros de largura orientam o realce. Uma fibra pode ter largura medida fora desse intervalo.
+As larguras aparecem em **Fixed widths**. A tabela mostra os valores iniciais desse modo em 2D. Em **Estimate per image**, a faixa varia. Para acessar o fator de correção e o número de escalas, quando aplicáveis, abra **Show advanced settings**. Uma fibra medida pode ficar fora da faixa usada para o realce.
 
 | Controle | Padrão | O que muda quando você ajusta |
 |---|---:|---|
@@ -63,7 +90,7 @@ Os valores abaixo são os padrões de um módulo novo. Os parâmetros de largura
 
 Em **Threshold method**, comece com **Ridge hysteresis**. Compare com **Otsu** ou **Li** quando o fundo for uniforme. Se ainda vê a fibra atravessar um trecho fraco, teste **Directional hysteresis**. Os três modos de histerese em 2D usam um limiar superior e outro inferior. O fator de correção altera ambos. [Como citar os modos de histerese](#como-citar-os-modos-de-histerese).
 
-[Oriented tracks · 1.0.1](../examples/Tracks/README.md)
+[Oriented tracks](../examples/Tracks/README.md)
 
 **O que fazer quando um traçado troca de fibra no cruzamento?** Abra **IRM_Oriented.cppipe** e adicione apenas o TIFF já invertido de **examples/IRM/input**. Em outro diretório, rode **IRM_Coherence.cppipe** sobre o mesmo campo. Na referência em Linux, os dois modos produziram 80 e 71 objetos, respectivamente, para 65 máscaras. Essas contagens servem para verificar a instalação. Siga as duas pontas de um microtúbulo para avaliar sua identidade.
 
@@ -79,7 +106,7 @@ Nesse modo, **Minimum fiber length** também determina a escala da estimativa do
 
 ### Um exercício com a mesma imagem
 
-Use a imagem do primeiro teste. Compare [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe), [demo/Fiber2D_hysteresis.cppipe](../demo/Fiber2D_hysteresis.cppipe) e [demo/Fiber2D_ridge.cppipe](../demo/Fiber2D_ridge.cppipe) em pastas de saída separadas.
+Para reproduzir esta tabela, use [2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif) com as larguras fixas dos três pipelines. O arquivo `Field.tif` do teste inicial contém fibras simuladas e produz outros valores. Compare [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe), [demo/Fiber2D_hysteresis.cppipe](../demo/Fiber2D_hysteresis.cppipe) e [demo/Fiber2D_ridge.cppipe](../demo/Fiber2D_ridge.cppipe) em pastas de saída separadas.
 
 | Método | Objetos | Comprimento médio | Cobertura |
 |---|---:|---:|---:|
@@ -120,7 +147,7 @@ Na imagem 2D que acompanha o plugin, **Ridge hysteresis** encontra 225 objetos e
 
 ## 3. Calibre uma pilha Z
 
-A demonstração 3D usa pixel Y de 0,25 µm e passo em Z de 0,80 µm. Substitua ambos pelos valores da sua aquisição.
+A pré-análise estima larguras aparentes. Para converter as distâncias em micrômetros, consulte os metadados da aquisição. No exemplo a seguir, o lado do pixel em XY mede 0,25 µm e a distância entre planos mede 0,80 µm.
 
 Abra [demo/Fiber3D_demo.cppipe](../demo/Fiber3D_demo.cppipe) e carregue apenas [demo/fiber_phantom.ome.tif](../demo/fiber_phantom.ome.tif). O volume sintético contém três fibras. Na projeção XY, duas delas parecem se cruzar. Na vista XZ, você consegue ver que passam em profundidades diferentes.
 
@@ -136,11 +163,17 @@ Consulte os metadados da aquisição. Use a distância entre os planos sucessivo
 | **IdentifyFibers** | **Image dimensionality → 3D volume**. Em **Y pixel size (µm)**, digite `0.25`. O valor inicial zero indica que falta a calibração. |
 | `Image.csv` | Confira `Fiber3D_VoxelSizeX_um`, `Fiber3D_VoxelSizeY_um` e `Fiber3D_VoxelSizeZ_um`. Devem ser 0,25, 0,25 e 0,80 µm, respectivamente. |
 
-Use um canal e um instante por volume. Se X e Y forem diferentes, calcule X/Y em vez de assumir 1. Um erro de espaçamento pode mudar tanto o caminho escolhido quanto o comprimento calculado.
+Use um canal e um tempo por volume. **Se os pixels forem retangulares**, escolha **Enter X and Z spacing directly? → Yes** no plugin e informe X, Y e Z em µm também na prévia. Em nossos testes, o CellProfiler 4.2.8 pôde inverter a ordem de X e Y ao repassar as razões de espaçamento. A entrada direta vale apenas para este módulo. Confira a calibração usada por cada módulo do pipeline.
+
+**Mantenha a mesma forma de importação.** Em um gel de colágeno, a estimativa com os valores inteiros originais levou a 50 trajetórias. Com a imagem convertida pelo CellProfiler, obtivemos 58. Cada faixa, quando fixada, produziu os mesmos rótulos nas duas representações. O gel não tinha anotação individual. Faça a prévia no mesmo pipeline em que pretende medir e preserve o modo de leitura, o canal e o tratamento de intensidade.
+
+No [QuickStart 3D](../examples/QuickStart/3D/Preview.cppipe), adicione só [Field.ome.tif](../examples/QuickStart/3D/input/Field.ome.tif). X = 0,50 µm, Y = 0,25 µm e Z = 0,80 µm. A prévia mostra um plano adquirido. As estatísticas reúnem os 78 perfis dos planos amostrados. Há duas fibras em profundidades distintas. As inclinações e a resolução axial limitam a interpretação da largura.
+
+![Plano adquirido com uma fibra em destaque. A estatística à direita considera todo o volume](assets/preview3d.png)
 
 ### O que você deve encontrar
 
-No exemplo com **Sato + Otsu**, os comprimentos são aproximadamente **19,25, 20,50 e 23,68 µm**. O pipeline usa larguras de 0,6 a 1,5 µm e comprimento mínimo de 4 µm. Um módulo novo começa com larguras de 0,5 a 2 µm e comprimento mínimo de 3 µm. Em sua amostra, ajuste esses valores à menor estrutura que deseja medir.
+Com **Sato + Otsu** em `Fiber3D_demo`, os três comprimentos são aproximadamente **19,25, 20,50 e 23,68 µm**. O exemplo usa larguras fixas de 0,6 a 1,5 µm e comprimento mínimo de 4 µm. Em um módulo novo, o comprimento mínimo inicial é 3 µm. Revise esse critério de acordo com a pergunta biológica.
 
 Em **3D segmentation source**, compare [Sato + hysteresis](../demo/Fiber3D_hysteresis.cppipe) quando um trecho visível desaparece e [Sato + ridge hysteresis](../demo/Fiber3D_ridge.cppipe) quando duas fibras se aproximam ou uma curva perde intensidade. Percorra os planos anteriores e posteriores à falha. A tabela resume a pilha inteira. Os exemplos 3D exportam medições. Acrescente **SaveImages** se quiser salvar o traçado. [Como citar os modos de histerese](#como-citar-os-modos-de-histerese).
 
@@ -157,6 +190,8 @@ No painel **Centerlines**, branco marca um voxel visitado por dois ou mais traje
 O painel **Fiber objects** continua atribuindo cada voxel a uma única região. A imagem de esqueleto salva é binária. A marca branca existe somente na visualização 3D e não cria objetos, exclui voxels ou altera os CSVs. Para obter as coordenadas e os IDs a partir de uma imagem isolada, use a [ferramenta de comparação](../tools/COMPARE.md#português).
 
 ## 4. Use uma região ou uma máscara
+
+Em uma imagem em tons de cinza, a pré-análise estima uma faixa comum para o campo, respeitando a máscara e a área dos objetos selecionados. Na extração, cada região elegível pode ter um limiar próprio. Uma máscara binária ou um mapa de probabilidades fornecido como fonte de segmentação dispensa a pré-análise.
 
 **Quero medir as fibras dentro de cada região de tecido.** Em **Analyze fibers in**, selecione **Within objects** e escolha os objetos que delimitam as regiões em **Select parent objects**. Eles precisam estar definidos antes do IdentifyFibers e não podem se sobrepor. Uma fibra que atravessa duas regiões pode contribuir com um segmento em cada uma. Para seguir a fibra pelo campo, use **Entire image**.
 
@@ -194,6 +229,14 @@ Para cada região, `Fiber_StabilityScore` guarda o menor índice de Dice das dua
 **Durante o ajuste.** O Test Mode pode reutilizar a resposta de Sato se o sinal, a área e os parâmetros do filtro permanecerem iguais. Modifique um ajuste por vez e compare os mesmos trechos. O limite compartilhado é de 64 MiB. Respostas maiores são recalculadas. As etapas posteriores continuam sendo executadas.
 
 ## 5. Corrija o problema que você vê
+
+### A estimativa foi aceita?
+
+Um campo precisa de pelo menos três perfis válidos. Em 2D, os perfis de pico único precisam superar em número os de pico duplo. Esses critérios evitam ajustar a faixa a partir de uma amostragem escassa ou de vizinhas mal separadas. Vários perfis podem vir da mesma fibra.
+
+- **Fallback** indica que o ajuste por imagem recorreu à faixa padrão de 1 a 8 px em 2D ou de 0,5 a 2 µm em 3D. Confira o contraste e o canal antes de aceitar o resultado.
+- Se a faixa padrão for incompatível com o tamanho ou a amostragem do volume, a análise para. Uma referência insuficiente também interrompe a execução. Confira as unidades, selecione outro campo ou use limites fixos.
+- **Fix last estimate** só aparece após uma estimativa aceita no próprio **IdentifyFibers** em **Test Mode**. Execute o módulo de novo se mudou alguma opção. O módulo de prévia exporta apenas medidas.
 
 Compare os mesmos pontos antes e depois de cada mudança. Em **Show advanced settings?**, escolha **Yes** para ver os controles adicionais. Ao escondê-los, você mantém os valores configurados.
 
@@ -247,6 +290,32 @@ Os marcadores de revisão registram decisões do algoritmo. Para verificar a ide
 
 ## 6. Escolha a medida para sua pergunta
 
+### Confira a pré-análise em Image.csv
+
+Na prévia, procure `FiberSurvey_Supported`. O valor 1 indica suporte. Na extração, procure `FiberSetup_*`. Os sufixos `_px` e `_um` distinguem pixels e micrômetros. Mais de uma instância pode acrescentar um identificador às colunas.
+
+| Campo após `FiberSetup_` | Interpretação |
+|---|---|
+| `Source` | 0 para largura fixa, 1 para estimativa por imagem e 2 para referência. |
+| `Applied` e `Fallback` | 1 indica que a estimativa foi aplicada ou que houve retorno ao padrão, respectivamente. Com faixa fixa ambos são 0. |
+| `Profiles` e `DoublePeaks` | Número de perfis aceitos e, em 2D, de perfis com dois picos. |
+| `Q25FWHM`, `MedianFWHM` e `Q75FWHM` | Quartis e mediana dos perfis amostrados. A origem é a referência se `Source = 2`. |
+| `MinWidth`, `MaxWidth` e `Scales` | Faixa e número de escalas usados. Zero escalas indica **Oriented tracks**. |
+| `MinimumLength` | Comprimento mínimo definido no pipeline. |
+| `ThresholdRegions`, `MedianLowCut` e `MedianHighCut` | Número de regiões com limiares registrados e medianas dos cortes inferior e superior no sinal processado. |
+
+No modo fixo, ative **Export setup measurements for fixed widths?** em **Show advanced settings** para conferir a faixa. As larguras dos perfis ficam ausentes, pois o módulo não mediu novos perfis.
+
+No guia interativo, abra **Medidas e CSV** e escolha `Image.csv`. O navegador lê a tabela localmente. Comece pelo exemplo de 66 campos de microtúbulos. Separe os casos de retorno ao padrão e compare as medianas aceitas com as imagens. A distribuição compara campos com a mesma amostragem, sem inferir diferenças biológicas.
+
+Com três ou mais campos aceitos de larguras diferentes, os cartões localizam medições estreitas, centrais e largas. A faixa central vem de um campo observado, o inferior dos dois centrais quando há um número par de campos. A escolha não leva em conta o grupo experimental.
+
+**[Compare 12 resultados na mesma imagem anotada](assets/Compare.html)**
+
+Alterne entre os três detectores e as quatro origens da faixa de largura. Aumente a imagem sobre uma extremidade ou um cruzamento. Os dois painéis se deslocam juntos. O visor usa resultados já calculados para o campo IRM_000. Você pode abrir o arquivo localmente no navegador.
+
+**Experimente com os três cartões.** No CSV de exemplo, procure as imagens 40, 22 e 45. O Ridge propôs 1–4, 1–5 e 1–8 px, respectivamente. Aplicamos cada faixa aos mesmos 63 campos restantes e contamos, ao todo, 4.186, 5.181 e 8.196 objetos. A escolha da faixa por si só mudou a contagem. Use esses três campos como pontos de inspeção. Antes de fixar a faixa, verifique em campos de cada grupo se ela preserva as pontas e separa as vizinhas.
+
 Com o nome padrão **Fibers**, cada linha de `Fibers.csv` descreve um objeto e cada linha de `Image.csv` resume uma imagem ou um volume. Use `ImageNumber` e `ObjectNumber` juntos para localizar uma fibra. O número do objeto pode mudar entre execuções.
 
 | Pergunta | Coluna 2D | Coluna 3D |
@@ -275,7 +344,7 @@ Com o nome padrão **Fibers**, cada linha de `Fibers.csv` descreve um objeto e c
 
 **A fibra foi cortada?** O valor 1 em `Fiber_TouchesAnalysisEdge` (2D) ou `Fiber3D_TouchesAnalysisEdge` (3D) indica que a região atribuída toca o limite da imagem, uma amostra excluída ou o limite do objeto que delimita a análise. O contato ocorre por uma aresta do pixel ou uma face do voxel. Uma fibra pode acompanhar a borda sem ter sido cortada. Inspecione as pontas e compare a distribuição dos comprimentos com e sem os objetos sinalizados. O plugin mantém os dois grupos.
 
-Para montar uma lista de inspeção, coloque uma cópia de `Fibers.csv` na pasta extraída do plugin e execute `python tools/review_objects.py Fibers.csv review.csv`. Exporte as colunas de controle e o comprimento da trajetória. A lista mantém todos os identificadores e coloca os objetos sinalizados no início de cada imagem. Uma trajetória sem aviso ainda pode conter um erro.
+Para montar uma lista de inspeção, coloque uma cópia de `Fibers.csv` na raiz do repositório completo e execute `python tools/review_objects.py Fibers.csv review.csv`. Exporte as colunas de controle e o comprimento da trajetória. A lista mantém todos os identificadores e coloca os objetos sinalizados no início de cada imagem. Uma trajetória sem aviso ainda pode conter um erro.
 
 **Onde a fibra termina?** Use `Fiber3D_PathLength_um` para o comprimento da linha central. Em **Sato + ridge hysteresis**, compare com `Fiber3D_HalfHeightLength_um`. Essa medida estima a distância ao longo do traçado até o ponto em que o contraste cai à metade do nível interno de cada ponta. É útil para fontes com sinal relativamente uniforme e término abrupto. Uma ponta arredondada pode parecer mais longa. Se o perfil for ambíguo, cortado ou muito fraco, a estimativa pode ficar ausente. Registre quantos valores faltaram. Os resumos e o filtro de comprimento continuam usando a linha central.
 
@@ -311,6 +380,16 @@ A FFT começa desligada em um módulo novo e está ligada nos exemplos 2D. A fai
 
 ## 8. Entenda o processamento e registre a análise
 
+### Como a pré-análise escolhe a escala
+
+Em 2D, o módulo procura perfis de cristas claras nas duas direções da grade. Examina os flancos, o contraste e o suporte ao longo da fibra. Corrige a inclinação local ao medir a seção transversal. Em 3D, seleciona pontos em planos XY adquiridos, estima a direção local em coordenadas físicas e mede a largura lateral perpendicular à direção projetada. Agrupa os perfis válidos do volume sem interpolar novos planos em Z.
+
+Para um eixo aproximadamente paralelo a Z, não há uma direção lateral preferencial. Com pixels quadrados, o módulo exige duas larguras válidas, uma em X e outra em Y, e usa a média geométrica delas. Com amostragem lateral desigual, usa a direção mais bem amostrada. Em volumes densos, a seleção de perfis percorre a distribuição de contrastes para evitar que as primeiras fatias dominem a estimativa.
+
+A conversão entre largura aparente e escala depende do detector. **Ridge** mantém o limite inferior de 1 px. O limite superior é o terceiro quartil multiplicado por √(2/ln 2), arredondado para cima. A regra aproxima a resposta a uma crista gaussiana após o realce do contraste pela raiz quadrada. **Coherence** e **Oriented tracks** usam a mediana como centro geométrico, respeitando o piso de 1 px. A sugestão em 2D utiliza até quatro escalas quando o método admite escalas.
+
+Em 3D, se o intervalo entre os quartis tocar a faixa de 0,5 a 2 µm, o algoritmo mantém essa faixa e a amplia para incluir os quartis que estiverem fora. Caso contrário, procura incluir os quartis e a faixa entre metade e o dobro da mediana. A maior dimensão lateral do pixel limita a menor escala quando há suporte. Essas regras definem uma busca para o detector. O diâmetro físico exigiria informação adicional sobre a aquisição e a estrutura.
+
 **Oriented tracks · 2D**
 
 O modo usa um banco de filtros direcionais gaussianos com larguras e comprimento definidos pelo usuário. Ele preserva máximos angulares distintos no mesmo pixel, liga vizinhos recíprocos e busca o conjunto de ligações compatíveis de maior peso em cada grupo pequeno. Em empates exatos, conserva só as ligações comuns a todas as soluções ótimas. Verifica as extremidades e o contraste transversal na imagem normalizada. Um vale visível pode separar duas fibras paralelas. O detector não mede a função de espalhamento do microscópio e não recupera detalhe abaixo da resolução.
@@ -332,15 +411,17 @@ O modo usa um banco de filtros direcionais gaussianos com larguras e comprimento
 
 ### Antes de analisar o lote
 
+Registre a origem da faixa, as larguras escolhidas, a calibração e a frequência de retorno ao padrão. Em uma comparação entre tratamentos, estime também o efeito da análise com uma faixa comum. Se a conclusão depender dessa escolha, relate a sensibilidade.
+
 Repita a inspeção em campos representativos de cada grupo, incluindo os de menor sinal. Salve o pipeline `.cppipe`, a calibração, o canal, o pré-processamento e exemplos das sobreposições. Registre os casos ambíguos. Mantenha os critérios de análise comparáveis entre os grupos.
 
 Se o grupo tratado parecer ter fibras mais curtas, volte às regiões de sinal fraco. Se uma trajetória termina onde a intensidade cai e outra começa logo adiante, a fragmentação ainda pode explicar o resultado. Verifique essas interrupções antes de atribuir o encurtamento ao tratamento.
 
 ### Como citar os modos de histerese
 
-Ao descrever a análise, informe **IdentifyFibers 1.0.1**, a dimensão da imagem e o nome exato da opção. Os nomes abaixo identificam combinações de etapas específicas deste plugin.
+Ao descrever a análise, informe **IdentifyFibers 2.0.0rc1**, a dimensão da imagem e o nome exato da opção. Os nomes abaixo identificam combinações de etapas específicas deste plugin.
 
-IdentifyFibers contributors. *IdentifyFibers* (1.0.1). [CITATION.cff](../CITATION.cff).
+IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../CITATION.cff).
 
 Em 2D, nos modos Ridge e Directional hysteresis, o plugin aplica o critério de **Otsu (1979)** às respostas positivas do filtro de Sato. Quando há respostas abaixo do primeiro corte, aplica Otsu novamente a esse subconjunto para obter o limiar inferior. **Canny (1986)** descreveu o uso de dois limiares para acompanhar bordas. **Steger (1998, seção 3.1)** descreveu como ligar pontos de uma linha considerando a direção local. Esses trabalhos são antecedentes metodológicos. As regras de seleção e ligação das fibras são próprias do IdentifyFibers.
 
@@ -353,7 +434,7 @@ Em 2D, nos modos Ridge e Directional hysteresis, o plugin aplica o critério de 
 
 ### Referências
 
-O IdentifyFibers 1.0.1 é uma implementação independente em Python que combina o realce de Sato com o rastreamento inspirado no FIRE (*Fiber Extraction*). O método original fundamenta a estratégia de rastreamento. A equivalência numérica com o CT-FIRE não foi estabelecida.
+O IdentifyFibers 2.0.0rc1 é uma implementação independente em Python que combina o realce de Sato com o rastreamento inspirado no FIRE (*Fiber Extraction*). O método original fundamenta a estratégia de rastreamento. A equivalência numérica com o CT-FIRE não foi estabelecida.
 
 - Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). [An algorithm for extracting the network geometry of three-dimensional collagen gels](https://doi.org/10.1111/j.1365-2818.2008.02141.x). *Journal of Microscopy*, 232, 463–475.
 - Sato Y et al. (1998). [Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images](https://doi.org/10.1016/S1361-8415%2898%2980009-1). *Medical Image Analysis*, 2, 143–168.

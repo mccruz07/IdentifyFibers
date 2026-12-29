@@ -1,4 +1,4 @@
-# IdentifyFibers 1.0.1
+# IdentifyFibers 2.0.0rc1
 
 [Português](manual.pt-BR.md) · **English** · [Español](manual.es.md) · [Home](../README.md)
 
@@ -6,25 +6,48 @@ You want to know whether a treatment made the fibers shorter. The staining is al
 
 Pick an isolated fiber, a dim stretch and a crossing. Mark where you expect each fiber to end. Return to the same three places every time you change a setting. The control names in this guide match CellProfiler 4.2.8.
 
-**Default methods.** New modules start with **Ridge hysteresis** in 2D and **Sato + ridge hysteresis** in 3D. Saved pipelines retain their selected method. Inspect both ends and the intervening path on the input image. Keep version 1.0 in a separate folder to reproduce earlier measurements.
+Select the grayscale channel and check which minimum path length is meaningful for your question. A new **IdentifyFibers** module uses **Estimate per image** to measure apparent widths and set its filter range. It starts with **Ridge hysteresis** in 2D and **Sato + ridge hysteresis** in 3D.
 
 This version uses image filters, intensity profiles and geometric rules. It runs locally with the libraries in CellProfiler. It needs no trained model, extra installation or MATLAB. You can supply a separate score map. For a workflow without machine learning at any stage, use the raw microscopy channel or a mask obtained by thresholding.
 
-**Reference release.** The analysis code is preserved from 1.0.1rc12. Linux runs are documented. Native macOS and Windows checks for this release are pending.
+We tested this candidate with CellProfiler 4.2.8 on Linux. Native tests on Windows and macOS are pending. Pipelines from 1.0.1 keep their detector and fixed widths. Save any changes in a new file.
 
 **Jump to** · [First example](#1-run-your-first-example) · [2D threshold](#2-choose-the-scale-and-threshold-in-2d) · [3D calibration](#3-calibrate-a-z-stack) · [Masks](#4-use-a-region-or-a-mask) · [Troubleshooting](#5-troubleshoot-what-you-see) · [CSV columns](#6-choose-the-measurement-that-answers-your-question) · [Orientation](#7-interpret-orientation-and-alignment) · [Methods and references](#8-understand-the-processing-steps-and-document-your-analysis)
 
 ## 1. Run your first example
 
-1. Extract the package. In CellProfiler preferences, select `active_plugins` as your plugins folder. Keep `identifyfibers.py` and the `identifyfibers_engine` folder together. Restart CellProfiler.
-2. Open [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe). In **Images**, add only [tests/fixtures/2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif). Choose an empty output folder.
-3. Enter **Test Mode**. Turn on the display for **IdentifyFibers** and click **Step** until you see the result. Inspect the three places you chose.
-4. Exit test mode and run **Analyze Images**. Open `Image.csv` for the summary and `Fibers.csv` to examine individual paths. Expect **105 objects** with a mean path length of **45.502 px** in this example.
+**Start with three simulated fibers.** When you raise the threshold, the dimmest one is likely to disappear first. Follow each one from end to end.
 
-**Which reference should I use?** The examples below use Linux. On one Mac, the RC9 Otsu run also detected 105 objects, but the reported mean centerline length was 45.547 px and the mean major axis was 46.688 px. Treat the counts as an installation check. For repeated measurements in a study, compare the object tables and inspect the centerlines before combining platforms.
+1. Unzip the package. Under **Preferences → Plugins Directory** select `active_plugins`. Keep `identifyfibers.py`, `estimatefiberwidths.py` and the complete `identifyfibers_engine` folder together. Remove older copies and restart CellProfiler.
+2. Open [Run.cppipe](../examples/QuickStart/2D/Run.cppipe). In **Images** add only [Field.tif](../examples/QuickStart/2D/input/Field.tif). Select an empty output directory.
+3. Enter **Test Mode**. Turn on the eye icon and click **Step** until **IdentifyFibers** runs. With **Parameter setup → Estimate per image**, look for three paths, including the dimmest fiber.
+4. Exit test mode and click **Analyze Images**. In `Image.csv`, check the `FiberSetup_*` columns. In `Fibers.csv` each row describes one object.
 
-**Check a new installation.** Use the same TIFF with [Fiber2D_ridge](../demo/Fiber2D_ridge.cppipe). The reference run gives **225 objects**. The previous example uses Otsu, so its count differs. Then load only [the synthetic stack](../demo/fiber_phantom.ome.tif) with [Fiber3D_continuity](../demo/Fiber3D_continuity.cppipe). Expect **three paths**. These numbers check the installation. Do not tune your own images to match them.
+### Where do the widths come from?
 
+Open [Preview.cppipe](../examples/QuickStart/2D/Preview.cppipe) with [Field.tif](../examples/QuickStart/2D/input/Field.tif). **Measurement → EstimateFiberWidths** samples widths without tracing fibers. This step is optional. **IdentifyFibers** already performs the survey when you select automatic setup.
+
+![Three fibers with sampled sites marked by rings and a plot of their apparent widths](assets/preview2d.png)
+
+Imagine a short line across a fiber. The intensity rises, reaches a peak and falls. The full width at half maximum (FWHM) is the distance between the two positions halfway from the local background to the peak. Optical blur, labeling and bundling affect this measurement.
+
+The 57 rings mark 57 profiles along the same three fibers. Their median width was 7.24 px. The filter range of 1–13 px allows the detector to look for fine detail and broader structures. The plot orders profiles by width. Its vertical axis is the cumulative fraction of profiles. Look at the 50% mark to find the median.
+
+### When should I use the same widths?
+
+If a treatment changes fiber thickness, adapting to each field may change which fibers you detect. Pilot the settings on both groups. Check the thinnest fiber, a bundle and a dim area. Decide on a policy before the final analysis.
+
+| Under **Parameter setup** | When to choose it |
+|---|---|
+| **Estimate per image** | For exploration. Each cycle starts a fresh survey. Insufficient signal never triggers reuse of another field's estimate. |
+| **Estimate from reference** | To transfer the range from a representative field. Supply a separate reference via **NamesAndTypes** in every cycle. Match the dimensionality, sampling and acquisition conditions. The reference uses its own mask. |
+| **Fixed widths** | To reuse a range you have checked. You can enter the bounds yourself. |
+
+**To keep an estimate**, run **IdentifyFibers** in **Test Mode** with either estimation option. After a successful estimate, reselect the module and click **Fix last estimate**. It switches to **Fixed widths**. Save a copy of the pipeline. This transfers the full precision bounds and, where applicable, the number of 2D scales. Automatic intensity thresholds still respond to the signal in each region. Revisit **NamesAndTypes** if the reference input is no longer needed.
+
+**EstimateFiberWidths** leaves other modules unchanged. To copy values by hand, choose the same detector and use the unrounded numbers from `Image.csv`. See the [eight practice pipelines](../examples/QuickStart/README.md).
+
+For a compatibility check, open [Fiber2D_demo](../demo/Fiber2D_demo.cppipe) with [2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif). That Otsu example uses fixed widths and produced 105 objects on Linux. The collagen screenshot below shows a different field.
 To build your own pipeline, define the channel in **NamesAndTypes**, then add **Object Processing → IdentifyFibers**. Select a grayscale channel with bright fibers on a dark background. Add **ExportToSpreadsheet** to write tables and **SaveImages** for any images you want to keep.
 
 ### Look at the image before you check the count
@@ -44,13 +67,17 @@ A centerline can follow a fiber correctly even when the region extends too far. 
 
 ## 2. Choose the scale and threshold in 2D
 
-In the original image, measure across several isolated fibers at right angles to their long axes. If the fibers you want to measure are 2–5 px wide, try that range. Using the width of an entire bundle can make it harder to separate the fibers within it.
+**Before working on small crops**, try a reference with more isolated fibers at the same sampling. Only 22.2% of 12,641 skin patches acquired by second harmonic generation supported estimation. Automatic setup reduced overlap with annotated area. Where available, inspect full fields and test transfer of the range to the crops.
+
+**Inspect the edges.** We divided three UW–LOCI collagen images into nonoverlapping crops. The survey found enough profiles in all 24 crops of 128 × 128 px and in 54 of 96 crops of 64 × 64 px. Even with widths from the entire field, centerlines agreed less closely with the annotations in the smaller crops. If fibers cross the region of interest, retain the surrounding image while tracing. Document how you handle objects that cross its edge.
+
+Inspect the rings on isolated fibers in the analysis channel. If most land on bundles or bright spots, measure across a few isolated fibers. For example, if their widths are 2–5 px, try those bounds in **Fixed widths**.
 
 ![Width is measured across a fiber. Path length follows its curve. A brief crossing differs from a shared segment](assets/geometry.en.svg)
 
-### Start with four settings
+### Four settings that change your result
 
-The defaults below apply to a newly added module. The width settings guide enhancement. Measured widths can fall outside this range.
+Choose **Fixed widths** to see the width settings. The table gives their initial values in 2D. With **Estimate per image**, the range can change. Open **Show advanced settings** for the threshold correction and scale count where applicable. Measured widths may lie outside the filter range.
 
 | Setting | Default | What happens when you change it |
 |---|---:|---|
@@ -63,7 +90,7 @@ The defaults below apply to a newly added module. The width settings guide enhan
 
 Start with **Ridge hysteresis** under **Threshold method**. Compare **Otsu** or **Li** for a uniform background. Try **Directional hysteresis** when you see a dim continuation. The correction factor scales both thresholds in all three 2D hysteresis modes. [How to cite the hysteresis modes](#how-to-cite-the-hysteresis-modes).
 
-[Oriented tracks · 1.0.1](../examples/Tracks/README.md)
+[Oriented tracks](../examples/Tracks/README.md)
 
 **Does a trace switch to a neighboring filament?** Open **IRM_Oriented.cppipe**. Add only the already inverted TIFF from **examples/IRM/input**. Run **IRM_Coherence.cppipe** on the same field in a different directory. The Linux controls return 80 and 71 objects, respectively, for 65 annotated masks. Use counts to check installation. Follow the two ends of one microtubule to check identity.
 
@@ -79,7 +106,7 @@ In this mode, **Minimum fiber length** also sets the scale for estimating the ba
 
 ### Try three methods on the same image
 
-Use the image from your first example. Run [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe), [demo/Fiber2D_hysteresis.cppipe](../demo/Fiber2D_hysteresis.cppipe) and [demo/Fiber2D_ridge.cppipe](../demo/Fiber2D_ridge.cppipe) in separate output folders.
+To reproduce this table, use [2B_D9_ROI2.tif](../tests/fixtures/2B_D9_ROI2.tif) with the fixed widths in the three pipelines. The introductory `Field.tif` contains simulated fibers and will give different results. Run [demo/Fiber2D_demo.cppipe](../demo/Fiber2D_demo.cppipe), [demo/Fiber2D_hysteresis.cppipe](../demo/Fiber2D_hysteresis.cppipe) and [demo/Fiber2D_ridge.cppipe](../demo/Fiber2D_ridge.cppipe) in separate output folders.
 
 | Method | Objects | Mean path length | Coverage |
 |---|---:|---:|---:|
@@ -120,7 +147,7 @@ In the supplied 2D image, **Ridge hysteresis** finds 225 objects and transverse 
 
 ## 3. Calibrate a Z-stack
 
-The 3D demonstration uses a Y pixel size of 0.25 µm and a Z step of 0.80 µm. Replace both with your acquisition values.
+The survey estimates apparent widths. To measure distance in micrometers, look up your acquisition metadata. In the next example each XY pixel is 0.25 µm across, with 0.80 µm between planes.
 
 Open [demo/Fiber3D_demo.cppipe](../demo/Fiber3D_demo.cppipe) and load only [demo/fiber_phantom.ome.tif](../demo/fiber_phantom.ome.tif). The synthetic volume contains three fibers. Two appear to cross in the XY projection. In the XZ view, you can see that they pass at different depths.
 
@@ -136,11 +163,17 @@ Check the acquisition metadata for the distance between consecutive planes. In t
 | **IdentifyFibers** | Set **Image dimensionality → 3D volume**. Enter `0.25` for **Y pixel size (µm)**. The initial zero indicates missing calibration. |
 | `Image.csv` | Check `Fiber3D_VoxelSizeX_um`, `Fiber3D_VoxelSizeY_um` and `Fiber3D_VoxelSizeZ_um`. They should be 0.25, 0.25 and 0.80 µm, respectively. |
 
-Use one channel and one time point per volume. If X and Y differ, calculate X/Y instead of assuming 1. Incorrect spacing can change both the path the software follows and the length it calculates.
+Use one channel and time point per volume. **For rectangular pixels**, select **Enter X and Z spacing directly? → Yes** and enter X, Y and Z in µm in both the plugin and the preview. In our tests, CellProfiler 4.2.8 could reverse X and Y when passing relative spacing to a module. Direct spacing affects only this module. Check the calibration of other modules separately.
+
+**Use the same import settings throughout.** In a collagen gel the estimate from the original integers led to 50 paths. The image converted by CellProfiler led to 58. Holding either range fixed produced the same labels on both representations. No individual annotations were available for this gel. Preview and measure using the same pipeline, image reader, channel and intensity processing.
+
+In [QuickStart 3D](../examples/QuickStart/3D/Preview.cppipe), load only [Field.ome.tif](../examples/QuickStart/3D/input/Field.ome.tif). X = 0.50 µm, Y = 0.25 µm and Z = 0.80 µm. The preview shows one acquired plane and summarizes 78 profiles across the sampled planes. The two fibers lie at different depths. Inclination and axial resolution limit the interpretation of width.
+
+![One acquired plane of the stack. Statistics on the right summarize all sampled planes](assets/preview3d.png)
 
 ### What you should find
 
-In the **Sato + Otsu** example, the path lengths are approximately **19.25, 20.50 and 23.68 µm**. The pipeline uses widths of 0.6–1.5 µm and a minimum length of 4 µm. A new module starts with widths of 0.5–2 µm and a minimum length of 3 µm. For your sample, choose settings that retain the smallest structures you want to measure.
+In `Fiber3D_demo` with **Sato + Otsu**, path lengths are about **19.25, 20.50 and 23.68 µm**. That example uses fixed widths of 0.6–1.5 µm with a 4 µm minimum length. A new module starts at a minimum length of 3 µm. Review this criterion for your biological question.
 
 Under **3D segmentation source**, try [Sato + hysteresis](../demo/Fiber3D_hysteresis.cppipe) if a visible stretch disappears and [Sato + ridge hysteresis](../demo/Fiber3D_ridge.cppipe) if two fibers approach one another or a curve fades. Inspect the planes on either side of the break. The table summarizes the entire stack. The 3D examples export measurements. Add **SaveImages** to save the traced paths. [How to cite the hysteresis modes](#how-to-cite-the-hysteresis-modes).
 
@@ -157,6 +190,8 @@ In **Centerlines**, white marks a voxel visited by at least two accepted paths. 
 **Fiber objects** still assigns each voxel to a single region. The saved skeleton is binary. This display marker does not add objects, drop voxels or change exported measurements. To locate shared coordinates and IDs in a standalone image, use the [comparison tool](../tools/COMPARE.md).
 
 ## 4. Use a region or a mask
+
+On a grayscale image the survey estimates a common range for the field, respecting the mask and selected parent area. During tracing, each eligible region can have a separate threshold. Supplying a binary mask or probability map as the segmentation source bypasses width estimation.
 
 **I want to measure fibers in each tissue region.** Under **Analyze fibers in**, choose **Within objects**. In **Select parent objects**, choose the objects that define the regions. These objects must come from an earlier step in the pipeline and cannot overlap. A fiber that crosses two regions can contribute a segment to each. To follow it across the field, use **Entire image**.
 
@@ -194,6 +229,14 @@ For each region, `Fiber_StabilityScore` is the smaller Dice index across both co
 **While adjusting settings.** Test Mode can reuse Sato responses if the signal, domain and filter settings are unchanged. Compare the same locations as you change one setting at a time. The shared cache holds up to 64 MiB. Larger responses are recomputed. Later steps still run.
 
 ## 5. Troubleshoot what you see
+
+### Did the survey have enough support?
+
+At least three valid profiles are required. In 2D single peaks must outnumber double peaks. These rules guard against sparse samples and poorly separated neighbors. Multiple profiles can come from a single fiber.
+
+- **Fallback** means per-image setup used the standard range of 1–8 px in 2D or 0.5–2 µm in 3D. Check the channel and contrast before accepting this result.
+- If the fallback falls entirely outside the lateral sampling or field size of a volume, analysis stops. An unsupported reference also stops analysis. Check units, select a different field or enter fixed widths.
+- **Fix last estimate** appears after a supported estimate in **IdentifyFibers** itself in **Test Mode**. Run it again if you changed a setting. The preview only exports measurements.
 
 Check the same places before and after each change. Set **Show advanced settings?** to **Yes** to see more controls. Hiding them preserves the values you set.
 
@@ -247,6 +290,32 @@ The flags describe algorithm decisions. Inspect both ends and the intervening pa
 
 ## 6. Choose the measurement that answers your question
 
+### Check the survey in Image.csv
+
+In the preview look for `FiberSurvey_Supported`. A value of 1 indicates support. In the tracing pipeline look for `FiberSetup_*`. Suffixes `_px` and `_um` distinguish pixels from micrometers. Multiple module instances may add identifiers.
+
+| After `FiberSetup_` | Meaning |
+|---|---|
+| `Source` | 0 for fixed widths, 1 for per-image setup, 2 for a reference. |
+| `Applied` and `Fallback` | A value of 1 indicates that the estimate was applied or that the standard range was used after an unsupported estimate, respectively. Both are 0 for fixed widths. |
+| `Profiles` and `DoublePeaks` | Accepted profile count and, in 2D, the number of double peaks. |
+| `Q25FWHM`, `MedianFWHM` and `Q75FWHM` | Quartiles and median of sampled widths. With `Source = 2` these refer to the reference. |
+| `MinWidth`, `MaxWidth` and `Scales` | Applied range and scale count. Zero scales means **Oriented tracks**. |
+| `MinimumLength` | The minimum length selected in the pipeline. |
+| `ThresholdRegions`, `MedianLowCut` and `MedianHighCut` | Number of regions with recorded thresholds and median low and high cuts on the processed signal. |
+
+In fixed mode turn on **Export setup measurements for fixed widths?** in **Show advanced settings** to review the range. Profile widths are missing because this mode does not resample profiles.
+
+In the interactive guide, open **Measurements and CSV** and select `Image.csv`. Your browser reads the file locally. Start with the example of 66 microtubule fields. Set aside fallback cases and compare the supported medians with the images. Only compare fields sampled on the same grid. The chart does not test biological differences.
+
+With at least three supported fields and some spread, the cards locate narrow, central and broad examples. The middle card points to an actual field, the lower middle one for an even number of fields. This selection has no knowledge of experimental groups.
+
+**[Compare 12 results on one annotated field](assets/Compare.html)**
+
+Switch between three detectors and four sources of width settings. Zoom in on a tip or crossing. The two views move together. The viewer uses recorded results from IRM_000 and opens locally in a browser.
+
+**Try the three cards.** In the example CSV, find images 40, 22 and 45. Ridge proposed 1–4, 1–5 and 1–8 px, respectively. When we applied each range to the same 63 remaining fields, we counted 4,186, 5,181 and 8,196 objects in total. Changing the width range alone changed the count. Inspect these three examples. Before fixing the range, check that it preserves tips and separates adjacent fibers in fields from each group.
+
 With the default object name **Fibers**, each row in `Fibers.csv` describes one object. Each row in `Image.csv` summarizes one image or volume. Use `ImageNumber` and `ObjectNumber` together to locate a fiber. Object numbers can change between runs.
 
 | Question | 2D column | 3D column |
@@ -275,7 +344,7 @@ With the default object name **Fibers**, each row in `Fibers.csv` describes one 
 
 **Was the fiber clipped?** A value of 1 in `Fiber_TouchesAnalysisEdge` (2D) or `Fiber3D_TouchesAnalysisEdge` (3D) means the assigned region touches the image boundary, an excluded sample or a parent object boundary across a pixel edge or voxel face. A fiber can run along the boundary without being cut. Inspect its ends and compare the length distribution with and without flagged objects. The plugin keeps both groups.
 
-For a separate inspection list, run `python tools/review_objects.py Fibers.csv review.csv` from the unpacked plugin folder with a copy of your object CSV. Include the review fields and path length. The new file preserves all object IDs and lists flagged objects first for each image. An unflagged object can still contain an error.
+For a separate inspection list, run `python tools/review_objects.py Fibers.csv review.csv` from the full source directory with a copy of your object CSV. Include the review fields and path length. The new file preserves all object IDs and lists flagged objects first for each image. An unflagged object can still contain an error.
 
 **Where does the fiber end?** Use `Fiber3D_PathLength_um` for the centerline length. In **Sato + ridge hysteresis**, compare it with `Fiber3D_HalfHeightLength_um`. This estimates the extent along the trace to the point where contrast falls to half the interior level at each end. It assumes a fairly uniform, abruptly ending emitter. Rounded ends can appear longer. Clipped, faint or ambiguous profiles may give missing values. Report how many were unavailable. Length filtering and summaries still use centerline length.
 
@@ -311,6 +380,16 @@ FFT is off in a new module and on in the 2D examples. The default range is 0.02 
 
 ## 8. Understand the processing steps and document your analysis
 
+### How the survey chooses scales
+
+In 2D the module samples bright ridges along both grid axes. It checks the flanks, contrast and evidence along the fiber, correcting the transverse profile for local inclination. In 3D it selects sites on acquired XY planes, estimates local direction in physical coordinates and measures the lateral width perpendicular to the projected direction. It pools valid profiles across the volume without synthesizing additional Z planes.
+
+For a nearly axial fiber there is no preferred lateral normal. With square pixels the module requires valid widths along both X and Y and takes their geometric mean. For rectangular pixels it uses the better sampled axis. In dense volumes, the sampling budget covers the contrast distribution to reduce dependence on the order of slices.
+
+Each detector uses apparent width differently. **Ridge** keeps the lower limit at 1 px. The upper limit is the third quartile multiplied by √(2/ln 2), rounded up. This rule approximates the response of a Gaussian ridge after a square-root contrast transformation. **Coherence** and **Oriented tracks** use the median as the geometric center subject to a 1 px floor. Where applicable, 2D proposals use up to four scales.
+
+In 3D, if the interquartile interval touches the 0.5–2 µm range, the algorithm keeps that range and extends it to cover the quartiles. Otherwise it seeks to cover the quartiles and the range from half to twice the median. The larger lateral pixel dimension sets the floor for a supported estimate. This search range describes the detector. A physical diameter would require additional information about the acquisition and structure.
+
 **Oriented tracks · 2D**
 
 This detector uses elongated Gaussian filters at multiple angles. It retains distinct orientation peaks at one pixel, links reciprocal neighbors and solves for a maximum-weight set of compatible connections per small group. Exact ties keep only connections common to all optimum solutions. The detector checks endpoints and flank contrast on the normalized signal. A resolved valley can separate adjacent filaments. It does not estimate the microscope point spread function or recover subresolution structure.
@@ -332,15 +411,17 @@ This detector uses elongated Gaussian filters at multiple angles. It retains dis
 
 ### Before you run a batch
 
+Record the width source, bounds, calibration and frequency of fallback. For a treatment comparison, also examine how a common range affects the outcome. Report any sensitivity of your conclusion to the choice of scale.
+
 Repeat the inspection in representative fields from each group, including those with the weakest signal. Save the `.cppipe` pipeline, calibration, channel, preprocessing details and example overlays. Document ambiguous cases. Keep the analysis criteria comparable across groups.
 
 If the treated group appears to have shorter fibers, revisit the dim regions. When one trace stops where the signal fades and another begins just beyond it, fragmentation could still explain the result. Check for these breaks before attributing the difference in length to treatment.
 
 ### How to cite the hysteresis modes
 
-When reporting your analysis, give the software name and version (**IdentifyFibers 1.0.1**), the image dimensionality and the exact option you selected. Each option below names a combination of steps specific to this plugin.
+When reporting your analysis, give the software name and version (**IdentifyFibers 2.0.0rc1**), the image dimensionality and the exact option you selected. Each option below names a combination of steps specific to this plugin.
 
-IdentifyFibers contributors. *IdentifyFibers* (1.0.1). [CITATION.cff](../CITATION.cff).
+IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](../CITATION.cff).
 
 For Ridge and Directional hysteresis in 2D, the plugin applies the criterion described by **Otsu (1979)** to positive Sato responses. If any fall below the first threshold, it applies Otsu again to that subset to estimate the lower threshold. **Canny (1986)** described using two thresholds to follow edges. **Steger (1998, Section 3.1)** described linking points along a line using local direction. These papers provide methodological background. IdentifyFibers uses its own rules to select and connect fiber segments.
 
@@ -353,7 +434,7 @@ For Ridge and Directional hysteresis in 2D, the plugin applies the criterion des
 
 ### References
 
-IdentifyFibers 1.0.1 is an independent Python implementation that combines Sato enhancement with tracing inspired by FIRE (*Fiber Extraction*). The original FIRE method informed the tracing strategy. Numerical equivalence to CT-FIRE has not been established.
+IdentifyFibers 2.0.0rc1 is an independent Python implementation that combines Sato enhancement with tracing inspired by FIRE (*Fiber Extraction*). The original FIRE method informed the tracing strategy. Numerical equivalence to CT-FIRE has not been established.
 
 - Stein AM, Vader DA, Jawerth LM, Weitz DA, Sander LM (2008). [An algorithm for extracting the network geometry of three-dimensional collagen gels](https://doi.org/10.1111/j.1365-2818.2008.02141.x). *Journal of Microscopy*, 232, 463–475.
 - Sato Y et al. (1998). [Three-dimensional multi-scale line filter for segmentation and visualization of curvilinear structures in medical images](https://doi.org/10.1016/S1361-8415%2898%2980009-1). *Medical Image Analysis*, 2, 143–168.

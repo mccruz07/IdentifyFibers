@@ -53,7 +53,7 @@ Groups:[module_num:4|svn_version:'Unknown'|variable_revision_number:2|show_windo
     grouping metadata count:1
     Metadata category:None
 
-IdentifyFibers:[module_num:5|svn_version:'Unknown'|variable_revision_number:16|show_window:True|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+IdentifyFibers:[module_num:5|svn_version:'Unknown'|variable_revision_number:19|show_window:True|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input fiber image:FiberSignal
     Analyze fibers in:Entire image
     Select parent objects:None
@@ -90,6 +90,23 @@ IdentifyFibers:[module_num:5|svn_version:'Unknown'|variable_revision_number:16|s
     Maximum expected width (µm):1.5
     Minimum traced length (µm):4.0
     3D segmentation source:Sato + hysteresis
+    Reassess four-arm junctions?:No
+    Link tips across weak signal?:No
+    Separate parallel ridges with a valley?:No
+    Compensate for contrast loss with depth?:No
+    Select the foreground probability map:None
+    Minimum foreground probability:0.5
+    Measure space between accepted fibers?:No
+    Create a 2D tracing review image?:No
+    Name the tracing review image:FiberReview
+    Test sensitivity to the 2D threshold?:No
+    Relative threshold change (%):5.0
+    Parameter setup:Fixed widths
+    Reference image for widths:None
+    Export setup measurements for fixed widths?:No
+    Enter X and Z spacing directly?:No
+    X pixel size (µm):0.0
+    Z step (µm):0.0
 
 ExportToSpreadsheet:[module_num:6|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the column delimiter:Comma (",")

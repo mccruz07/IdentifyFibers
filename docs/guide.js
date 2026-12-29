@@ -33,7 +33,14 @@
   const form = document.querySelector('#spacing');
   if (!form) return;
   const out = form.querySelector('output');
+  const alert=document.createElement('p');
+  alert.setAttribute('aria-live','polite');
+  alert.style.fontWeight='600';
+  alert.style.color='#834316';
+  out.after(alert);
   const update = () => {
+    alert.hidden=true;
+    alert.textContent='';
     const [x,y,z] = Array.from(form.querySelectorAll('input')).map(el=>{
       const t=el.value.trim().replace(',','.');
       return /^(\d+\.?\d*|\.\d+)$/.test(t)?Number(t):NaN;
@@ -41,6 +48,10 @@
     if (![x,y,z,x/y,z/y].every(n=>Number.isFinite(n)&&n>0)) {
       out.textContent=out.dataset.error;
       return;
+    }
+    if (x!==y && out.dataset.unequal) {
+      alert.textContent=out.dataset.unequal;
+      alert.hidden=false;
     }
     const fmt=n=>Number(n.toPrecision(10)).toString();
     out.textContent='X = '+fmt(x/y)+'   ·   Y = 1   ·   Z = '+fmt(z/y);

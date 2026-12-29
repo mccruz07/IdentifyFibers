@@ -1,94 +1,111 @@
-# IdentifyFibers 1.0 · Verification and limits
+# IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8
 
-[English](#what-can-you-check-with-these-images) · [Português](#resultados-e-limites) · [Español](#resultados-y-límites)
+[Português](#português) · [English](#english) · [Español](#español) · [Commands](#commands)
 
-## What can you check with these images?
+## Português
 
-**Can I reproduce the measurements?** All seven examples returned the same per-object measurements as RC9 in the reference environment. Use the counts below to check that you opened the intended image and pipeline.
+**Comece com os [oito exemplos](../files/examples/QuickStart/README.md).** No exemplo 2D, espere três trajetórias. No volume, duas. A prévia mede perfis sem criar objetos. Em cada dimensão, confira se a estimativa da prévia é a mesma usada em Run e compare `Fibers.csv` entre Run e Fixed. Reference usa uma imagem separada com fibras mais finas.
 
-**Did the plugin find every fiber?** The synthetic stack has three known paths. Two cross in a projection but lie at different depths. Follow them through Z to check whether each path keeps its identity. The microscopy images in this comparison lack independent labels for individual fibers. Agreement between versions cannot establish biological accuracy on those images.
+No CellProfiler 4.2.8 em Linux, executamos 31 pipelines em dois ambientes. Os 23 controles anteriores reproduziram os resultados registrados na versão 1.0.1. Em 66 campos reais de microtúbulos, repetimos a análise automática com três detectores. Usamos o primeiro campo como referência para os outros 65, perfazendo 393 ciclos em cada ambiente. A exportação de objetos e os esqueletos coincidiram entre as execuções. As aplicações nativas para macOS e Windows e a interação com a interface gráfica ainda requerem teste.
 
-| Pipeline | Input | Detected objects |
-|---|---|---:|
-| [Fiber2D_demo](demo/Fiber2D_demo.cppipe) | 2B_D9_ROI2 | 105 |
-| [Fiber2D_hysteresis](demo/Fiber2D_hysteresis.cppipe) | Same 2D image | 221 |
-| [Fiber2D_ridge](demo/Fiber2D_ridge.cppipe) | Same 2D image | 225 |
-| [Fiber3D_demo](demo/Fiber3D_demo.cppipe) | Synthetic stack | 3 |
-| [Fiber3D_hysteresis](demo/Fiber3D_hysteresis.cppipe) | Same stack | 3 |
-| [Fiber3D_ridge](demo/Fiber3D_ridge.cppipe) | Same stack | 3 |
-| [Fiber3D_gel_Rossen](demo/Fiber3D_gel_Rossen.cppipe) | Collagen I at 23 °C and 37 °C | 31 and 60 |
+**Limite científico.** Com Ridge, o Dice individual médio dos microtúbulos aumentou de 0,1910 para 0,2368. Em pequenos recortes de pele, o Dice agregado da área diminuiu de 0,4142 para 0,3983. Em 25 campos de neurônios do DIADEM, a continuidade por identificador de Ridge ficou em torno de 21,73% com as duas configurações. Ao comparar tratamentos, confira o resultado também com uma faixa comum.
 
-Why did the 2D count more than double? Each segmentation mode admits different parts of the image. A larger count can reflect recovery of faint fibers, fragmentation of a long fiber or inclusion of background. Inspect the same area in each result and follow both ends of each trace back to the original signal. The count alone cannot distinguish these explanations.
+## English
 
-## Compatibility and measurement checks
+**Start with the [eight examples](../files/examples/QuickStart/README.md).** Expect three paths in the plane and two in the volume. Preview exports image measurements without extracting objects. For each dimension, check that Preview and Run agree on the proposed widths, then compare `Fibers.csv` between Run and Fixed. Reference uses a separate image with narrower fibers.
 
-- **Saved settings.** CellProfiler 4.2.8 opened, saved and reopened [44 pipelines from RC1 through RC9](docs/legacy_roundtrip.csv). The 15 planar and 29 volumetric files represented nine distinct file contents. All 36 settings matched after the old 3D choice was renamed.
-- **Exports.** We ran each of the seven RC9 pipelines and its regenerated counterpart. All 14 `Fibers.csv` files matched their respective RC9 references byte for byte. The replay script independently recalculated the ten new image summaries for each of five 3D analyses. These analyses used one synthetic stack three times and two microscopy stacks once each. Only the replay script uses the [reference counts and hashes](demo/rc9_reference.json).
-- **2D filtering.** The [scikit-image 0.20 release notes](https://scikit-image.org/docs/0.20.x/release_notes.html) describe a change to the ridge filters. Applying the new Sato defaults caused 12 planar tests to fail during development. Using the original finite differences restored those tests. We compare the results with the CellProfiler filter and [saved reference responses](audits/sato_reference.py).
-- **3D processing.** The Hessian tests include bitwise comparisons with LAPACK. Thinning uses `skeletonize(method="lee")`. The older entry point was [deprecated in 0.23](https://scikit-image.org/docs/stable/release_notes/release_0.23.html) and [removed in 0.25](https://scikit-image.org/docs/stable/release_notes/release_0.25.html).
-- **Display and exports.** Checks covered label colors, the whole-volume table, parent objects, empty groups and two modules sharing a parent set. Z navigation was simulated. The native macOS interface still needs a manual check.
+We ran 31 pipelines in each of two Linux CellProfiler 4.2.8 environments. All 23 inherited controls reproduced the recorded 1.0.1 outputs. For real microtubules we ran each of three detectors on 66 fields with per-image estimation. We then used the first field as reference for the other 65. Across all 393 cycles per environment, object exports and skeletons agreed. Direct tests on the native macOS and Windows applications and interactive desktop checks are pending.
 
-## Results on Linux
+**Scientific scope.** In Ridge mode mean one-to-one Dice on microtubules increased from 0.1910 to 0.2368. On small skin patches pooled area Dice fell from 0.4142 to 0.3983. In 25 DIADEM neuronal fields, Ridge continuity under a single object ID stayed near 21.73% with either range policy. Check a common range as well before comparing experimental conditions.
 
-| Environment | Passed | Skipped | Warnings |
-|---|---:|---:|---:|
-| CellProfiler 4.2.8, Python 3.9.25, NumPy 1.23.5, SciPy 1.9.0, scikit-image 0.18.3 | 702 | 0 | 22 |
-| Standalone engine, Python 3.12, NumPy 1.26.4, SciPy 1.15.3, scikit-image 0.25.2 | 669 | 12 | 14 |
+## Español
 
-The two runs overlap. Pytest skips CellProfiler-dependent modules and tests in the standalone environment. Dependencies emitted deprecation warnings. CellProfiler ran from the command line without wxPython or the optional MySQL driver. It also reported warnings about the missing MySQL driver and byte-valued metadata. All module error flags in the demonstration exports were zero.
+**Empiece por los [ocho ejemplos](../files/examples/QuickStart/README.md).** Debería obtener tres trayectorias en el plano y dos en el volumen. Preview mide perfiles sin extraer objetos. En cada dimensión, compruebe si Preview y Run coinciden en las anchuras elegidas y compare `Fibers.csv` entre Run y Fixed. Reference usa una imagen independiente con fibras más finas.
 
-## Binary volume memory
+Ejecutamos 31 pipelines en cada uno de dos entornos Linux con CellProfiler 4.2.8. Los 23 controles anteriores reprodujeron los resultados de la versión 1.0.1. Para los microtúbulos usamos tres detectores en 66 campos y repetimos el análisis con el primero como referencia para los otros 65. Los archivos de objetos y los esqueletos coincidieron en los 393 ciclos de cada entorno. Quedan pendientes las pruebas nativas en macOS y Windows y las pruebas interactivas de escritorio.
 
-The [benchmark](tools/measure_binary.py) used one synthetic shaft, a float32 image and a separate binary mask. The stack contained 100 × 1024 × 1024 voxels at 0.8 × 0.25 × 0.25 µm in Z, Y, X order. Both versions assigned the complete mask to one object and measured a path of 191.25 µm.
+**Alcance científico.** Con Ridge, el Dice individual medio de los microtúbulos aumentó de 0,1910 a 0,2368. En recortes pequeños de piel, el Dice global de área bajó de 0,4142 a 0,3983. En 25 campos de neuronas de DIADEM, la continuidad con un único identificador se mantuvo cerca del 21,73 % con ambas configuraciones. Revise también un intervalo común antes de comparar tratamientos.
 
-| Measurement | RC9 | 1.0 |
-|---|---:|---:|
-| Memory allocated for the enhancement image | 400 MiB | 0 MiB |
-| Peak allocations traced after creating the inputs | 1601.442 MiB | 1100.966 MiB |
-| Peak resident memory for the process | 1225344 KiB | 1123828 KiB |
+## Test matrix
 
-The plugin avoided allocating the enhancement image and a temporary mask. Peak resident memory fell by 99.1 MiB in this run. An operating system can reserve an array before assigning physical memory to every page. This explains why the changes in allocated and resident memory can differ. Each version ran once in a separate Linux process. Dense networks and Sato enhancement may have different memory requirements. [Benchmark records](docs/binary_memory.jsonl)
+| Linux x86-64 | Passed | Scope |
+|---|---:|---|
+| CellProfiler 4.2.8, Python 3.8.18 | 1,786 | `skimage.graph` blocked, NumPy 1.23.1, SciPy 1.9.0, scikit-image 0.18.3 |
+| CellProfiler 4.2.8, Python 3.9.25 | 1,786 | Standard imports |
+| Standalone engine, Python 3.12, NumPy 1.26.4 | 1,578 | 67 application-dependent tests skipped |
+| Standalone engine, Python 3.12, NumPy 2.3.5 | 1,578 | 67 application-dependent tests skipped |
 
-## Reproduce
+The suites overlap. The engine tests, application controls and biological evaluation answer different questions. All counts above are per environment. The exported `FiberSetup` values cover 15 columns in the 2D replay. The Python 3.8 run additionally checked centerline length, end-to-end distance and integrated intensity for 19,268 exported objects. Real test images were used previously in development. No independent validation on a new acquisition is claimed.
 
-For routine use, follow the [manual](docs/manual.en.md). Developers can reproduce the two Linux environments with the [workflow instructions](.github/workflows/tests.yml). Keep development dependencies in a separate environment.
+In the 3D robustness panel, reversing individual axes, exchanging X and Y together with their spacing and halving intensity gave 590 paired comparisons on 118 inputs. Support status was unchanged. One unannotated gel varied by up to 0.48% in median width. The test concerns the survey. Changing the image orientation can still affect tracing at a tied junction.
 
-Run these commands from the package root in the headless CellProfiler environment. Choose fresh output directories.
+The full report is in `RELATORIO.md` at the repository root. The separate validation archive contains paired tables, data provenance and analysis scripts. It omits third-party raw image collections.
+
+## Commands
+
+Extract the package first. Run the command from its top-level folder. Each launcher checks Otsu 2D, Ridge 2D and Continuity 3D. The Linux reference counts are **105, 225 and 3**. Both launchers accept an explicit executable. They use the installed application without a separate Python installation.
+
+### macOS · CellProfiler.app
 
 ```bash
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
-python verify_package.py
-python -m pytest -q -rs
-python demo/build_demo.py --output-dir replay/generated
-python tools/check_pipelines.py replay/six --strict-hashes
-python tools/build_comparison.py replay/compare.png --replay replay/six
+bash tools/check_app.sh
 ```
 
-The [comparison figure](docs/assets/compare.png) shows a crop of the same field after tracing the full image. The last command checks every path length against its exported value before drawing the crop.
+If the application is elsewhere, pass its path as the first argument. Both `cp` and `MacOS/cp` are supported as bundle executable names.
 
-For all seven examples, download both TIFFs from the [Rossen dataset](https://github.com/NinnaStruckRossen/FiberFindingAlgorithm) with the exact names and URLs listed in [gel_sources.json](demo/gel_sources.json). The script verifies both input digests. Replace the example paths below with your local directories. Omit `--strict-hashes` to report byte differences while still checking counts, spacing and summaries.
+### Windows · PowerShell
+
+```powershell
+.\tools\check_app.ps1 -Executable 'C:\Program Files\CellProfiler\CellProfiler.exe'
+```
+
+Use the actual executable path on your computer. If local policy blocks scripts, open the examples directly in CellProfiler.
+
+### Linux · Bash
 
 ```bash
-python tools/check_pipelines.py replay/seven --gels /path/to/gels --strict-hashes
-python tools/check_pipelines.py replay/old --gels /path/to/gels --pipelines /path/to/RC9/demo --strict-hashes
-python tools/check_legacy.py /path/to/archives/IdentifyFibers_3D_RC*.zip
-PYTHONPATH=active_plugins python tools/measure_binary.py
+bash tools/check_app.sh "$(command -v cellprofiler)"
 ```
 
-The final three commands are optional. The memory benchmark requires Linux and enough RAM for the 100-plane stack. To repeat the baseline, run it in a new process with `PYTHONPATH` pointing to the extracted RC9 `active_plugins` directory. The historical archive `IdentifyFibers_3D_RC9.zip` has SHA-256 `a537150c99f202ddfb8406e1589f206da266117b462e13ce4a159101e7e2aa9b`.
+| Exit · Código | English | Português | Español |
+|---|---|---|---|
+| 0 | Three object tables match Linux | Três tabelas iguais às do Linux | Tres tablas iguales a las de Linux |
+| 1 | Inspect logs, counts and files | Confira registros, contagens e arquivos | Revise registros, recuentos y archivos |
+| 2 | Same counts, CSV bytes differ | Contagens iguais, CSV diferente | Recuentos iguales, CSV diferente |
 
-## Resultados e limites
+For code 2 compare the numerical values and inspect the same paths before drawing conclusions. Use `python3 tools/compare_exports.py` with the output directory printed by the command. Preserve both CSVs. Mean 2D centerline length in the fixed Otsu example was 45.502 px on this Linux build. A prior report of 45.547 px on a Mac concerned an earlier candidate.
 
-**Como conferir sua instalação?** Abra o [exemplo 2D](demo/Fiber2D_demo.cppipe) com a [imagem de microscopia](tests/fixtures/2B_D9_ROI2.tif). Identificamos 105 objetos com esse pipeline. Com outras formas de segmentação, encontramos 221 e 225 na mesma imagem. Para entender a diferença, compare as extremidades dos traçados. Uma fibra fraca recuperada e uma fibra longa dividida em dois segmentos podem aumentar a contagem da mesma maneira.
+### Verify this candidate locally
 
-Nos três exemplos 3D com o [volume sintético](demo/fiber_phantom.ome.tif), identificamos três objetos. Percorra os planos em Z para confirmar que as duas fibras que se cruzam na projeção passam em profundidades diferentes. Os géis de colágeno exigem [dois arquivos externos](demo/gel_sources.json). Encontramos 31 objetos a 23 °C e 60 a 37 °C. A identidade individual das fibras nesses géis ainda requer uma referência independente.
+These checks use the standard library of an existing Python 3.8+ interpreter. The CellProfiler GUI does not need a separate Python installation. To test with the application alone, open the eight QuickStart examples manually. For command-line checks run the following from the extracted **full** package. Use a new output folder for each command.
 
-Os 44 arquivos antigos abriram com os parâmetros preservados. As 14 execuções reproduziram as tabelas por objeto do RC9. Os 702 testes no CellProfiler 4.2.8 passaram em Linux. O ensaio com uma máscara binária de 100 planos dispensou uma matriz de 400 MiB e reduziu o pico de memória residente em 99,1 MiB. A interface do macOS ainda precisa de conferência. [Manual em português](docs/manual.pt-BR.md)
+```bash
+python -B verify_package.py
+python -B tools/verify_release.py
+python -B tools/check_setup.py setup-20 --executable /Applications/CellProfiler.app
+```
 
-## Resultados y límites
+The third command launches the eight preview, per-image, fixed and reference cases through the installed application. Change the executable path for your system. `tools/check_native.py` checks all 30 bundled runs including these eight. Supply `--gels` for the 31st pipeline with external input from [Rossen](../files/demo/gel_sources.json).
 
-**¿Cómo comprobar la instalación?** Abra el [ejemplo 2D](demo/Fiber2D_demo.cppipe) con la [imagen de microscopía](tests/fixtures/2B_D9_ROI2.tif). Detectamos 105 objetos con este pipeline. Con otros métodos de segmentación encontramos 221 y 225 en la misma imagen. Para entender la diferencia, compare los extremos de los trazados. Recuperar una fibra tenue y dividir una fibra larga en dos segmentos pueden aumentar el recuento de la misma manera.
+### Complete local check · Verificação completa · Verificación completa
 
-En los tres ejemplos 3D con el [volumen sintético](demo/fiber_phantom.ome.tif) identificamos tres objetos. Recorra los planos Z para comprobar que las dos fibras que se cruzan en la proyección pasan a distinta profundidad. Los geles de colágeno requieren [dos archivos externos](demo/gel_sources.json). Encontramos 31 objetos a 23 °C y 60 a 37 °C. La identidad individual de las fibras en estos geles aún requiere una referencia independiente.
+Se houver um interpretador Python 3.8 ou posterior no computador, use uma das linhas abaixo dentro da pasta descompactada. O script utiliza somente a biblioteca padrão e chama o executável instalado em cada ensaio. As três verificações rápidas descritas acima continuam disponíveis mesmo sem Python separado.
 
-Los 44 archivos anteriores se abrieron con los ajustes originales. Las 14 ejecuciones reprodujeron las tablas por objeto de RC9. Las 702 pruebas en CellProfiler 4.2.8 se completaron con éxito en Linux. En el ensayo con una máscara binaria de 100 planos se evitó reservar 400 MiB para el realce y el máximo de memoria residente se redujo en 99,1 MiB. Aún falta verificar la interfaz de macOS. [Manual en español](docs/manual.es.md)
+If you have Python 3.8 or later, use one command below. The standard-library checker runs your installed CellProfiler. Append `--gels <directory>` to include the two external images in an extra pipeline.
+
+Con Python 3.8 o posterior, elija la línea que corresponda a su sistema. El script utiliza la biblioteca estándar y ejecuta la aplicación instalada. Utilice un directorio nuevo para cada prueba.
+
+```bash
+# macOS
+python3 tools/check_native.py check-20 --executable /Applications/CellProfiler.app
+# Linux
+python3 tools/check_native.py check-20 --executable "$(command -v cellprofiler)"
+```
+
+```powershell
+# Windows
+py -3 tools\check_native.py check-20 --executable 'C:\Program Files\CellProfiler\CellProfiler.exe'
+```
+
+
+The native report includes the source manifest hash, the original case list and the eight controls grouped under `preanalysis`. Check `check-20/native_results.json`, the application logs and the actual CSV exports. To repeat the test suite with developer tools, see CONTRIBUTING.md. The Linux environment that lacks `skimage.graph` simulates one packaging constraint of the Mac application. It cannot test Finder, Gatekeeper, the Windows loader or the desktop event loop.

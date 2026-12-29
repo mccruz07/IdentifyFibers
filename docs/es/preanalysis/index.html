@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Análisis previo · IdentifyFibers 2.0.0rc1</title>
+<meta name="description" content="IdentifyFibers estima la anchura aparente a partir de perfiles transversales. Revise los puntos de muestreo antes de aplicar el mismo intervalo a todo el lote. ¿De dónde sale el interva">
+<link rel="stylesheet" href="../../if-docs/manual.css"><link rel="icon" href="../../if-docs/logo.svg">
+<link rel="alternate" hreflang="pt-BR" href="../../pt/preanalysis/index.html"><link rel="alternate" hreflang="es" href="../../es/preanalysis/index.html"><link rel="alternate" hreflang="en" href="../../en/preanalysis/index.html">
+<noscript><style>#burger,#theme,#search,.crumb button,.viewer,.survey,.calc{display:none} @media(max-width:980px){aside#side{position:static;width:100%;transform:none;padding:8px}nav{display:flex;flex-direction:row;flex-wrap:wrap}nav h2,nav footer{display:none}}</style></noscript>
+<script src="../../if-docs/content.js" defer></script><script src="../../if-docs/search-es.js" defer></script><script src="../../if-docs/manual.js" defer></script></head><body data-root="../../" data-language="es" data-topic="preanalysis">
+<a class="skip" href="#main">Ir al contenido</a>
+<header><button id="burger" class="icon" aria-label="Menú" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg></button>
+<a id="brand" href="../../es/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="3.8"><path stroke="#0e9390" d="M3 31C17 8 23 33 39 9"/><path stroke="#37b6aa" d="M10 37C18 22 31 37 39 18"/><path stroke="#4467ab" d="M3 21C13 4 22 18 30 4"/><path stroke="#f19350" d="M6 5C21 10 16 31 34 38"/></svg>IdentifyFibers<span title="Versión de prueba">2.0.0rc1</span></a>
+<div class="utilities"><button id="search" aria-label="Buscar en el manual" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><span>Buscar en el manual</span><kbd>Ctrl K</kbd></button>
+<div id="lang"><a href="../../pt/preanalysis/index.html" hreflang="pt-BR" lang="pt-BR" title="Português">PT</a><a href="../../es/preanalysis/index.html" hreflang="es" lang="es" title="Español" aria-current="page">ES</a><a href="../../en/preanalysis/index.html" hreflang="en" lang="en" title="English">EN</a></div><button id="theme" class="icon" aria-label="Modo oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z"/></svg></button></div></header>
+<div id="veil" hidden></div><aside id="side"><nav aria-label="Manual interactivo"><h2>Primeros pasos</h2><a href="../../es/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Vista general</a>
+<a href="../../es/start/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4Q9 2 12 5Q15 2 21 4V20Q16 18 12 21Q8 18 3 20V4Z M12 5V21"/></svg>Primeros pasos</a>
+<a href="../../es/preanalysis/index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4V20M19 4V20M2 12H22M8 9L5 12L8 15M16 9L19 12L16 15"/></svg>Análisis previo</a>
+<h2>Análisis de imágenes</h2><a href="../../es/2d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10M14 6H21M4 12H15M19 12H21M4 18H6M10 18H21M10 4H14V8H10ZM15 10H19V14H15ZM6 16H10V20H6Z"/></svg>Segmentación 2D</a>
+<a href="../../es/compare/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2V22 M9 5H4Q2 5 2 7V17Q2 19 4 19H9 M15 5H20Q22 5 22 7V17Q22 19 20 19H15M5 15L9 11M15 10L21 16"/></svg>Comparar métodos</a>
+<a href="../../es/3d/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7 12 2 22 7 12 12ZM2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>Calibración 3D</a>
+<a href="../../es/masks/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M8 8H16V16H8Z"/></svg>Regiones y máscaras</a>
+<a href="../../es/troubleshoot/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 2.8Q12 12 12 14M12 17v.1"/></svg>Solución de problemas</a>
+<h2>Interpretación</h2><a href="../../es/metrics/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 4H21V20H3ZM3 9H21M3 14H21M10 9V20"/></svg>Medidas y CSV</a>
+<a href="../../es/orientation/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12H6L9 4 14 20 17 12H22"/></svg>Orientación y FFT</a>
+<h2>Referencia</h2><a href="../../es/methods/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3H10V9H4ZM14 15H20V21H14ZM7 9V15Q7 18 10 18H14M13 6H16Q18 6 18 9V12"/></svg>Procesamiento</a>
+<a href="../../es/cite/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6H10V14L6 18H4L7 13H4ZM14 6H20V14L16 18H14L17 13H14Z"/></svg>Cómo citar</a>
+<footer><a href="https://github.com/mccruz07/IdentifyFibers" class="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM5 17V7M5 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM19 7V9Q19 12 12 12Q5 12 5 16"/></svg>Repositorio</a>CellProfiler 4.2.8</footer></nav></aside>
+<main id="main" tabindex="-1"><noscript><p>Active JavaScript para usar las herramientas interactivas.</p></noscript><div class="inner article">
+<div class="crumb"><a href="../../es/index.html">Manual interactivo</a><div>
+<button id="copyurl" title="Copiar enlace" aria-label="Copiar enlace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 15L15 9M10 6L12 4A5 5 0 1 1 20 12L18 14M6 10L4 12A5 5 0 1 0 12 20L14 18"/></svg><span>Copiar enlace</span></button>
+<button id="print" class="icon" title="Imprimir página" aria-label="Imprimir página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 14H18V21H6ZM17 11H18"/></svg></button></div></div>
+<h1 id="análisis-previo">Análisis previo</h1>
+<section class="chapter">
+<p>IdentifyFibers estima la anchura aparente a partir de perfiles transversales. Revise los puntos de muestreo antes de aplicar el mismo intervalo a todo el lote.</p>
+<h2 class="subhead" id="de-dónde-sale-el-intervalo-de-anchuras">¿De dónde sale el intervalo de anchuras?</h2>
+<p>Abra <a href="../../files/examples/QuickStart/2D/Preview.cppipe" download>Preview.cppipe</a> con <a href="../../files/examples/QuickStart/2D/input/Field.tif" download>Field.tif</a>. <strong>Measurement → EstimateFiberWidths</strong> toma perfiles sin trazar fibras. Es opcional. <strong>IdentifyFibers</strong> ya realiza el muestreo si selecciona la estimación automática.</p>
+<p><img src="../../assets/preview2d.png" alt="Tres fibras con círculos en los puntos de muestreo y un gráfico de las anchuras aparentes" /></p>
+<p>Imagine una línea corta que cruza la fibra de un lado al otro. La intensidad aumenta, llega a un máximo y disminuye. La anchura a media altura (<em>full width at half maximum</em>, FWHM) es la distancia entre las dos posiciones a mitad de camino entre el fondo local y el pico. El desenfoque óptico, el marcaje y los haces influyen en esta medida.</p>
+<p>Los 57 círculos representan 57 perfiles de las mismas tres fibras. La mediana fue de 7,24 px. El intervalo de 1 a 13 px permite buscar detalles finos y estructuras más anchas. El gráfico ordena los perfiles por anchura. El eje vertical indica la fracción acumulada. Busque la mediana en el 50 %.</p>
+<h2 class="subhead" id="cuándo-conviene-usar-un-intervalo-común">¿Cuándo conviene usar un intervalo común?</h2>
+<p>Si un tratamiento cambia el grosor de las fibras, adaptar el intervalo a cada campo puede cambiar la población detectada. Haga una prueba con ambos grupos. Compruebe la fibra más fina, un haz y una zona de señal tenue. Elija el criterio antes del análisis final.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>En <strong>Parameter setup</strong></th>
+<th>Cuándo elegirlo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Estimate per image</strong></td>
+<td>Para explorar los datos. Cada ciclo empieza con un muestreo nuevo. Si falta señal, nunca se reutiliza la estimación de otro campo.</td>
+</tr>
+<tr>
+<td><strong>Estimate from reference</strong></td>
+<td>Para transferir el intervalo de un campo representativo. En <strong>NamesAndTypes</strong>, proporcione una referencia independiente en cada ciclo. Mantenga las mismas dimensiones, muestreo y condiciones de adquisición. La referencia usa su propia máscara.</td>
+</tr>
+<tr>
+<td><strong>Fixed widths</strong></td>
+<td>Para repetir un intervalo ya revisado. También permite introducir los límites manualmente.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Para guardar una estimación</strong>, ejecute <strong>IdentifyFibers</strong> en <strong>Test Mode</strong> con una de las dos primeras opciones. Tras una estimación válida, seleccione de nuevo el módulo y pulse <strong>Fix last estimate</strong>. La opción cambia a <strong>Fixed widths</strong>. Guarde otra copia del pipeline. El botón transfiere los límites con toda su precisión y, cuando corresponda, el número de escalas 2D. Los umbrales automáticos siguen respondiendo a la señal de cada región. Revise <strong>NamesAndTypes</strong> si ya no necesita la referencia.</p>
+<p><strong>EstimateFiberWidths</strong> deja los demás módulos intactos. Para copiar los ajustes manualmente, elija el mismo detector y utilice los valores sin redondear de <code>Image.csv</code>. Consulte los <a href="../../read-examples-QuickStart-README.html">ocho ejemplos</a>.</p>
+<p>Si hay pocos perfiles, revise <code>FiberSetup_Fallback</code> en <code>Image.csv</code>. Un valor de 1 indica que el módulo usó el intervalo de reserva. Compruebe el canal y la región antes de aceptar la medición.</p>
+<h2 class="subhead" id="vista-previa-de-un-volumen-con-dos-fibras-simuladas">Vista previa de un volumen con dos fibras simuladas</h2>
+<p>Use solo el volumen que figura a continuación con el pipeline de vista previa 3D. En este archivo X = 0,50 µm, Y = 0,25 µm y Z = 0,80 µm. Mantenga la entrada directa de los tres valores. En otras imágenes, use las dimensiones de sus vóxeles.</p>
+<p><a href="../../files/examples/QuickStart/3D/Preview.cppipe" download>Preview.cppipe</a> · <a href="../../files/examples/QuickStart/3D/input/Field.ome.tif" download>Field.ome.tif</a></p>
+<p><img src="../../assets/preview3d.png" alt="Vista previa de un volumen con dos fibras simuladas" /></p>
+<p><a href="../../es/metrics/index.html#survey">Revisar el lote →</a></p></section>
+<div class="jump"><a href="../../es/start/index.html"><small>← Página anterior</small>Primeros pasos</a><a href="../../es/2d/index.html"><small>Página siguiente →</small>Segmentación 2D</a></div></div></main>
+<dialog id="finder" aria-label="Buscar en el manual"><form method="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15 21 21"/></svg><input type="search" id="ask" autocomplete="off" aria-label="Buscar en el manual" placeholder="Buscar en el manual">
+<button class="icon" id="quit" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></form><div id="hits"></div></dialog>
+<dialog id="light" aria-label="Ampliar"><div class="lbar"><button id="resize"></button><button class="icon" id="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg></button></div><div id="stage"></div></dialog>
+<div role="status" id="toast"></div>
+</body></html>
