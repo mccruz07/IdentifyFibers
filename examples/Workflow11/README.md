@@ -1,4 +1,4 @@
-# IdentifyFibers · 1.0.1
+# IdentifyFibers · 2.0.0rc1
 
 [Português](#português) · [English](#english) · [Español](#español)
 

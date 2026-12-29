@@ -90,11 +90,12 @@ def chrome(lang, n, title, body, aux=False):
     l=LABELS[lang]
     menu=''.join('<a hreflang="'+k+'" lang="'+k+'" title="'+d['language']+'" href="'+name(k,n)+'"'+(' aria-current="page"' if k==lang and not aux else '')+'>'+d['short']+'</a>' for k,d in LABELS.items())
     valid='read-VALIDATION.html#'+OFFICE[lang]
+    extra_script = '<script src="survey.js" defer></script>' if n==6 and not aux else ''
     return f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{ESC(title)} · IdentifyFibers {VERSION}</title>
 <meta name="description" content="{ESC(l['intro'])}">
-<link rel="stylesheet" href="guide.css"><script src="search-{lang}.js" defer></script><script src="guide.js" defer></script></head>
+<link rel="stylesheet" href="guide.css"><script src="search-{lang}.js" defer></script><script src="guide.js" defer></script>{extra_script}</head>
 <body><header><div><a class="logo" href="{name(lang)}"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v{VERSION}</b></a>
 <div class="lookup"><input autocomplete="off" aria-label="{l['search']}" id="lookup" placeholder="{l['search']}" type="search" aria-controls="hits"><div id="hits" data-empty="{ESC(l['empty'])}" aria-live="polite" hidden></div></div>
 <nav>{menu}</nav></div></header>
@@ -108,6 +109,7 @@ def chrome(lang, n, title, body, aux=False):
 def home(lang):
     t=LABELS[lang]
     cards=''.join(f'<a href="{name(lang,n)}"><small>{label} <span>↗</span></small>{ESC(t["features"][k])}</a>' for k,(n,label) in enumerate([(2,'2D'),(3,'3D'),(6,'CSV')]))
+    cards=cards.replace('href="'+name(lang,6)+'"', 'href="'+name(lang,6)+'#survey"')
     chapters=''.join(f'<a href="{name(lang,n)}"><b>{n:02}</b>{ESC(h.partition(". ")[2])}</a>' for n,(h,_) in PAGES[lang].items())
     content=f'''<div class="hero"><div><div class="kicker">{t['home']} · CellProfiler 4.2.8</div>
 <h1>{t['title']}</h1><p>{t['intro']}</p>
@@ -125,7 +127,22 @@ def home(lang):
 def spacing(t):
     inputs=''.join(f'<label>{axis} (µm)<input name="{axis}" inputmode="decimal" value="{num}" autocomplete="off" required></label>' for axis,num in zip('XYZ',('0.25','0.25','0.80')))
     return f'''<form class="box" id="spacing"><h3>{t['tools']}</h3><p>{t['explain']}</p>
-<div>{inputs}</div><p class="dim">{t['relative']}</p><output aria-live="polite" data-error="{t['error']}"></output></form>'''
+<div>{inputs}</div><p class="dim">{t['relative']}</p><output aria-live="polite" data-error="{t['error']}" data-unequal="{ESC(t['unequal'])}"></output></form>'''
+
+
+def batch(t):
+    words=t['reader']
+    sample=(DOC/'assets'/'irm-survey.csv').read_text(encoding="utf8")
+    return f'''<section class="survey" id="survey" aria-labelledby="survey-title">
+<h2 id="survey-title">{words["heading"]}</h2><p>{words["lead"]}</p>
+<div class="controls"><label class="button primary">{words["load"]}<input type="file" accept=".csv,.tsv,.txt" id="local"></label>
+<button class="button" id="demo" type="button">{words["example"]}</button>
+<a download href="assets/irm-survey.csv">{words["download"]} ↓</a></div>
+<p id="origin" class="dim"></p>
+<details id="series" hidden><summary>{words["series"]}</summary><select aria-label="{words["series"]}"></select></details>
+<div aria-live="polite" id="survey-output"></div>
+<template id="example-data">{ESC(sample)}</template>
+<template id="survey-language">{ESC(json.dumps(words,ensure_ascii=False))}</template></section>'''
 
 
 def chapter(lang,n):
@@ -134,6 +151,8 @@ def chapter(lang,n):
     body=markup(raw, DOC/('manual.'+lang+'.md'), lang,n)
     if n==3:
         body=body.replace('</h1>', '</h1>'+spacing(t),1)
+    if n==6:
+        body=body.replace('</h1>', '</h1>'+batch(t),1)
     links=nav(lang,n)
     index = '<a href="'+name(lang)+'">'+t['overview']+'</a>'
     def step(target, caption):
@@ -148,6 +167,8 @@ def chapter(lang,n):
 
 
 def build():
+    from pocket import create
+    create(LABELS, MD, batch, spacing)
     installer()
     (DOC/'.nojekyll').touch()
     (DOC/'files').mkdir(exist_ok=True)
@@ -171,6 +192,7 @@ def build():
         write(name(lang), home(lang))
         for n in PAGES[lang]:
             write(name(lang,n),chapter(lang,n))
+    AUX["verification/README.md"] = "read-verification-README.html"
     done=set()
     while set(AUX)-done:
         key=sorted(set(AUX)-done)[0]
@@ -182,6 +204,10 @@ def build():
         add='<a href="index.pt-BR.html">Português</a><a href="index.html">English</a><a href="index.es.html">Español</a>'
         page='<div class="layout"><aside><small>IdentifyFibers</small>'+add+'<hr>'+nav('en',0)+'</aside><article>'+body+'</article></div>'
         write(AUX[key],chrome('en',0,title,page,True))
+
+    from field_guide import build as build_guide
+    build_guide(markup, spacing, batch)
+
 
 if __name__=='__main__':
     build()

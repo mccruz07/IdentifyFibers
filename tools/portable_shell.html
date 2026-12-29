@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentifyFibers @@VERSION@@ · Manual</title>
+<style>
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;font:16px system-ui,sans-serif;color:#1f2328}
+aside{padding:8px 18px;border-bottom:1px solid #d1d9e0;background:#f6f8fa}a{color:#0969da}
+iframe{border:0;display:block;width:100%;flex:1;min-height:0}
+</style></head><body>
+<noscript>Ative o JavaScript para abrir a edição portátil. O pacote do GitHub inclui as páginas em HTML e Markdown.</noscript>
+<aside hidden><a id="return" href="#pt/index.html">← IdentifyFibers</a></aside>
+<iframe title="IdentifyFibers @@VERSION@@"></iframe>
+<script id="bundle" type="application/json">@@PAYLOAD@@</script>
+<script>
+'use strict';
+(() => {
+  // Only packaged pages are routable. Changing the fragment cannot request a remote file.
+  const {assets,redirects}=JSON.parse(document.getElementById('bundle').textContent);
+  document.getElementById('bundle').remove();
+  const frame=document.querySelector('iframe'), ribbon=document.querySelector('aside');
+  const back=document.getElementById('return'), urls=new Map(), decoder=new TextDecoder();
+  const origin='https://manual.invalid/', home='pt/index.html';
+  const has=(set,key)=>Object.prototype.hasOwnProperty.call(set,key);
+  const mime={svg:'image/svg+xml',png:'image/png',css:'text/css',js:'text/javascript',
+              txt:'text/plain',md:'text/markdown',zip:'application/zip',tif:'image/tiff',csv:'text/csv'};
+  let current='', last=home;
+  function bytes(key) {
+    const s=atob(assets[key]), raw=new Uint8Array(s.length);
+    for(let i=0;i<s.length;i++)raw[i]=s.charCodeAt(i);
+    return raw;
+  }
+  function blob(key) {
+    if(!urls.has(key)){
+      const type=mime[key.split('.').pop()]||'application/octet-stream';
+      urls.set(key,URL.createObjectURL(new Blob([bytes(key)],{type})));
+    }
+    return urls.get(key);
+  }
+  function resolve(ref,base){
+    const u=new URL(ref,origin+base);
+    if(u.origin!=='https://manual.invalid')return null;
+    let path=decodeURIComponent(u.pathname.slice(1));
+    if(path.endsWith('/'))path+='index.html';
+    if(has(redirects,path)){
+      const [route,anchors]=redirects[path], id=decodeURIComponent(u.hash.slice(1));
+      path=(has(anchors,id)?anchors[id]:route)+'index.html';
+    }
+    return has(assets,path)?{path,anchor:u.hash}:null;
+  }
+  function visit(){
+    let dest=null;
+    try{dest=resolve(location.hash.slice(1)||home,"")}catch{}
+    const {path,anchor}=dest&&dest.path.endsWith('.html')?dest:{path:home,anchor:''};
+    function move(){
+      const doc=frame.contentDocument;
+      if(!doc)return;
+      let node;
+      try { node=doc.getElementById(decodeURIComponent(anchor.slice(1))) } catch {}
+      if(node)node.scrollIntoView();else frame.contentWindow.scrollTo(0,0);
+    }
+    if(current===path){move();return}
+    current=path;
+    const main=/(^|\/)index(\.pt-BR|\.es)?\.html$/.test(path);
+    ribbon.hidden=main;
+    if(main)last=path+anchor;else back.href='#'+last;
+    // Resolve images, scripts and styles before the iframe parses its first byte.
+    const page=decoder.decode(bytes(path)).replace(
+      /(<(?:link|img|script)\b[^>]*?\s(?:href|src)=)"([^"]+)"/gi,(full,before,ref)=>{
+        if(/^(?:data:|https?:|blob:)/i.test(ref)||before.includes('alternate'))return full;
+        const asset=resolve(ref,path);
+        return asset?before+'"'+blob(asset.path)+'"':full;
+      });
+    frame.onload=()=>{
+      const doc=frame.contentDocument;
+      if(!doc||!doc.body||current!==path)return;
+      document.title=doc.title;
+      const copy=doc.getElementById('copyurl');
+      if(copy)copy.hidden=true;
+      doc.addEventListener('click',e=>{
+        const a=e.target.closest('a[href]');
+        if(!a||e.defaultPrevented)return;
+        const ref=a.getAttribute('href');
+        if(/^(?:blob:|data:|mailto:)/i.test(ref))return;
+        if(/^(?:https?:)?\/\//i.test(ref)){a.target='_blank';a.rel='noopener noreferrer';return}
+        e.preventDefault();
+        const file=resolve(ref,path);
+        if(!file)return;
+        if(file.path.endsWith('.html')){
+          const route=file.path+file.anchor;
+          if(location.hash.slice(1)===route)visit();else location.hash=route;
+        }else{
+          const save=document.createElement('a');
+          save.href=blob(file.path);save.download=a.download||file.path.split('/').pop();
+          document.body.append(save);save.click();save.remove();
+        }
+      });
+      move();
+    };
+    frame.srcdoc=page;
+  }
+  window.addEventListener('hashchange',visit);
+  visit();
+})();
+</script></body></html>

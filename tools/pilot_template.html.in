@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentifyFibers · IRM 000</title>
+<style>
+:root{--ink:#102e41;--sea:#006d60;--edge:#cddedc;--muted:#3b596a}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f5;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:var(--ink);color:white}
+main,.bar{max-width:1120px;margin:auto;padding:0 28px}
+.bar,nav,.spread,figcaption,.controls,.toggles{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{padding-top:12px;padding-bottom:12px;font-size:19px;letter-spacing:-.03em}
+nav{gap:5px}.bar small{font-size:12px;letter-spacing:.1em;color:#8cebd0;margin-left:12px}
+button,select{font:inherit;font-weight:600;color:inherit;border:1px solid #a7c4c1;padding:8px 13px;background:#fff;border-radius:7px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--sea);background:#def0eb;color:#17403e}
+button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:white}
+:focus-visible{outline:3px solid #d77528;outline-offset:3px}
+nav button{font-size:14px;background:transparent;border:1px solid transparent;padding:5px 9px}
+nav button[aria-pressed=true]{background:#d4f6ea;color:#064b45;border-color:transparent}
+main{padding-bottom:40px}
+h1{font-size:clamp(26px,3.5vw,40px);line-height:1.14;letter-spacing:-.042em;margin:26px 0 9px;max-width:920px}
+p{margin:5px 0 14px;max-width:82ch}p,figcaption span{color:var(--muted)}
+.controls{background:white;border-radius:11px 11px 0 0;border:1px solid var(--edge);padding:14px 18px;gap:14px;align-items:flex-end}
+label{display:flex;align-items:center;gap:7px}
+.controls label{align-items:stretch;flex:1;flex-direction:column;min-width:210px;font-size:14px;font-weight:600;gap:4px}
+select{font-size:15px;min-height:42px;text-overflow:ellipsis}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.metrics div{min-width:0;padding:10px 16px;background:#e1efea;display:flex;flex-direction:column;justify-content:space-between}
+.metrics span{font-size:13px;color:#295259;font-weight:600}
+.metrics b{font-weight:670;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+figcaption{padding:5px 0 7px;gap:4px}
+figcaption span{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+figure{margin:0}
+canvas{width:100%;height:auto;aspect-ratio:1;display:block;cursor:zoom-in;border-radius:7px;background:#081519;touch-action:manipulation}
+.spread{margin:12px 0 9px}
+.toggles{font-size:14px;font-weight:550}
+input{accent-color:var(--sea);width:18px;height:18px}
+#zoom{display:flex;gap:3px;font-size:14px}#zoom button{padding:5px 12px}
+#how{font-size:14px;margin-top:8px}
+em{font-style:normal;font-weight:650;color:var(--sea)}
+.note{border-left:4px solid var(--sea);margin:24px 0;padding:2px 0 2px 15px}
+.note p{margin:4px 0}
+details{background:white;border-radius:9px;padding:15px 19px;margin:18px 0;border:1px solid var(--edge)}
+summary{font-weight:650;cursor:pointer}
+details p{font-size:15px;margin:10px 0}
+footer{font-size:13px;color:var(--muted)}a{color:var(--sea);text-underline-offset:2px}
+@media(max-width:760px){.grid{gap:9px}.bar,main{padding-left:14px;padding-right:14px}.metrics{grid-template-columns:1fr 1fr}.metrics b{font-size:18px}.controls label{min-width:min(100%,190px)}.controls{padding:10px}.controls,.spread{gap:8px}.toggles{gap:7px}h1{margin-top:17px}figcaption{font-size:14px;line-height:1.2;align-items:flex-start;flex-direction:column}figcaption span{font-size:13px}}
+@media(max-width:500px){.controls label{min-width:100%}#how{font-size:13px}.bar small{display:none}.bar{gap:5px}.bar nav button{padding:4px 7px}p{font-size:15px}.metrics div{padding:9px 10px}.spread{align-items:center}.toggles{font-size:13px}.grid{grid-template-columns:minmax(0,1fr)}canvas{width:100%;max-width:390px;margin:auto}.bar{font-size:17px}}
+</style></head>
+<body>
+<header><div class="bar"><strong>IdentifyFibers <small>2.0.0rc1 · IRM 000</small></strong>
+<nav aria-label="Languages"><button data-lang="en" lang="en">EN</button><button data-lang="pt-BR" lang="pt-BR">PT</button><button data-lang="es" lang="es">ES</button></nav></div></header>
+<main>
+<h1 data-k="title"></h1><p data-k="intro"></p>
+<div class="controls">
+<label><span data-k="method"></span><select id="mode"><option value="ridge">Ridge hysteresis</option><option value="coherence" selected>Coherence hysteresis</option><option value="oriented">Oriented tracks</option></select></label>
+<label><span data-k="range"></span><select id="arm"><option value="auto" data-k="auto"></option><option value="low" data-k="low"></option><option value="middle" data-k="middle"></option><option value="high" data-k="high"></option></select></label>
+<label><span data-k="overlay"></span><select id="overlay"><option value="regions" data-k="regions"></option><option value="paths" data-k="paths"></option><option value="both" data-k="both"></option></select></label>
+</div>
+<div aria-live="polite" class="metrics">
+<div><span data-k="width"></span><b id="width"></b></div>
+<div><span data-k="count"></span><b id="count"></b></div>
+<div><span data-k="paired"></span><b id="paired"></b></div>
+<div><span data-k="pooled"></span><b id="pooled"></b></div>
+</div>
+<div class="spread">
+<div class="toggles"><label><input type="checkbox" id="manual" checked><span data-k="manual"></span></label>
+<label><input type="checkbox" id="light" checked><span data-k="light"></span></label></div>
+<div id="zoom"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="4">4×</button></div>
+</div>
+<div class="grid">
+<figure><figcaption><strong data-k="annotation"></strong><span data-k="masks"></span></figcaption><canvas id="a" tabindex="0" width="512" height="512" role="img"></canvas></figure>
+<figure><figcaption><strong>IdentifyFibers</strong><span data-k="color"></span></figcaption><canvas id="b" tabindex="0" width="512" height="512" role="img"></canvas></figure>
+</div>
+<p id="how" data-k="how"></p>
+<div class="note"><em data-k="check"></em><p data-k="explain"></p></div>
+<details><summary data-k="details"></summary><p data-k="raw"></p><p data-k="score"></p><p data-k="layer"></p><p data-k="source"></p></details>
+<footer>HTW-KI-Werkstatt · <a href="https://huggingface.co/datasets/HTW-KI-Werkstatt/IRM-in-vitro-microtubules">IRM-in-vitro-microtubules</a> · <a href="https://doi.org/10.1371/journal.pcbi.1013901">Koddenbrock et al.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+<noscript>Enable JavaScript locally. Ative o JavaScript localmente. Active JavaScript en el navegador.</noscript>
+</main>
+<script>
+"use strict";
+const texts={
+"pt-BR":{
+ title:"A largura muda quais fibras aparecem?",
+ intro:"Siga um microtúbulo até uma ponta fraca. Troque a imagem usada para estimar a largura e veja se o mesmo trajeto permanece inteiro. O campo analisado é sempre o mesmo.",
+ method:"Detector",range:"Origem da faixa",overlay:"Exibição do resultado",
+ auto:"Própria imagem · 1",low:"Estreita · imagem 40",middle:"Central · imagem 22",high:"Larga · imagem 45",
+ regions:"Regiões",paths:"Linhas centrais",both:"Regiões e eixos brancos",width:"Faixa usada",count:"Objetos detectados",paired:"Dice individual",pooled:"Dice da união",
+ manual:"Ver anotação",light:"Ver sinal",annotation:"Referência",masks:"65 máscaras",color:"Uma cor por objeto",
+ how:"Clique em uma das imagens para ampliar e centralizar as duas. Use as setas para deslocar a vista. Volte a 1× para ver o campo inteiro.",
+ check:"Como interpretar",
+ explain:"Uma contagem próxima de 65 pode esconder fibras interrompidas ou vizinhas reunidas em um objeto. Desmarque a anotação para ver o sinal. Compare a cobertura da região e o percurso da linha central.",
+ details:"Origem dos dados e leitura dos índices",
+ raw:"A imagem 1 corresponde ao campo IRM_000. As imagens 40, 22 e 45 têm as medianas de largura mais baixa, central e mais alta entre os 61 campos com suporte. Só a faixa de detecção foi transferida. O comprimento mínimo foi 15 px.",
+ score:"O Dice da união compara toda a área detectada com toda a área anotada. O Dice individual associa cada objeto a no máximo uma máscara, maximiza a soma dos Dice e divide essa soma pela média das duas contagens. Objetos sem par reduzem o índice. Valores mais próximos de 1 indicam maior concordância.",
+ layer:"A área azul representa a união das máscaras. O amarelo indica sobreposição entre anotações. No resultado, cada pixel de região tem um dono. Duas trajetórias podem se cruzar. Em um pixel compartilhado, a última linha é desenhada por cima.",
+ source:"Mostramos 12 resultados pré-calculados com o plugin desta versão. Os cálculos usam o canal verde invertido em ponto flutuante. Apenas a exibição usa níveis de 8 bits. As larguras estão arredondadas na tela. Este campo já foi usado no desenvolvimento."
+},
+"en":{
+ title:"Which fibers change when you change the width?",
+ intro:"Follow a microtubule to a faint tip. Change the image used to estimate the width and see if the same path stays intact. The field under analysis stays the same.",
+ method:"Detector",range:"Source of widths",overlay:"Output layer",
+ auto:"Current image · 1",low:"Narrow · image 40",middle:"Middle · image 22",high:"Broad · image 45",
+ regions:"Regions",paths:"Centerlines",both:"Regions and white axes",width:"Applied range",count:"Detected objects",paired:"One-to-one Dice",pooled:"Union Dice",
+ manual:"Show annotations",light:"Show signal",annotation:"Reference",masks:"65 masks",color:"One color per object",
+ how:"Click either view to zoom in and center both. Use arrow keys to pan. Return to 1× for the whole field.",
+ check:"What to look for",
+ explain:"A count close to 65 can hide broken paths or neighboring fibers assigned to a single object. Hide the annotations to see the signal. Compare the footprint of each object with the course of its centerline.",
+ details:"Where the data come from and how to read the scores",
+ raw:"Image 1 is IRM_000. Images 40, 22 and 45 have the lowest, middle and highest median widths among the 61 fields with enough profiles. Only detector widths were transferred. The minimum path length was 15 px.",
+ score:"Union Dice compares all detected pixels to all annotated pixels. One-to-one Dice assigns at most one mask to each object, maximizes the sum of pairwise Dice scores and divides it by the mean of the two object counts. Unpaired objects lower the score. Values closer to 1 indicate better agreement.",
+ layer:"Blue marks the union of annotated masks. Yellow marks overlapping annotations. Each output region pixel has a single owner. Paths can intersect. At a shared pixel the last line is drawn on top.",
+ source:"These 12 outputs were computed with this release on the inverted green channel in floating point. Only the display uses 8-bit levels. Widths shown here are rounded. This field was used during development."
+},
+"es":{
+ title:"¿Qué fibras cambian al variar la anchura?",
+ intro:"Siga un microtúbulo hasta un extremo débil. Cambie la imagen usada para estimar la anchura y observe si la trayectoria se conserva. El campo analizado permanece igual.",
+ method:"Detector",range:"Origen del intervalo",overlay:"Capa de resultado",
+ auto:"Imagen actual · 1",low:"Estrecha · imagen 40",middle:"Central · imagen 22",high:"Ancha · imagen 45",
+ regions:"Regiones",paths:"Líneas centrales",both:"Regiones y ejes blancos",width:"Intervalo usado",count:"Objetos detectados",paired:"Dice individual",pooled:"Dice de la unión",
+ manual:"Ver anotación",light:"Ver señal",annotation:"Referencia",masks:"65 máscaras",color:"Un color por objeto",
+ how:"Pulse cualquiera de las imágenes para ampliar y centrar ambas. Use las flechas para desplazarse. Vuelva a 1× para ver el campo completo.",
+ check:"Cómo interpretar el resultado",
+ explain:"Un recuento cercano a 65 puede ocultar fibras interrumpidas o fibras vecinas agrupadas en un solo objeto. Oculte las anotaciones para ver la señal. Compare la zona de cada objeto con el recorrido de su eje.",
+ details:"Procedencia de los datos e interpretación de los índices",
+ raw:"La imagen 1 es IRM_000. Las imágenes 40, 22 y 45 tienen las medianas de anchura menor, central y mayor entre los 61 campos con suficientes perfiles. Solo transferimos el intervalo de detección. La longitud mínima era de 15 px.",
+ score:"El Dice de la unión compara toda el área detectada con el área anotada. El Dice individual asigna como máximo una máscara a cada objeto, maximiza la suma de los Dice y divide esa suma por la media de los dos recuentos. Los objetos sin pareja reducen el índice. Un valor más próximo a 1 indica mayor concordancia.",
+ layer:"El azul indica la unión de las máscaras de referencia. El amarillo muestra las anotaciones superpuestas. Cada píxel de las regiones detectadas pertenece a un único objeto. Las trayectorias pueden cruzarse. En el píxel compartido, la última línea se dibuja encima.",
+ source:"Estos 12 resultados se calcularon con esta versión sobre el canal verde invertido en coma flotante. Solo la visualización usa 8 bits. Las anchuras se muestran redondeadas. Este campo ya se utilizó en el desarrollo."
+}};
+const d=@@PAYLOAD@@;
+const by=id=>document.getElementById(id);
+function bytes(s){return Uint8Array.from(atob(s),v=>v.charCodeAt(0))}
+function decode(s){const q=bytes(s),arr=new Uint8Array(512*512);for(let i=0;i<q.length;i+=5){const p=q[i]+256*q[i+1]+65536*q[i+2];arr.fill(q[i+4],p,p+q[i+3])}return arr}
+const raw=bytes(d.pixels),gt=decode(d.annotations),panes=[by("a"),by("b")];
+const work=panes.map(()=>{const c=document.createElement("canvas");c.width=c.height=512;return c});
+let lang=/^pt/i.test(navigator.language)?"pt-BR":/^es/i.test(navigator.language)?"es":"en",zoom=1,x=256,y=256;
+const palette=Array.from({length:256},(_,i)=>[0,2.094,4.188].map(t=>Math.round(157+98*Math.cos(i*2.4+t))));
+function show(){
+ const n=512/zoom;
+ x=Math.min(512-n/2,Math.max(n/2,x));y=Math.min(512-n/2,Math.max(n/2,y));
+ panes.forEach((panel,i)=>{const ctx=panel.getContext("2d");ctx.imageSmoothingEnabled=false;ctx.drawImage(work[i],Math.round(x-n/2),Math.round(y-n/2),n,n,0,0,512,512);panel.style.cursor=zoom<4?"zoom-in":"crosshair"});
+ document.querySelectorAll("[data-z]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.z===zoom)));
+}
+function paint(){
+ const item=d.cases[by("mode").value+"_"+by("arm").value],layer=by("overlay").value;
+ const labels=decode(item.regions),paths=decode(item.paths);
+ const fmt=(v,n)=>v.toLocaleString(lang,{maximumFractionDigits:n});
+ by("width").textContent=fmt(item.low,3)+"–"+fmt(item.high,3)+" px";
+ by("count").textContent=item.n;
+ by("paired").textContent=fmt(item.matched,4);
+ by("pooled").textContent=fmt(item.union,4);
+ const intensity=by("light").checked,annotated=by("manual").checked;
+ work.forEach((c,j)=>{
+  const ctx=c.getContext("2d"),img=ctx.createImageData(512,512),a=img.data;
+  for(let i=0;i<raw.length;i++){
+   const gray=intensity?raw[i]:0;
+   let rgb=null,alpha=.74;
+   if(!j&&annotated&&gt[i])rgb=gt[i]===1?[48,188,255]:[255,210,45];
+   if(j&&layer!=="paths"&&labels[i])rgb=palette[labels[i]];
+   if(j&&layer!=="regions"&&paths[i]){rgb=layer==="both"?[255,255,255]:palette[paths[i]];alpha=1}
+   for(let k=0;k<3;k++)a[4*i+k]=rgb?gray*(1-alpha)+rgb[k]*alpha:gray;
+   a[4*i+3]=255;
+  }
+  ctx.putImageData(img,0,0)
+ });
+ show()
+}
+function translate(l){
+ lang=l;document.documentElement.lang=l;
+ document.querySelectorAll("[data-k]").forEach(e=>e.textContent=texts[l][e.dataset.k]);
+ document.querySelectorAll("[data-lang]").forEach(e=>e.setAttribute("aria-pressed",String(e.dataset.lang===l)));
+ panes[0].setAttribute("aria-label",texts[l].annotation+" IRM_000, "+texts[l].how);
+ panes[1].setAttribute("aria-label","IdentifyFibers IRM_000, "+texts[l].how);
+ document.title=texts[l].title+" · IdentifyFibers";paint();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>translate(b.dataset.lang));
+document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;show()});
+document.querySelectorAll("select,input").forEach(el=>el.onchange=paint);
+for(const c of panes){
+ c.onclick=e=>{const r=c.getBoundingClientRect();x+=((e.clientX-r.left)/r.width-.5)*512/zoom;y+=((e.clientY-r.top)/r.height-.5)*512/zoom;zoom=Math.min(4,zoom*2);show()};
+ c.onkeydown=e=>{if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight","Enter","Escape"].includes(e.key))return;e.preventDefault();
+ const delta=128/zoom;
+ if(e.key==="Enter")zoom=Math.min(4,zoom*2);if(e.key==="Escape")zoom=1;
+ x+=delta*((e.key==="ArrowRight")-(e.key==="ArrowLeft"));y+=delta*((e.key==="ArrowDown")-(e.key==="ArrowUp"));show()};
+}
+translate(lang)
+</script>
+</body></html>

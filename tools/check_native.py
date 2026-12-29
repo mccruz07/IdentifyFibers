@@ -128,12 +128,14 @@ def run(root, program, gels):
             report["workflows"].append(checked)
         if len(report["cases"]) != (23 if gels else 22):
             raise ValueError("Incomplete pipeline set")
+        from check_setup import run as run_setup
+        report["preanalysis"] = run_setup(root/"preanalysis", program)
         report["complete"] = True
         return 2 if report["different_demo_tables"] else 0
     finally:
         file = root/"native_results.json"
         file.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-        print("Checked", len(report["cases"]), "pipelines. See", file)
+        print("Checked", len(report["cases"]) + 4*len(report.get("preanalysis", {})), "pipelines. See", file)
         if report["different_demo_tables"]:
             print("Inspect differing demo tables:", ", ".join(report["different_demo_tables"]))
 

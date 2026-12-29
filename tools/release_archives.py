@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / 'VERSION.txt').read_text('utf-8').splitlines()[0].split()[1]
 NAME = 'IdentifyFibers-' + VERSION
 FILE = NAME + '-Plugin.zip'
-EXTRA = ['CITATION.cff', 'VERSION.txt', 'PLUGIN_SHA256.json', 'NOTICE.txt', 'LICENSE',
+EXTRA = ['Start.html', 'CITATION.cff', 'VERSION.txt', 'PLUGIN_SHA256.json', 'NOTICE.txt', 'LICENSE',
          'LICENSE_FIRE.txt', 'verify_package.py', 'INSTALL.txt']
 
 
@@ -26,8 +26,16 @@ def archive(paths, root=ROOT, prefix=''):
     return content.getvalue()
 
 
-def main():
+def installer_files():
+    quick = ROOT / "examples" / "QuickStart"
     paths = list((ROOT/'active_plugins').rglob('*.py')) + [ROOT/q for q in EXTRA]
+    paths.extend(p for p in quick.rglob("*") if p.is_file()
+                 and p.suffix in (".tif", ".cppipe", ".md"))
+    return paths
+
+
+def main():
+    paths = installer_files()
     destination = ROOT/'docs'/'downloads'
     destination.mkdir(exist_ok=True)
     (destination/FILE).write_bytes(archive(paths, prefix=NAME+'-Plugin/'))

@@ -1,4 +1,4 @@
-# IdentifyFibers 1.0.1 · 4 comparisons
+# IdentifyFibers 2.0.0rc1 · 4 comparisons
 
 [Português](#português) · [English](#english) · [Español](#español) · [Inspect.html](Inspect.html)
 
