@@ -1,0 +1,182 @@
+{
+  "IRM": {
+    "high_coherence": {
+      "calibration": 44,
+      "fibers_sha256": "4c720db553c169fb8e938654bc835b11bd979baa566093c0150e409e4b4b083e",
+      "hi": 4.6918246002677755,
+      "lo": 3.032653869703319,
+      "objects": 1494,
+      "skeleton_sha256": "0faf8dbb53154aab5816e351697b1167895f77aa593973f941b36fa6032f76d7",
+      "targets": 63
+    },
+    "high_oriented": {
+      "calibration": 44,
+      "fibers_sha256": "6d8e6aa9f030b52178948a65bae9c857fef0ee8ff52b7f90b456ee1ab4cc9e97",
+      "hi": 4.6918246002677755,
+      "lo": 3.032653869703319,
+      "objects": 1593,
+      "skeleton_sha256": "4cfed071c766022ff05e8dcd1bcd081d7e74011e00abe0ca4a7845423cd7c9d0",
+      "targets": 63
+    },
+    "high_ridge": {
+      "calibration": 44,
+      "fibers_sha256": "066eb3dfde3ef8403bfad4b378820376066e8a065fc69bec736343320377162f",
+      "hi": 8.0,
+      "lo": 1.0,
+      "objects": 8196,
+      "skeleton_sha256": "7f3920dfcd5a75647eb987b4402447f105d7a7ee08e55db4c9089ae99180fa38",
+      "targets": 63
+    },
+    "low_coherence": {
+      "calibration": 39,
+      "fibers_sha256": "3577e6ee05d253702dd05366c31463143331169324c4b337888106c262a09543",
+      "hi": 2.029078553504326,
+      "lo": 1.7963096988252034,
+      "objects": 1850,
+      "skeleton_sha256": "5c54679353e37ff6d325d7945d365187621973c130df0b4a650c64b448f16dfd",
+      "targets": 63
+    },
+    "low_oriented": {
+      "calibration": 39,
+      "fibers_sha256": "3fa3e0b11f506f9c1f08c05c15940f958bdbe3d4d989efc0395312ea88fb4c3c",
+      "hi": 2.029078553504326,
+      "lo": 1.7963096988252034,
+      "objects": 1697,
+      "skeleton_sha256": "f46e09c5c60f9b523cbfa5a8eb538e252b5c734611bde0f0414eca95cfd2ebaf",
+      "targets": 63
+    },
+    "low_ridge": {
+      "calibration": 39,
+      "fibers_sha256": "1ab96b16a465e2c7e98541aec8f542632932e1aaf93dc59a997307ec3d1b26ab",
+      "hi": 4.0,
+      "lo": 1.0,
+      "objects": 4186,
+      "skeleton_sha256": "af8e5ec250c1a17ca742e0b3cdf35f4627512280f75378786c9285ca6646acea",
+      "targets": 63
+    },
+    "middle_coherence": {
+      "calibration": 21,
+      "fibers_sha256": "876077f46dd2169549020cea48f2e2da8c1a2e5831387cd5a02b14db87966710",
+      "hi": 2.7401057774142004,
+      "lo": 2.2735142849270997,
+      "objects": 1701,
+      "skeleton_sha256": "4770e1cab9e1cf6a8742fecda296fc1622601e577f9409af286d53faf9948355",
+      "targets": 63
+    },
+    "middle_oriented": {
+      "calibration": 21,
+      "fibers_sha256": "d3faa213fa8ac024ccf30df7e29f9cb0ca9ecc8d56f2194e75d4e057abebe496",
+      "hi": 2.7401057774142004,
+      "lo": 2.2735142849270997,
+      "objects": 1680,
+      "skeleton_sha256": "7321227155b447179d93ed695ba4d72ab854f2de5d360e736f15d83b474cdd21",
+      "targets": 63
+    },
+    "middle_ridge": {
+      "calibration": 21,
+      "fibers_sha256": "2dbe2bb00a6aaf8436aefddcd8c38602aac5b110934252fcd29ce5f1f46f6bdb",
+      "hi": 5.0,
+      "lo": 1.0,
+      "objects": 5181,
+      "skeleton_sha256": "8b790447c3946959742edf274ae7e7d2f73aa6764dcc29423809f19c867a332f",
+      "targets": 63
+    }
+  },
+  "gels": {
+    "Lock23": {
+      "23": {
+        "MaxWidth_um": 0.545305727972466,
+        "MinWidth_um": 0.1363264319931165,
+        "Profiles": 0.0,
+        "paths": 26
+      },
+      "37": {
+        "MaxWidth_um": 0.545305727972466,
+        "MinWidth_um": 0.1363264319931165,
+        "Profiles": 0.0,
+        "paths": 61
+      },
+      "fibers_sha256": "13a5a1a431ef290cf6b6de50e458634aa11c0e90314db0f00f11fb07dd1228b8"
+    },
+    "Lock37": {
+      "23": {
+        "MaxWidth_um": 0.4803088643966852,
+        "MinWidth_um": 0.1200772160991713,
+        "Profiles": 0.0,
+        "paths": 29
+      },
+      "37": {
+        "MaxWidth_um": 0.4803088643966852,
+        "MinWidth_um": 0.1200772160991713,
+        "Profiles": 0.0,
+        "paths": 58
+      },
+      "fibers_sha256": "685abe45965d69776d55dddf948a69a537aa43c44f8034eb743b77104ecff7be"
+    },
+    "Preview": {
+      "23": {
+        "MaxWidth_um": 0.545305727972466,
+        "MinWidth_um": 0.1363264319931165,
+        "Profiles": 49.0
+      },
+      "37": {
+        "MaxWidth_um": 0.4803088643966852,
+        "MinWidth_um": 0.1200772160991713,
+        "Profiles": 64.0
+      }
+    },
+    "Reference23": {
+      "23": {
+        "MaxWidth_um": 0.545305727972466,
+        "MinWidth_um": 0.1363264319931165,
+        "Profiles": 49.0,
+        "paths": 26
+      },
+      "37": {
+        "MaxWidth_um": 0.545305727972466,
+        "MinWidth_um": 0.1363264319931165,
+        "Profiles": 49.0,
+        "paths": 61
+      },
+      "fibers_sha256": "13a5a1a431ef290cf6b6de50e458634aa11c0e90314db0f00f11fb07dd1228b8"
+    },
+    "Reference37": {
+      "23": {
+        "MaxWidth_um": 0.4803088643966852,
+        "MinWidth_um": 0.1200772160991713,
+        "Profiles": 64.0,
+        "paths": 29
+      },
+      "37": {
+        "MaxWidth_um": 0.4803088643966852,
+        "MinWidth_um": 0.1200772160991713,
+        "Profiles": 64.0,
+        "paths": 58
+      },
+      "fibers_sha256": "685abe45965d69776d55dddf948a69a537aa43c44f8034eb743b77104ecff7be"
+    },
+    "Run": {
+      "23": {
+        "MaxWidth_um": 0.545305727972466,
+        "MinWidth_um": 0.1363264319931165,
+        "Profiles": 49.0,
+        "paths": 26
+      },
+      "37": {
+        "MaxWidth_um": 0.4803088643966852,
+        "MinWidth_um": 0.1200772160991713,
+        "Profiles": 64.0,
+        "paths": 58
+      },
+      "fibers_sha256": "e5667b82fe7d7a0eed389057454f504fc91b9f0dbc3c08c43d79c8524c268268"
+    }
+  },
+  "plugin_manifest_sha256": "14566124785ddcd0f73890cc73e9cdc8e494c88da816f7dfff69cdd3fd19554f",
+  "runs": [
+    "fixed38",
+    "fixed39",
+    "reference38",
+    "reference39"
+  ],
+  "viewer_sha256": "31cf5b55db8e6f5a43429a1e57099303f7b100ec679566c700f1c0eff11549c9"
+}

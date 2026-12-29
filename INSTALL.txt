@@ -1,25 +1,56 @@
-IdentifyFibers 1.0.1   |   CellProfiler 4.2.8   |   v1.0.1
+IdentifyFibers 2.0.0rc1 • CellProfiler 4.2.8 • 2026-12-29
+EN   /   Português   /   Español
 
-EN   Extract this archive. In CellProfiler Preferences, set Plugins Directory
-     to active_plugins and restart. Choose Object Processing > IdentifyFibers.
-     If another plugins folder is already in use, copy identifyfibers.py and
-     the entire identifyfibers_engine directory together into it. Move the old
-     copies elsewhere first. Save upgraded pipelines as new files.
+Start.html   •   Quick guide   /   Guia rápido   /   Guía rápida
 
-PT   Extraia o ZIP. Nas preferências do CellProfiler, selecione active_plugins
-     em Plugins Directory. Reinicie e procure Object Processing > IdentifyFibers.
-     Se já usa outros plugins, copie identifyfibers.py e a pasta completa
-     identifyfibers_engine para a pasta atual. Guarde as duas cópias antigas
-     em outro local e salve o pipeline atualizado com outro nome.
+Contents of active_plugins
+    identifyfibers.py
+    estimatefiberwidths.py
+    identifyfibers_engine/   (keep the entire folder)
 
-ES   Extraiga el ZIP. Seleccione active_plugins en Plugins Directory en las
-     preferencias de CellProfiler. Reinicie y elija Object Processing >
-     IdentifyFibers. Si ya utiliza otros plugins, copie identifyfibers.py y
-     toda la carpeta identifyfibers_engine en el directorio actual. Mueva las
-     copias anteriores a otro lugar y guarde el pipeline con un nombre nuevo.
+EN
+Unzip the archive. Move previous copies outside the plugin directory.
+In CellProfiler preferences set Plugins Directory to active_plugins, or
+copy the three items above into your existing directory. Restart.
+Choose Object Processing > IdentifyFibers. The optional preview is in
+Measurement > EstimateFiberWidths. No other packages or model files needed.
 
-Optional file check / Conferência opcional / Verificación opcional
-    python verify_package.py
+Try examples/QuickStart/2D/Run.cppipe with only 2D/input/Field.tif.
+Use Test Mode and Step, then Analyze Images with a fresh output directory.
+Expect three paths. Leave Estimate per image selected for a first trial.
+After a successful test, reselect IdentifyFibers and choose Fix last estimate
+to reuse the range. Save the pipeline under a new name.
+For samples in 3D enter the acquired voxel sizes in micrometers.
+Older pipelines keep Fixed widths. See examples/QuickStart/README.md.
 
-No trained model or MATLAB is needed. Do not point CellProfiler at the ZIP,
-the parent folder, or identifyfibers_engine itself.
+PT-BR
+Extraia o ZIP e guarde as versões anteriores fora da pasta de plugins.
+Nas preferências do CellProfiler, escolha active_plugins em Plugins Directory
+ou copie os três itens acima para a pasta que já usa. Reinicie.
+Abra Object Processing > IdentifyFibers. A prévia opcional fica em
+Measurement > EstimateFiberWidths. Não é necessário instalar bibliotecas.
+
+Abra examples/QuickStart/2D/Run.cppipe com apenas 2D/input/Field.tif.
+Use Test Mode e Step. Em seguida, execute Analyze Images com uma pasta
+de saída vazia. Espere três trajetórias. Comece com Estimate per image.
+Após uma estimativa aceita no Test Mode, selecione o IdentifyFibers
+novamente e use Fix last estimate para repetir a faixa em outros campos.
+Salve outra cópia do pipeline. Em 3D, informe as dimensões reais dos voxels
+em micrômetros. Pipelines antigos mantêm Fixed widths. Consulte
+examples/QuickStart/README.md.
+
+ES
+Extraiga el ZIP. Guarde las versiones anteriores fuera de la carpeta de
+plugins. En las preferencias de CellProfiler, seleccione active_plugins en
+Plugins Directory o copie los tres elementos en la carpeta que ya utiliza.
+Reinicie y abra Object Processing > IdentifyFibers. La vista previa opcional
+está en Measurement > EstimateFiberWidths. No se requieren otras bibliotecas.
+
+Abra examples/QuickStart/2D/Run.cppipe y cargue solo 2D/input/Field.tif.
+Use Test Mode y Step. Ejecute Analyze Images en una carpeta de salida vacía.
+Debería obtener tres trayectorias. Empiece con Estimate per image.
+Tras una estimación válida en Test Mode, vuelva a seleccionar IdentifyFibers
+y pulse Fix last estimate para mantener el intervalo entre campos.
+Guarde otra copia. En 3D, introduzca las dimensiones reales de los vóxeles
+en micrómetros. Los pipelines anteriores mantienen Fixed widths. Consulte
+examples/QuickStart/README.md.

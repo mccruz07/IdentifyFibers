@@ -1,26 +1,10 @@
-# IdentifyFibers 1.0.1 · Verification
+# Recorded checks for IdentifyFibers 2.0.0rc1
 
-Release tag `v1.0.1` keeps the image processing code and settings revision 18 from 1.0.1rc12. Of the 47 plugin files, 45 are unchanged. Only the package version and the heading displayed in CellProfiler Help changed. The file manifest in this folder records the original hashes. The main manifest records the installed version.
+Use `python -B tools/verify_release.py` from the full source package. It compares the module manifest, bundled plugin, saved evidence and generated links. It does not re-run microscopy experiments. Use [the application runner](../VALIDATION.md) for a fresh run.
 
-## Local checks
-
-From the extracted full distribution, run the following commands with Python 3.8 or newer.
-
-```bash
-python -B verify_package.py
-python -B tools/verify_release.py
-```
-
-The checks compare the active files to their recorded hashes, undo both version strings in memory to verify provenance, inspect imports and the install archive, compare the recorded Linux exports and validate local manual links. They do not require a network connection or a Python installation of CellProfiler. To test an installed application, follow [the native checks](../VALIDATION.md#commands).
-
-- The two CellProfiler 4.2.8 runs used Linux x86-64 with Python 3.8.18 and 3.9.25. Both exercised 23 pipelines. The 3.8 run blocked `skimage.graph`. Two additional 3.12 environments tested the standalone engine. The standalone test sets overlap with the application tests.
-- We repeated the three 2D tracing modes on 66 annotated IRM fields. The 198 checks compare object labels, centerline coordinates and instance measurements. For Oriented tracks we also exported and checked 1,763 objects in CellProfiler. A missing sensitivity range remains undefined.
-- We compared all 12,641 second-harmonic generation (SHG) patches using Oriented tracks and the same field masks as in RC12. This panel evaluates area. It cannot establish individual fiber identity.
-- The DIADEM tests cover 25 volumes or subvolumes in four configurations and the same 1,375 annotated branches in each. They compare physical sampling, labels, coordinates and branch scores. The comparison is a software regression test on previously examined acquisitions. A match does not establish identity in an unresolved bundle.
-- The separate validation archive contains data tables, scoring code and the original development report. It distinguishes fresh runs from historical panels. Source images from external collections are subject to their own terms. The 3D Rossen controls test execution only.
-
-### What “without machine learning” means here
-
-The plugin operates on each supplied image, stack, mask or score array. All tracing and measurements use numerical filters, intensity profiles and geometry. The plugin does not call a classifier, use learned weights or contact an inference service. Optical overlap and weak contrast can still produce ambiguous objects. A supplied map may originate from any method. For an end-to-end classical workflow, use the image itself or a mask from a documented threshold.
-
-The developer environment at `ci/cp428-linux.txt` includes scikit-learn because CellProfiler 4.2.8 declares it as a dependency. No IdentifyFibers module imports it. The compact installation has no such requirements file. Developers can run the standalone tests in the smaller numerical environments without scikit-learn.
+- `baseline101.json` preserves the control counts, object-table digests and measurements reported in the earlier fixed release. `matrix.json` lists the normalized pipeline files run in this evaluation.
+- `native38.json` and `native39.json` are outputs of two CellProfiler 4.2.8 Linux CLI runs. Each has 23 existing cases, including an external gel control, and 8 additional workflow checks summarized by dimension under `preanalysis`. In both dimensions the automatic and fixed runs produced equal object tables in each environment. The proposed range in Preview matched Run.
+- `irm38.json` and `irm39.json` report 66 per-image and 65 external-reference IRM fields in each of three modes. The reference field IRM_000 is absent from the 65 targets. Each case stores the Fibers.csv digest, a digest of decoded skeletons and checks of 15 export columns. The first replay also compared three quantities per object and the engine output digest. The paired IRM accuracy analysis appears in the separate validation archive.
+- `tests.json` contains counts from four test environments. Suites overlap. Test discovery includes audits. Only the two Linux application environments exercise the adapter.
+- `pilot.json` contains the additional 63-field transfer and matched-range replay, both original collagen gel files and the hash of the trilingual IRM comparison viewer. The common digest set is stored once for the four equivalent runs. The separate validation supplement contains all records and the scripts for each setting. The pilot used the native Test Mode settings event without wxPython interaction.
+- An exact object-table digest establishes repeatability on that input and software stack. It cannot verify missing fibers or resolve biological identity where the reference lacks a trajectory.

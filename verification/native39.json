@@ -1,9 +1,9 @@
 {
   "system": "Linux",
   "architecture": "x86_64",
-  "version": "IdentifyFibers 1.0.1",
+  "version": "IdentifyFibers 2.0.0rc1",
   "application": "cellprofiler",
-  "plugin_manifest_sha256": "687db8ef481da0815ae14e5a3789be3822532881955c4fb35f0deeb4a2a9cd4a",
+  "plugin_manifest_sha256": "14566124785ddcd0f73890cc73e9cdc8e494c88da816f7dfff69cdd3fd19554f",
   "cases": {
     "2D_contact": {
       "counts": [
@@ -275,5 +275,85 @@
     }
   ],
   "different_demo_tables": [],
-  "complete": true
+  "complete": true,
+  "preanalysis": {
+    "2D": {
+      "field_count": 3,
+      "unit": "px",
+      "automatic": {
+        "Applied": 1.0,
+        "DoublePeaks": 0.0,
+        "Fallback": 0.0,
+        "MaxWidth_px": 13.0,
+        "MedianFWHM_px": 7.243401552986895,
+        "MedianHighCut": 0.365234375,
+        "MedianLowCut": 0.1233413964509964,
+        "MinWidth_px": 1.0,
+        "MinimumLength_px": 15.0,
+        "Profiles": 57.0,
+        "Q25FWHM_px": 7.201066295767257,
+        "Q75FWHM_px": 7.293567738863055,
+        "Scales": 4.0,
+        "Source": 1.0,
+        "ThresholdRegions": 1.0
+      },
+      "reference": {
+        "Applied": 1.0,
+        "DoublePeaks": 0.0,
+        "Fallback": 0.0,
+        "MaxWidth_px": 7.0,
+        "MedianFWHM_px": 3.777204499462628,
+        "MedianHighCut": 0.357421875,
+        "MedianLowCut": 0.11795401573181152,
+        "MinWidth_px": 1.0,
+        "MinimumLength_px": 15.0,
+        "Profiles": 123.0,
+        "Q25FWHM_px": 3.768830896488906,
+        "Q75FWHM_px": 3.8499881727595873,
+        "Scales": 4.0,
+        "Source": 2.0,
+        "ThresholdRegions": 1.0
+      },
+      "preview_agrees": true,
+      "same_fixed_objects": true
+    },
+    "3D": {
+      "field_count": 2,
+      "unit": "um",
+      "automatic": {
+        "Applied": 1.0,
+        "Fallback": 0.0,
+        "MaxWidth_um": 5.658383662047921,
+        "MedianFWHM_um": 2.8291918310239605,
+        "MedianHighCut": 0.224609375,
+        "MedianLowCut": 0.0688631683588028,
+        "MinWidth_um": 1.4145959155119803,
+        "MinimumLength_um": 3.0,
+        "Profiles": 78.0,
+        "Q25FWHM_um": 2.82917279432267,
+        "Q75FWHM_um": 2.829211965004494,
+        "Scales": 3.0,
+        "Source": 1.0,
+        "ThresholdRegions": 1.0
+      },
+      "reference": {
+        "Applied": 1.0,
+        "Fallback": 0.0,
+        "MaxWidth_um": 2.0,
+        "MedianFWHM_um": 1.0679262335815156,
+        "MedianHighCut": 0.287109375,
+        "MedianLowCut": 0.09090383350849152,
+        "MinWidth_um": 0.5,
+        "MinimumLength_um": 3.0,
+        "Profiles": 26.0,
+        "Q25FWHM_um": 1.0679253086390925,
+        "Q75FWHM_um": 1.0679271585239387,
+        "Scales": 3.0,
+        "Source": 2.0,
+        "ThresholdRegions": 1.0
+      },
+      "preview_agrees": true,
+      "same_fixed_objects": true
+    }
+  }
 }

@@ -1,0 +1,65 @@
+{
+  "plugin_sha256": "14566124785ddcd0f73890cc73e9cdc8e494c88da816f7dfff69cdd3fd19554f",
+  "cases": {
+    "ridge_auto": {
+      "fields": 66,
+      "setup_columns": 15,
+      "objects": 6041,
+      "fallback_fields": 5,
+      "engine_replayed": false,
+      "checks_per_object": 0,
+      "skeleton_sha256": "a77b387b99dc1db39005c9fa61a2f4de7bf1c1dabb6e48a19a3d957f19ed75fc",
+      "fibers_sha256": "05292814591073c9d84842a89c5190e679056290e672deeb53f146b1cbcb1782"
+    },
+    "coherence_auto": {
+      "fields": 66,
+      "setup_columns": 15,
+      "objects": 1785,
+      "fallback_fields": 5,
+      "engine_replayed": false,
+      "checks_per_object": 0,
+      "skeleton_sha256": "61d69339356907cfa3e7e0e588880e787b6b9b5fe74ea5670c425da9218c7d93",
+      "fibers_sha256": "baf16ea084470b6725d3d22c369b2b6b6d2954430eb9ca80d2ee64ceb7f4f82a"
+    },
+    "oriented_auto": {
+      "fields": 66,
+      "setup_columns": 15,
+      "objects": 1721,
+      "fallback_fields": 5,
+      "engine_replayed": false,
+      "checks_per_object": 0,
+      "skeleton_sha256": "5a82c0a4ee4326f64a8c6899271fbb89bcec217932198fe21de0a17f8b53f37d",
+      "fibers_sha256": "73fab4771141a53d569a8c1140822e5dd70ec2b38dfe662ff7f4d80b67f4b12c"
+    },
+    "ridge_reference": {
+      "fields": 65,
+      "setup_columns": 15,
+      "objects": 6347,
+      "fallback_fields": 0,
+      "engine_replayed": false,
+      "checks_per_object": 0,
+      "skeleton_sha256": "a9056d48d4aa066488607ee041f8b5aac9ad46c53632480e8c6cbfa421162615",
+      "fibers_sha256": "f200f9a4cbb989b4e72117de14f46283ce4b58f2b95814f621561ec54fd8eea7"
+    },
+    "coherence_reference": {
+      "fields": 65,
+      "setup_columns": 15,
+      "objects": 1738,
+      "fallback_fields": 0,
+      "engine_replayed": false,
+      "checks_per_object": 0,
+      "skeleton_sha256": "d0a6f1086483637bf9c8a2a2b632202b891e09d653a2e659bf94c33e18d87656",
+      "fibers_sha256": "7776571bd0115ab8f08ae786091d6aa45c024a2e6bc9a9f9ed9746d18178b157"
+    },
+    "oriented_reference": {
+      "fields": 65,
+      "setup_columns": 15,
+      "objects": 1636,
+      "fallback_fields": 0,
+      "engine_replayed": false,
+      "checks_per_object": 0,
+      "skeleton_sha256": "bc509200f44456b3ada19e2a0dcc46b715c15c3bff09ec66fb099f98652db87d",
+      "fibers_sha256": "eedc7a3e373ea5ca15ada5d07aadde1b55be437c12de3e1c764f43693f833f93"
+    }
+  }
+}

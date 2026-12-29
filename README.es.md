@@ -1,36 +1,39 @@
-# IdentifyFibers 1.0.1
+# IdentifyFibers 2.0.0rc1
 
 **Español** · [Português](README.pt-BR.md) · [English](README.md)
 
-Mida las trayectorias de fibras en imágenes 2D y volúmenes 3D calibrados con **CellProfiler 4.2.8**. Cada fibra aceptada tiene una línea central para medir el recorrido y una región exclusiva para cuantificar la señal.
+**IdentifyFibers** mide el recorrido y la intensidad de fibras en imágenes 2D y volúmenes 3D calibrados con **CellProfiler 4.2.8**. La versión 2 estima el intervalo de anchuras a partir del canal de microscopía. Usted decide la longitud mínima pertinente para su pregunta biológica. El análisis es local, sin aprendizaje automático ni bibliotecas adicionales.
 
-[Descargar solo el plugin](docs/downloads/IdentifyFibers-1.0.1-Plugin.zip) · [manual en GitHub](docs/manual.es.md) · [v1.0.1](RELEASE.md) · [CITATION.cff](CITATION.cff)
+[Plugin con ejemplos](docs/downloads/IdentifyFibers-2.0.0rc1-Plugin.zip) · [Manual](docs/manual.es.md) · [Notas de la versión](RELEASE.md) · [CITATION.cff](CITATION.cff)
 
-Esta versión aplica filtros de imagen, perfiles de intensidad y reglas geométricas. Funciona localmente con las bibliotecas de CellProfiler, sin modelos entrenados, instalaciones adicionales ni MATLAB. Puede recibir un mapa externo. Para evitar el aprendizaje automático en todas las etapas, utilice el canal original o una máscara obtenida mediante umbralización.
+[Manual interactivo](https://mccruz07.github.io/IdentifyFibers/es/) · [Guía por temas en GitHub](docs/wiki/es-home.md) · [Publicación en GitHub Pages](PUBLICAR.md)
 
-**Manual interactivo.** Después de extraer el paquete completo, abra `docs/index.es.html` en el navegador. Consulte también el [manual en GitHub](docs/manual.es.md).
+Para consultar esta versión candidata antes de su publicación, abra `docs/es/index.html` en el paquete completo. En **Medidas y CSV**, seleccione `Image.csv` para consultar las anchuras utilizadas en cada campo. Los datos permanecen en el navegador.
 
-![Imagen de colágeno con las regiones en color, las líneas centrales y la tabla de medidas en CellProfiler](docs/assets/representative.png)
+En el paquete compacto, abra `Start.html`.
 
-*Cómo leer la figura.* Elija una fibra en la imagen original y siga la línea de color en **Centerlines**. Para medir la longitud, compruebe si la línea llega a ambos extremos. Para medir la intensidad, revise en **Fiber regions** si la región incluye parte de la fibra vecina. La captura muestra un campo con 79 objetos. Los ejemplos siguientes usan otras imágenes.
+**[Compare 12 resultados en el mismo campo anotado](docs/assets/Compare.html)**
+
+![Tres fibras simuladas. Los 57 círculos indican perfiles con una mediana de 7,24 píxeles. El filtro usó el intervalo de 1 a 13 píxeles.](docs/assets/preview2d.png)
 
 ## Instale el plugin
 
-1. Descomprima el ZIP. En la carpeta `active_plugins`, mantenga juntos el archivo `identifyfibers.py` y la carpeta completa `identifyfibers_engine`.
-2. En las preferencias de CellProfiler, seleccione esa carpeta en **Plugins Directory** y reinicie el programa.
-3. Busque **IdentifyFibers** en **Object Processing**. Si ya usa otros plugins, copie ambos elementos en la carpeta que utiliza para ellos. Guarde la versión anterior en otro lugar.
+1. Extraiga el ZIP. Mantenga `identifyfibers.py`, `estimatefiberwidths.py` y la carpeta `identifyfibers_engine` completa dentro de `active_plugins`. Retire las versiones anteriores.
+2. En las preferencias de CellProfiler, seleccione esa carpeta en **Plugins Directory**. Reinicie el programa.
+3. Busque **IdentifyFibers** en **Object Processing**. El módulo opcional **EstimateFiberWidths** aparece en **Measurement**.
 
-## Haga una primera prueba
+## Pruebe una imagen
 
-Abra uno de los pipelines y añada al módulo **Images** solo **la imagen de la misma fila**. Elija una carpeta de salida vacía, revise la superposición en **Test Mode** y use **Analyze Images** para generar los archivos CSV.
+Abra [Run.cppipe](examples/QuickStart/2D/Run.cppipe). En **Images**, añada solo [Field.tif](examples/QuickStart/2D/input/Field.tif). Elija una carpeta de salida vacía. En **Test Mode**, pulse **Step** hasta ejecutar IdentifyFibers. Debería ver **tres trayectorias**. Salga del modo de prueba y ejecute **Analyze Images** para exportar los CSV.
 
-| Quiero probar | Pipeline | Imagen | Resultado de referencia |
-|---|---|---|---|
-| Una imagen 2D | [Fiber2D_demo.cppipe](demo/Fiber2D_demo.cppipe) | [2B_D9_ROI2.tif](tests/fixtures/2B_D9_ROI2.tif) | 105 objetos, longitud media de la línea central de 45,502 px en Linux |
-| Dos fibras próximas | [Fiber2D_contact.cppipe](demo/Fiber2D_contact.cppipe) | [Approach.tif](examples/Contact/input/Approach.tif) | 2 trayectorias revisadas |
-| Una pila Z | [Fiber3D_demo.cppipe](demo/Fiber3D_demo.cppipe) | [fiber_phantom.ome.tif](demo/fiber_phantom.ome.tif) | 3 trayectorias de 19,25, 20,50 y 23,68 µm |
+| Objetivo | Cómo hacerlo |
+|---|---|
+| Obtener el primer resultado | Mantenga **Parameter setup → Estimate per image**. Elija el canal y la longitud mínima. |
+| Examinar los puntos de muestreo | Pruebe [Preview.cppipe](examples/QuickStart/2D/Preview.cppipe) con la misma imagen. Cada círculo marca una sección transversal. |
+| Comparar grupos con un intervalo común | Ejecute **IdentifyFibers** en un campo representativo en **Test Mode**, vuelva a seleccionar el módulo y pulse **Fix last estimate**. Guarde otra copia del pipeline y compruebe ambos grupos. |
+| Probar un volumen o una referencia | Consulte los [ocho ejemplos](examples/QuickStart/README.md). En 3D, indique el espaciado real de los vóxeles. |
 
-Estos valores sirven para comprobar la instalación. Antes de analizar su propia imagen, mida la anchura de una fibra aislada. En 3D, compruebe también el tamaño del píxel y la distancia entre planos Z. La calibración del ejemplo corresponde a la pila de demostración.
+Revise extremos tenues, haces y cruces. Use `FiberSetup_Fallback` para localizar campos con muestreo insuficiente. La elección de la escala puede cambiar qué fibras se detectan. La anchura aparente incorpora el efecto del sistema óptico.
 
 [Umbral en 2D](docs/manual.es.md#2-elija-la-escala-y-el-umbral-en-2d) · [Calibración 3D](docs/manual.es.md#3-calibre-una-pila-z) · [Solución de problemas](docs/manual.es.md#5-corrija-el-problema-que-observa) · [Columnas del CSV](docs/manual.es.md#6-elija-la-medida-que-responde-a-su-pregunta) · [Cómo citar los modos de histéresis](docs/manual.es.md#cómo-citar-los-modos-de-histéresis)
 
@@ -55,16 +58,20 @@ Revise la señal original en planos consecutivos. Dos líneas centrales pueden c
 
 **Atención al campo `Fiber_Length`.** Mide el eje mayor de la región 2D. Si la fibra se curva, este valor puede diferir mucho de la longitud de su trayectoria. Cuando un haz aparece como una sola franja brillante, la imagen puede no revelar cuántas fibras lo componen.
 
-## Versión de referencia
+![Imagen de colágeno con las regiones en color, las líneas centrales y la tabla de medidas en CellProfiler](docs/assets/representative.png)
 
-La versión del programa y la revisión de los parámetros son números diferentes. La versión 1.0.1 utiliza la revisión 18. Mueva las copias anteriores fuera del directorio de plugins y guarde el pipeline actualizado con otro nombre. Utilice nombres de objetos e imágenes de salida distintos para cada módulo. Cambiar el nombre o el orden de los módulos puede modificar los nombres de las columnas de resumen.
+*Cómo leer la figura.* Elija una fibra en la imagen original y siga la línea de color en **Centerlines**. Para medir la longitud, compruebe si la línea llega a ambos extremos. Para medir la intensidad, revise en **Fiber regions** si la región incluye parte de la fibra vecina. La captura muestra un campo con 79 objetos. Los ejemplos siguientes usan otras imágenes.
 
-Los cálculos son los mismos de 1.0.1rc12. Se documentaron las pruebas en Linux. Queda pendiente la verificación de esta versión en las aplicaciones nativas de macOS y Windows. [VALIDATION.md](VALIDATION.md) · [Informe en portugués](RELATORIO.md) · [CHANGELOG.md](CHANGELOG.md)
+## Si utilizaba la versión 1.0.1
+
+Esta versión es candidata para pruebas. La revisión 19 abre los pipelines antiguos en **Fixed widths** y conserva sus ajustes. Para probar la estimación, elija **Estimate per image** en una entrada en escala de grises y guarde una copia. Verificamos la ejecución por línea de comandos en Linux. Quedan pendientes las pruebas nativas en macOS y Windows.
+
+[VALIDATION.md](VALIDATION.md) · [RELATORIO.md](RELATORIO.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Cómo citar
 
 Indique la versión del plugin y de CellProfiler y la opción seleccionada. Los modos con Sato usan un trazado inspirado en FIRE. El detector alternativo Oriented tracks funciona en 2D. Para los volúmenes, incluya la calibración de los vóxeles.
 
-IdentifyFibers contributors. *IdentifyFibers* (1.0.1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
+IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
 
 [LICENSE](LICENSE) · [NOTICE](NOTICE.txt) · [LICENSE_FIRE](LICENSE_FIRE.txt)

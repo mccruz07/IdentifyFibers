@@ -1,47 +1,45 @@
-# IdentifyFibers 1.0.1 · CellProfiler 4.2.8
+# IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8
 
 [Português](#português) · [English](#english) · [Español](#español) · [Commands](#commands)
 
-[IRM 000 · Oriented tracks · 80 objects / objetos](examples/Tracks/README.md)
-
 ## Português
 
-Comece com os [três controles de instalação](examples/Workflow11/README.md#português). Depois abra o [campo de microtúbulos](examples/IRM/README.md#português). O pipeline fornecido detecta 71 objetos. A anotação contém 65 máscaras. Essas contagens, isoladamente, não avaliam a correspondência de cada fibra. Para isso, usamos o Dice por instância com pareamento um a um.
+**Comece com os [oito exemplos](examples/QuickStart/README.md).** No exemplo 2D, espere três trajetórias. No volume, duas. A prévia mede perfis sem criar objetos. Em cada dimensão, confira se a estimativa da prévia é a mesma usada em Run e compare `Fibers.csv` entre Run e Fixed. Reference usa uma imagem separada com fibras mais finas.
 
-Na avaliação de 66 campos, o Dice individual médio foi 0,566 com Oriented tracks, 0,548 com Coherence e 0,191 com Ridge. O resultado depende da modalidade e da estrutura observada. Revise as regiões e os eixos ao mesmo tempo. Uma região com escore de estabilidade 1 pode estar fora das anotações. [Ver resultados e restrições](RELATORIO.md)
+No CellProfiler 4.2.8 em Linux, executamos 31 pipelines em dois ambientes. Os 23 controles anteriores reproduziram os resultados registrados na versão 1.0.1. Em 66 campos reais de microtúbulos, repetimos a análise automática com três detectores. Usamos o primeiro campo como referência para os outros 65, perfazendo 393 ciclos em cada ambiente. A exportação de objetos e os esqueletos coincidiram entre as execuções. As aplicações nativas para macOS e Windows e a interação com a interface gráfica ainda requerem teste.
 
-Executamos o CellProfiler 4.2.8 em Linux. A auditoria recebida para macOS descreve a RC11. Os aplicativos nativos do macOS e do Windows ainda precisam de verificação com a 1.0.1. Compare as mesmas colunas e unidades antes de combinar dados obtidos em sistemas diferentes.
+**Limite científico.** Com Ridge, o Dice individual médio dos microtúbulos aumentou de 0,1910 para 0,2368. Em pequenos recortes de pele, o Dice agregado da área diminuiu de 0,4142 para 0,3983. Em 25 campos de neurônios do DIADEM, a continuidade por identificador de Ridge ficou em torno de 21,73% com as duas configurações. Ao comparar tratamentos, confira o resultado também com uma faixa comum.
 
 ## English
 
-Start with the [three installation checks](examples/Workflow11/README.md#english), then open the [microtubule field](examples/IRM/README.md#english). The supplied pipeline detects 71 objects. There are 65 reference masks. Counts alone cannot establish which trace belongs to which fiber. We used one-to-one instance Dice for that question.
+**Start with the [eight examples](examples/QuickStart/README.md).** Expect three paths in the plane and two in the volume. Preview exports image measurements without extracting objects. For each dimension, check that Preview and Run agree on the proposed widths, then compare `Fibers.csv` between Run and Fixed. Reference uses a separate image with narrower fibers.
 
-Over 66 fields, mean instance Dice was 0.566 for Oriented tracks, 0.548 for Coherence and 0.191 for Ridge. The choice depends on the imaging modality and the structures. Check regions and centerlines together. A perfectly stable region can still miss all annotations. [Results and limitations in Portuguese](RELATORIO.md)
+We ran 31 pipelines in each of two Linux CellProfiler 4.2.8 environments. All 23 inherited controls reproduced the recorded 1.0.1 outputs. For real microtubules we ran each of three detectors on 66 fields with per-image estimation. We then used the first field as reference for the other 65. Across all 393 cycles per environment, object exports and skeletons agreed. Direct tests on the native macOS and Windows applications and interactive desktop checks are pending.
 
-We ran CellProfiler 4.2.8 on Linux. The separate native Mac audit covers RC11. Native macOS and Windows applications still need verification for 1.0.1. Compare the same columns and units before pooling data across systems.
+**Scientific scope.** In Ridge mode mean one-to-one Dice on microtubules increased from 0.1910 to 0.2368. On small skin patches pooled area Dice fell from 0.4142 to 0.3983. In 25 DIADEM neuronal fields, Ridge continuity under a single object ID stayed near 21.73% with either range policy. Check a common range as well before comparing experimental conditions.
 
 ## Español
 
-Empiece con las [tres pruebas de instalación](examples/Workflow11/README.md#español) y abra el [campo de microtúbulos](examples/IRM/README.md#español). El pipeline detecta 71 objetos. La referencia contiene 65 máscaras. El recuento por sí solo no establece la identidad. Usamos el índice de Dice por instancia con correspondencia uno a uno.
+**Empiece por los [ocho ejemplos](examples/QuickStart/README.md).** Debería obtener tres trayectorias en el plano y dos en el volumen. Preview mide perfiles sin extraer objetos. En cada dimensión, compruebe si Preview y Run coinciden en las anchuras elegidas y compare `Fibers.csv` entre Run y Fixed. Reference usa una imagen independiente con fibras más finas.
 
-En 66 campos, el Dice individual medio fue de 0,566 con Oriented tracks, 0,548 con Coherence y de 0,191 con Ridge. La elección depende de la modalidad y de las estructuras observadas. Revise a la vez las regiones y los ejes. Una región con estabilidad 1 puede quedar fuera de las anotaciones. [Resultados y limitaciones en portugués](RELATORIO.md)
+Ejecutamos 31 pipelines en cada uno de dos entornos Linux con CellProfiler 4.2.8. Los 23 controles anteriores reprodujeron los resultados de la versión 1.0.1. Para los microtúbulos usamos tres detectores en 66 campos y repetimos el análisis con el primero como referencia para los otros 65. Los archivos de objetos y los esqueletos coincidieron en los 393 ciclos de cada entorno. Quedan pendientes las pruebas nativas en macOS y Windows y las pruebas interactivas de escritorio.
 
-Ejecutamos CellProfiler 4.2.8 en Linux. La auditoría recibida para Mac corresponde a la RC11. Falta verificar la versión 1.0.1 en las aplicaciones nativas de macOS y Windows. Compare las mismas columnas y unidades antes de agrupar datos de distintos sistemas.
+**Alcance científico.** Con Ridge, el Dice individual medio de los microtúbulos aumentó de 0,1910 a 0,2368. En recortes pequeños de piel, el Dice global de área bajó de 0,4142 a 0,3983. En 25 campos de neuronas de DIADEM, la continuidad con un único identificador se mantuvo cerca del 21,73 % con ambas configuraciones. Revise también un intervalo común antes de comparar tratamientos.
 
-## Release checks · 1.0.1
+## Test matrix
 
 | Linux x86-64 | Passed | Scope |
 |---|---:|---|
-| CellProfiler 4.2.8, Python 3.8.18 | 1,544 | `skimage.graph` blocked |
-| CellProfiler 4.2.8, Python 3.9.25 | 1,544 | Standard imports |
-| Python 3.12, NumPy 1.26.4 | 1,420 | 65 application-dependent tests skipped |
-| Python 3.12, NumPy 2.3.5 | 1,420 | 65 application-dependent tests skipped |
+| CellProfiler 4.2.8, Python 3.8.18 | 1,786 | `skimage.graph` blocked, NumPy 1.23.1, SciPy 1.9.0, scikit-image 0.18.3 |
+| CellProfiler 4.2.8, Python 3.9.25 | 1,786 | Standard imports |
+| Standalone engine, Python 3.12, NumPy 1.26.4 | 1,578 | 67 application-dependent tests skipped |
+| Standalone engine, Python 3.12, NumPy 2.3.5 | 1,578 | 67 application-dependent tests skipped |
 
-These suites share tests. Each CellProfiler environment also ran 22 bundled workflows and one pipeline with two external gel inputs. The checker recorded 23 completed cases in each environment. We compared the fiber tables to the RC12 exports. The optional sensitivity workflow over 66 IRM fields checked 5,289 entries on 1,763 objects. The 89 undefined ranges are retained. They indicate missing correspondence. See [release records](verification/README.md).
+The suites overlap. The engine tests, application controls and biological evaluation answer different questions. All counts above are per environment. The exported `FiberSetup` values cover 15 columns in the 2D replay. The Python 3.8 run additionally checked centerline length, end-to-end distance and integrated intensity for 19,268 exported objects. Real test images were used previously in development. No independent validation on a new acquisition is claimed.
 
-In the separate validation archive, the reruns match RC12 on 66 annotated microtubule fields in three modes, 12,641 skin patches in Oriented tracks and 25 DIADEM volumes or subvolumes in four configurations. The comparison omits elapsed times. These repeat runs test reproducibility. We had already examined these data during development. See the archived report for biological accuracy and the limitations by sample type.
+In the 3D robustness panel, reversing individual axes, exchanging X and Y together with their spacing and halving intensity gave 590 paired comparisons on 118 inputs. Support status was unchanged. One unannotated gel varied by up to 0.48% in median width. The test concerns the survey. Changing the image orientation can still affect tracing at a tied junction.
 
-An equal count can hide switched identities. A comparison by object number can also overstate a numerical difference after renumbering. Inspect the overlays and match objects spatially before interpreting discrepancies. Mean width is apparent width and the assignment of a pixel to one region does not prove a unique biological identity.
+The full report is in `RELATORIO.md` at the repository root. The separate validation archive contains paired tables, data provenance and analysis scripts. It omits third-party raw image collections.
 
 ## Commands
 
@@ -75,21 +73,19 @@ bash tools/check_app.sh "$(command -v cellprofiler)"
 | 1 | Inspect logs, counts and files | Confira registros, contagens e arquivos | Revise registros, recuentos y archivos |
 | 2 | Same counts, CSV bytes differ | Contagens iguais, CSV diferente | Recuentos iguales, CSV diferente |
 
-For code 2, use `python3 tools/compare_exports.py` with the output directory printed by the command. Keep both CSVs. The Otsu mean **centerline** length on Linux is about 45.502 px. The Mac result reported for RC11 was 45.547 px. Do not substitute major-axis length or assume that all discrepancies are rounding errors.
+For code 2 compare the numerical values and inspect the same paths before drawing conclusions. Use `python3 tools/compare_exports.py` with the output directory printed by the command. Preserve both CSVs. Mean 2D centerline length in the fixed Otsu example was 45.502 px on this Linux build. A prior report of 45.547 px on a Mac concerned an earlier candidate.
 
-### Additional checks for developers
+### Verify this candidate locally
 
-Use a Python environment with CellProfiler 4.2.8 and the test tools. Set a new output directory for each command. The last two scripts also accept `--executable` followed by a path to an installed application. Optional tools for validation are separate from the plugin.
+These checks use the standard library of an existing Python 3.8+ interpreter. The CellProfiler GUI does not need a separate Python installation. To test with the application alone, open the eight QuickStart examples manually. For command-line checks run the following from the extracted **full** package. Use a new output folder for each command.
 
 ```bash
-python verify_package.py
-python -m pytest -q -rs
-python tools/check_pipelines.py demo-output --strict-hashes
-python tools/check_options.py . checks-output --strict
-python tools/check_workflow11.py workflow-output
+python -B verify_package.py
+python -B tools/verify_release.py
+python -B tools/check_setup.py setup-20 --executable /Applications/CellProfiler.app
 ```
 
-The nine demo pipelines use bundled inputs. For the tenth, give `--gels` the directory containing the sources in [gel_sources.json](demo/gel_sources.json). The 3D gels have no reference tracing. They test execution and numerical repeatability. The eight [paired workflows](examples/Checks/README.md) exercise settings inherited from RC10.
+The third command launches the eight preview, per-image, fixed and reference cases through the installed application. Change the executable path for your system. `tools/check_native.py` checks all 30 bundled runs including these eight. Supply `--gels` for the 31st pipeline with external input from [Rossen](demo/gel_sources.json).
 
 ### Complete local check · Verificação completa · Verificación completa
 
@@ -101,14 +97,15 @@ Con Python 3.8 o posterior, elija la línea que corresponda a su sistema. El scr
 
 ```bash
 # macOS
-python3 tools/check_native.py check-101 --executable /Applications/CellProfiler.app
+python3 tools/check_native.py check-20 --executable /Applications/CellProfiler.app
 # Linux
-python3 tools/check_native.py check-101 --executable "$(command -v cellprofiler)"
+python3 tools/check_native.py check-20 --executable "$(command -v cellprofiler)"
 ```
 
 ```powershell
 # Windows
-py -3 tools\check_native.py check-101 --executable 'C:\Program Files\CellProfiler\CellProfiler.exe'
+py -3 tools\check_native.py check-20 --executable 'C:\Program Files\CellProfiler\CellProfiler.exe'
 ```
 
-The checker verifies the plugin manifest, nine demo pipelines, two annotated IRM controls, eight paired examples and three workflows for probability maps and sensitivity. Inspect `check-101/native_results.json` for the system, counts, hashes and completion flag. Check the per-pipeline logs to confirm the version of the installed application. A complete run covers 22 pipelines, or 23 with the gel inputs. Exit 2 flags byte differences in demo object tables for review. Exit 1 indicates a failed check. The JSON file is local. No report or image is submitted.
+
+The native report includes the source manifest hash, the original case list and the eight controls grouped under `preanalysis`. Check `check-20/native_results.json`, the application logs and the actual CSV exports. To repeat the test suite with developer tools, see CONTRIBUTING.md. The Linux environment that lacks `skimage.graph` simulates one packaging constraint of the Mac application. It cannot test Finder, Gatekeeper, the Windows loader or the desktop event loop.

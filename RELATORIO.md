@@ -1,104 +1,149 @@
-# IdentifyFibers 1.0.1rc12 · Quando dois eixos passam pelo mesmo pixel
+# Como a escolha da largura afeta a identificação de fibras
 
-28 de dezembro de 2026 · Estudo de desenvolvimento · CellProfiler 4.2.8 · Revisão 18 dos parâmetros
+**IdentifyFibers 2.0.0rc1 · CellProfiler 4.2.8 · 29 de dezembro de 2026**
 
-**Oriented tracks** é uma opção em **Threshold method** para imagens 2D com filamentos claros. O resultado mais consistente desta rodada foi a delimitação dos nervos da córnea. Nos microtúbulos, o ganho médio na identificação individual foi menor e variou entre campos. Para imagens densas de colágeno, os dados favorecem os modos anteriores. Mantivemos **Ridge hysteresis** como padrão.
+[Comparação interativa](docs/assets/Compare.html) · No pacote completo, consulte `docs/manual.pt-BR.md` e `examples/QuickStart/README.md`.
 
-> **Proveniência dos resultados.** O texto abaixo registra os ensaios da RC12. A versão 1.0.1 preserva os cálculos. Os testes repetidos na versão de referência estão descritos em [VALIDATION.md](VALIDATION.md#português). Os tempos são da avaliação anterior e dependem do equipamento.
+## A pergunta que motivou a pré-análise
 
-## Pergunta e desenho
+Uma mesma fibra pode ocupar poucos pixels em um campo e formar uma faixa larga em outro. Além da estrutura da amostra, influem nessa diferença a resolução óptica, a marcação, a dimensão do pixel e a proximidade de outras fibras. Quando a escala de detecção é pequena, detalhes de uma estrutura espessa podem gerar trajetórias separadas. Uma escala ampla pode reunir fibras vizinhas. Em ambos os casos, a contagem muda mesmo quando analisamos exatamente a mesma amostra.
 
-Na imagem de um cruzamento, um pixel pode conter informação sobre dois trajetos. Quando o detector guarda apenas a intensidade mais alta, parte dessa informação direcional se perde antes da decisão sobre a identidade. Investigamos se manter várias direções candidatas na mesma posição ajudaria a conservar cada trajetória. O ensaio principal usou 66 campos de microscopia de reflexão por interferência (IRM), com 1.572 máscaras individuais de microtúbulos reconstituídos. A avaliação complementar incluiu referências de área, eixos, ramos ou pontos, conforme a aquisição.
+Perguntamos se seria possível usar o perfil transversal do sinal para sugerir as escalas de detecção antes de traçar as fibras. Avaliamos separadamente a capacidade de medir a largura aparente, a concordância das trajetórias com as anotações e a reprodução da análise por outro usuário. Cada uma dessas perguntas exige um controle diferente.
 
-Durante o desenvolvimento usamos os campos 000 a 021 para explorar a normalização do sinal, a escala angular, a exigência de contraste, os critérios de ligação e os contornos. Os campos 022 a 065 ficaram reservados para comparar o algoritmo congelado com os modos existentes. O projeto já havia estudado os 66 campos em versões anteriores. Essa separação reduz o ajuste ao painel desta rodada, mas ainda precisamos de uma aquisição independente para avaliar generalização. O conjunto de córnea foi analisado após o congelamento. A comparação adicional de quatro métodos na córnea foi exploratória.
+**Decisão de uso.** Para explorar um campo novo, sugerimos iniciar com **Estimate per image**. Para comparar grupos, inspecione amostras de cada grupo e avalie uma faixa comum antes de definir o protocolo. Se a própria espessura for o desfecho, a adaptação da faixa a cada imagem pode mudar a população de fibras que entra na análise.
 
-## Como funciona a nova opção
+## Como funciona
 
-O canal de entrada é normalizado no domínio válido de cada objeto pai. O detector trabalha com a raiz quadrada desse sinal. A largura nominal em pixels, W, é a média geométrica dos limites de largura, com piso de um pixel em cada limite. A largura à meia altura do filtro transversal é W. O desvio padrão longitudinal é o maior entre W e o comprimento mínimo em pixels dividido por √12, o desvio padrão de uma haste uniforme com esse comprimento.
+Em imagens em tons de cinza, amostramos perfis de intensidade que atravessam estruturas alongadas. Estimamos a distância entre os dois pontos em que o sinal atinge metade do contraste entre o fundo local e o pico. Essa é a largura à meia altura (*full width at half maximum*, FWHM). Ela inclui o efeito do microscópio. Uma fibra pode contribuir com vários perfis e duas fibras sem separação óptica podem formar um único pico.
 
-Calculamos médias gaussianas alongadas em uma grade de orientações axiais. A resposta de fundo é isotrópica. O espaçamento angular é definido pelos desvios transversal e longitudinal, com no mínimo oito direções. O processamento em blocos inclui quatro desvios padrão de margem e um pixel para procurar máximos. Todos os blocos usam os mesmos limiares e um único grafo. A imagem de realce exibe o máximo sobre as orientações. O rastreamento retém também os demais máximos angulares locais. Esta opção usa os filtros direcionais no lugar do realce de Sato e do rastreamento padrão inspirado no FIRE.
+Em 2D, verificamos a continuidade em seções vizinhas, corrigimos a orientação da medida e identificamos perfis com dois picos. Os quartis dos perfis aceitos orientam a faixa. No Ridge, conservamos a escala fina e derivamos o limite superior a partir do quartil superior e da resposta do filtro a uma crista gaussiana. Em Coherence e Oriented tracks, preservamos a mediana como média geométrica dos limites, respeitando a amostragem mínima. O número de escalas em 2D é ajustado quando o detector o utiliza. Os algoritmos e seus limites estão em `active_plugins/identifyfibers_engine/preanalysis.py` no pacote completo.
 
-No mapa dos máximos normalizado, estimamos uma escala robusta a partir do desvio absoluto mediano e combinamos o corte universal com duas divisões de Otsu. O limiar de semente é o maior entre o primeiro corte de Otsu e a mediana acrescida da escala robusta multiplicada por √(2 ln N), sendo N o número de pixels válidos. Para o limiar inferior, usamos o maior entre a metade deste último valor e o corte de Otsu na classe inferior. Aplicamos o fator de correção e os limites do usuário. A correlação espacial do sinal impede interpretar esse procedimento como teste de significância.
+Em 3D, consideramos os passos físicos Z, Y e X e a direção espacial do sinal. Medimos um perfil lateral perpendicular à projeção da trajetória. Para uma orientação aproximadamente axial com pixels laterais quadrados, utilizamos a média geométrica de dois perfis resolvidos. Quando a metade central da distribuição intercepta a faixa de 0,5 a 2 µm, ampliamos os limites necessários para incluir os quartis. Quando está fora dessa faixa, recentralizamos o intervalo na largura observada, respeitando o passo lateral. Essa regra foi revista durante os testes com imagens neuronais.
 
-Após a interpolação parabólica de posição e direção, candidatos vizinhos formam trechos quando a preferência é recíproca. Avaliamos as pontas que se enfrentam usando a deflexão, a distância e o desvio transversal. Dentro de cada grupo de competição, buscamos a combinação de ligações com maior soma de pesos. Cada ponta participa de no máximo uma ligação. Em empates exatos mantemos as ligações comuns às soluções ótimas. Grupos de mais de 16 pontas conservam os trechos encontrados e ficam sem ligações adicionais para limitar o custo da busca combinatória. O motor informa esse evento em `FiberEvidence_CrowdedGroups`. O programa sinaliza configurações que exigiriam mais de 128 direções ou desvio longitudinal acima de 128 px.
+Exigimos pelo menos três perfis aceitos. Em 2D, se os perfis rejeitados por duplo pico forem tão numerosos quanto os aceitos ou mais numerosos, a proposta também fica sem suporte. Nessas situações, a configuração retorna a 1–8 px e quatro escalas em 2D ou 0,5–2 µm em 3D. O módulo registra `FiberSetup_Fallback`. Um volume fisicamente incompatível com a faixa de reserva pode exigir a definição explícita dos limites. Máscaras binárias e mapas externos de segmentação dispensam a pré-análise.
 
-Antes de medir o comprimento, verificamos as pontas e os intervalos sem contraste local. Quando o fundo isotrópico aumenta perto de um cruzamento brilhante, comparamos o eixo com duas faixas laterais antes de interromper a trajetória fraca. Quando a fibra adjacente ocupa uma dessas faixas, procuramos uma depressão seguida de recuperação no perfil transversal mediano. Uma faixa sem dois picos resolvidos pode permanecer como um único objeto. A medição de intensidade continua a usar o canal de entrada. Cada pixel rotulado tem um único proprietário. Os eixos podem coincidir, e `Fiber_SharedCenterPixels` conta quantos pixels distintos do eixo de cada objeto também pertencem a outro eixo aceito.
+O módulo **EstimateFiberWidths** permite inspecionar os locais amostrados e os quartis sem executar o traçado. **IdentifyFibers** também estima as larguras diretamente. O pesquisador define o canal, a calibração, o detector e o menor comprimento de interesse. Em cada campo, o método de limiarização selecionado continua a determinar os cortes de intensidade. A pré-análise usa o sinal disponível no pipeline, sem treinamento e sem consultar as anotações.
 
-As constantes do método definem a geometria de amostragem, a comparação de contraste e limites computacionais. Nenhuma anotação entra no detector e nenhuma constante corrige as medidas finais para aproximá-las da referência. Existem escolhas de modelagem e parâmetros ajustáveis. A cobertura geométrica depende da máscara que o próprio modo propõe e pode aumentar mesmo com perdas de sinal.
+## Em quais imagens a estimativa foi útil?
 
-## A identidade melhorou nos microtúbulos?
+### Microtúbulos identificados individualmente
 
-Pareamos máscaras de referência e regiões previstas maximizando a soma dos escores de Dice em uma atribuição um a um. O Dice de cada par é duas vezes a interseção dividida pela soma das áreas. O escore individual do campo é duas vezes a soma dos escores pareados dividida pela soma das quantidades de referências e de objetos. Um item sem par contribui com zero. O Dice da união compara a área total ocupada e ignora identidade. Demos o mesmo peso a cada campo.
+Em 66 campos de microscopia de reflexão por interferência (IRM), com 1.572 máscaras individuais, pareamos cada previsão com no máximo uma máscara, maximizando a soma dos coeficientes de Dice dos pares. Dividimos essa soma pela média das contagens de previsões e referências. O índice individual diminui quando sobram previsões ou referências sem par. Para o Dice da união, agrupamos os pixels de todas as instâncias antes do cálculo. Cada campo teve o mesmo peso.
 
-| Campos | Método | Dice individual | Dice da união | Objetos | Referências sem interseção | Objetos sem interseção |
-|---|---|---:|---:|---:|---:|---:|
-| Desenvolvimento, 22 | Coherence | 0,5685 | 0,6699 | 722 | 135 | 70 |
-| Desenvolvimento, 22 | Oriented tracks | 0,6036 | 0,6924 | 752 | 113 | 83 |
-| Reserva, 44 | Coherence | 0,5375 | 0,6181 | 993 | 126 | 287 |
-| Reserva, 44 | Oriented tracks | 0,5474 | 0,6415 | 1.011 | 102 | 250 |
-| Todos, 66 | Coherence | 0,5479 | 0,6354 | 1.715 | 261 | 357 |
-| Todos, 66 | Oriented tracks | 0,5661 | 0,6585 | 1.763 | 215 | 333 |
-| Todos, 66 | Ridge | 0,1910 | 0,3191 | 8.593 | 107 | 6.705 |
+**Tabela 1.** Resultados em IRM com larguras fixas de 1–8 px ou estimadas por imagem. O comprimento mínimo foi de 15 px. A última coluna conta os campos com aumento, redução ou empate no Dice individual.
 
-Nos 44 campos reservados, o Dice individual aumentou em 22 e diminuiu em 22. A diferença média foi de +0,0098 e a mediana foi de aproximadamente +0,0003. Os campos IRM 044 e 037 exemplificam o maior ganho e a maior perda, respectivamente. Na reserva, a área coberta sobre pixels exclusivos de uma anotação caiu de 133.951 para 110.970 pixels. Entre esses pixels cobertos, a fração fora da referência dominante de cada objeto caiu de 1,72% para 0,60%. A fração fora do rótulo dominante de cada anotação caiu de 3,85% para 3,58%. A maior concentração dos rótulos acompanhou uma cobertura mais restrita. Os dados justificam examinar as pontas e a largura mesmo quando o Dice aumenta.
+| Detector | Objetos, fixa → estimada | Dice individual | Dice da união | Aumento / redução / empate |
+|---|---:|---:|---:|---:|
+| Ridge hysteresis | 8.593 → 6.041 | 0,1910 → 0,2368 | 0,3191 → 0,3628 | 57 / 3 / 6 |
+| Coherence hysteresis | 1.715 → 1.785 | 0,5479 → 0,5487 | 0,6354 → 0,6378 | 33 / 28 / 5 |
+| Oriented tracks | 1.763 → 1.721 | 0,5661 → 0,5712 | 0,6585 → 0,6571 | 31 / 30 / 5 |
 
-## Os resultados se mantêm em outras amostras?
+A pré-análise encontrou suporte em 61 campos. Em Ridge, o número de objetos sem interseção com as referências caiu de 6.705 para 4.210. Entretanto, as referências sem cobertura aumentaram de 107 para 114. Com Oriented tracks, o Dice individual médio aumentou, enquanto o Dice da união diminuiu. A distinção importa quando o objetivo passa da área marcada para a identidade de uma fibra.
 
-Nos 207 campos de nervos da córnea do conjunto Duke, comparamos a área prevista com a primeira máscara de referência. O novo modo melhorou o Dice em 206 campos frente ao Ridge e em 203 frente ao Coherence. Ao agrupar os campos pelo identificador de participante do conjunto e dar o mesmo peso aos 43 grupos, a direção da diferença foi favorável ao novo método em todos os grupos frente aos três comparadores.
+### Uma imagem pode determinar a faixa de todo o lote?
 
-| Método | Precisão por pixel | Sensibilidade por pixel | Dice por campo | Dice por participante | clDice por campo |
-|---|---:|---:|---:|---:|---:|
-| Ridge | 0,2455 | 0,8052 | 0,3631 | 0,3479 | 0,4019 |
-| Coherence | 0,4199 | 0,6569 | 0,4985 | 0,4892 | 0,6438 |
-| Ridge + transverse support | 0,4170 | 0,6456 | 0,4858 | 0,4696 | 0,5009 |
-| Oriented tracks | 0,5211 | 0,7048 | 0,5924 | 0,5824 | 0,6893 |
+Usamos cada um dos 61 campos com estimativa aceita como referência para os outros 65. Em três detectores, obtivemos 11.895 combinações ordenadas. Reaproveitamos as saídas quando a mesma imagem recebeu configurações numéricas idênticas, totalizando 8.259 extrações. A referência foi excluída do seu próprio conjunto de avaliação. Essas combinações reutilizam os mesmos campos.
 
-A precisão mede a fração da previsão que recai na referência. A sensibilidade mede a fração da referência recuperada. O clDice avalia a concordância entre eixos e máscaras. Frente ao Ridge, a melhora do Dice ocorreu junto com menor sensibilidade e menor cobertura do esqueleto de referência, de 0,770 para 0,652. Nos 43 campos com segunda leitura, o novo método obteve Dice médio de 0,611 e 0,624 contra cada leitura. Essas referências de área permitem avaliar a segmentação. A identidade de cada axônio e o comprimento biológico ainda requerem anotações específicas.
+**Tabela 2.** Variação da média do Dice individual entre as 61 referências. Em cada comparação utilizamos os mesmos 65 destinos para os dois métodos.
 
-| Material | Comparação | Interpretação |
-|---|---|---|
-| Colágeno UW–LOCI, três campos | No campo com 320 polilinhas, o F1 pareado a 2 px foi de 0,546 com Ridge, 0,593 com suporte transversal e 0,478 com Oriented tracks. A fração de trechos paralelos com ambos os rótulos pareados foi de 36,3%, 53,3% e 32,2%. | Preferir suporte transversal neste exemplo. Verificamos também o quadrante com duas leituras. |
-| Actina, dez campos | Dice médio de área de 0,292 com Ridge e 0,246 com Oriented tracks. F1 do eixo a 1 px de 0,648 e 0,456. | As perdas de eixos em redes densas desaconselham trocar automaticamente de método. |
-| Pele, geração de segundo harmônico, 12.641 recortes | Dice agregado de área de 0,414 com Ridge, 0,264 com suporte transversal e 0,126 com Oriented tracks. | Os recortes medem 64 × 64 px. O novo detector foi especialmente restritivo. A referência é de área. |
-| Retina DRIVE, 20 campos | No protocolo de área, Dice agregado de 0,599 com contato e 0,718 com Oriented tracks. No protocolo por árvore, houve 150 trocas com Ridge e 105 com Oriented tracks, com 201 e 263 situações incertas. | As oportunidades variam com a previsão. As contagens de trocas isoladas não estimam uma taxa comparável. |
-| Crio-EM, EMPIAR-10022, 109 campos | F1 médio nas cinco tolerâncias de 0,0130 com contato e zero com Oriented tracks. | Resultado insuficiente para recomendar esta aplicação. |
-
-## O que os controles geométricos mostram?
-
-Construímos dois perfis gaussianos sem ruído e variamos o ângulo, a razão de intensidades e o espaçamento. Exigimos exatamente dois objetos e as duas extremidades de cada objeto a até 3 px das extremidades da referência, permitindo inverter a ordem. A tolerância é um critério de avaliação externo ao plugin. Esse controle verifica pontas e contagem, sem garantir o percurso interno.
-
-| Método | Cruzamentos, 32 casos | Paralelas, 18 casos |
-|---|---:|---:|
-| Ridge | 24 | 15 |
-| Coherence | 8 | 1 |
-| Suporte transversal | 4 | 12 |
-| Oriented tracks | 15 | 7 |
-
-Oriented tracks manteve dois trajetos no cruzamento perpendicular com razão de intensidade 10 para 1 e nas paralelas de igual intensidade separadas por 4 e 5 px. A 3 px, esse perfil gerou um único objeto. Os resultados do painel completo mostram por que o método permanece opcional. Uma série adicional de 14 controles de faixas pretas de 1 a 14 px verificou a interrupção dos eixos e a ausência de rótulos no intervalo.
-
-## Controle independente do 3D
-
-O detector direcional é limitado a 2D. Executamos o painel 3D com uma cópia congelada do motor volumétrico, enquanto desenvolvíamos o modo 2D. Comparamos os arquivos do motor volumétrico com os da distribuição e verificamos a integração final no CellProfiler. Um processo de volumes foi interrompido pelo ambiente. Retomamos os dez campos restantes pelo nome e conferimos a cobertura integral de campos e configurações.
-
-Nos 25 volumes ou subvolumes DIADEM em quatro configurações, os 100 conjuntos de rótulos, eixos e trajetórias coincidiram com a RC11. Para os 1.375 ramos, com a opção de continuidade e tolerância de 1 µm, 59,0% da extensão de referência ficou próxima de um eixo e 22,1% permaneceu em um trecho contínuo de um mesmo objeto. O problema das curvas fracas em Z permanece.
-
-Adicionalmente, repetimos 80 blocos de três séries de cerebelo em dois modos, o exemplo ViterBrain e dez blocos de criotomografia em três modos. Os resultados conferidos coincidiram com as referências anteriores. O volume 622 da criotomografia continua excluído pelo desalinhamento em Z da anotação. Nesses controles avaliamos regressões.
-
-## Tempo de processamento
-
-Medimos apenas o motor 2D no Linux, em três execuções por campo e modo, alternando a ordem. O ambiente era compartilhado com outros testes. As assinaturas de rótulos e coordenadas foram reproduzidas nas três repetições de cada caso.
-
-| Entrada | Ridge | Coherence | Oriented tracks |
+| Detector | Menor e maior média | Referência superou 1–8 px | Referência superou a estimativa por imagem |
 |---|---:|---:|---:|
-| Quatro projeções reais de 2.024 ou 2.044 px de lado, soma das medianas | 32,67 s | 10,74 s | 21,46 s |
-| Mosaico de 2.048 × 2.048 px com 16 cópias de IRM 000, mediana | 8,02 s | 3,96 s | 2,91 s |
+| Ridge | 0,1929 a 0,2864 | 60/61 | 33/61 |
+| Coherence | 0,5018 a 0,5577 | 35/61 | 32/61 |
+| Oriented tracks | 0,5595 a 0,5762 | 55/61 | 18/61 |
 
-O tempo depende da quantidade de trajetos que cada detector aceita. A comparação entre modos inclui mudanças na segmentação. Esses números não estimam o tempo total de um pipeline, nem o tempo em outro equipamento.
+Para reproduzir uma escolha possível sem consultar anotações, ordenamos os campos pela mediana da FWHM. Os cartões do guia localizam as imagens 40, 22 e 45, representando a menor mediana, a central e a maior. Retiramos essas três imagens e aplicamos cada faixa aos mesmos 63 campos, que reuniam 1.537 máscaras.
 
-## Controles da distribuição
+**Tabela 3.** Dice individual médio nos 63 campos comuns.
 
-O CellProfiler 4.2.8 executou 23 pipelines em Linux em Python 3.8 e 3.9. As tabelas de objetos coincidiram entre ambientes. A bateria automatizada aprovou 1.544 testes em cada ambiente com CellProfiler. Outros dois ambientes com Python 3.12 aprovaram 1.420 testes cada e omitiram 65 que dependem do CellProfiler. Há testes compartilhados entre ambientes. Um teste de extensão do Help falhou na primeira revisão. Encurtamos os textos e repetimos as suítes sem alterar o critério.
+| Detector | Fixa original | Por imagem | Imagem 40 | Imagem 22 | Imagem 45 |
+|---|---:|---:|---:|---:|---:|
+| Ridge | 0,1958 | 0,2417 | 0,2893 | 0,2575 | 0,1958 |
+| Coherence | 0,5541 | 0,5572 | 0,5154 | 0,5609 | 0,5194 |
+| Oriented tracks | 0,5653 | 0,5702 | 0,5619 | 0,5694 | 0,5689 |
 
-Reprocessamos os 66 campos IRM com o CellProfiler 4.2.8 e bloqueio de `skimage.graph`. Conferimos 5.289 entradas de comprimento, estabilidade e amplitude da variação do comprimento em 1.763 objetos. Em 89 objetos, faltou um pareamento estável para estimar a amplitude. Esses valores permaneceram indefinidos. Entre os 1.763 objetos, 245 compartilhavam ao menos um pixel de eixo com outro objeto. Nenhum grupo ultrapassou o orçamento de 16 pontas no ensaio nominal.
+Em Ridge, as três referências levaram a 4.186, 5.181 e 8.196 objetos. A faixa mais estreita favoreceu o Dice de Ridge e reduziu o de Coherence. O [visor interativo](docs/assets/Compare.html) mostra o que acontece em um dos campos. Use as três referências para inspecionar a sensibilidade do método. Escolher a melhor delas pelas próprias anotações que servem à avaliação superestimaria a capacidade de generalização.
 
-Bash, PowerShell e os testes de localização do executável em pacotes de aplicativo foram exercitados em Linux. Ainda faltam os aplicativos nativos de macOS e Windows nesta versão. As instruções e os scripts estão em VALIDATION.md, no pacote do plugin. A instalação e o comparador local estão nos manuais em três idiomas. A distribuição de validação inclui protocolos, tabelas por campo e créditos em FONTES.md. O atlas independente permite rever o pareamento das 1.572 anotações de IRM.
+### Colágeno e efeito do recorte
+
+A anotação em 12.641 recortes de pele por geração de segundo harmônico (SHG) delimita áreas de sinal. Em 2.801 recortes de 64 × 64 px (22,2%) encontramos perfis suficientes. Nos demais, as saídas coincidiram com a configuração fixa. Com Ridge, o Dice calculado sobre a soma das áreas caiu de 0,4142 para 0,3983. Nos 2.728 recortes em que a estimativa efetivamente mudou a configuração, a precisão aumentou de 0,8656 para 0,8826 e a sensibilidade caiu de 0,3042 para 0,2431.
+
+Para avaliar o efeito da redução do campo de visão, recortamos três imagens de colágeno da UW–LOCI e os 66 campos de IRM em blocos sem sobreposição. Comparamos a faixa fixa, a estimativa no recorte e a faixa do respectivo campo inteiro. Reunimos os resultados na grade original, conservando identificadores distintos nas bordas. Mantivemos a resolução e as anotações originais. O recorte também altera o contexto do filtro, os limiares locais de cada execução e a extensão disponível para o traçado.
+
+**Tabela 4.** Concordância após o recorte. Para o colágeno usamos a média harmônica da precisão e da sensibilidade dos eixos (F1), com tolerância de 2 px. Para IRM usamos o Dice individual. As duas medidas respondem a perguntas distintas.
+
+| Material e detector | Campo | Com suporte | Fixa | Estimada local | Estimada no campo inteiro |
+|---|---|---:|---:|---:|---:|
+| Colágeno, Ridge | Inteiro | 3/3 | 0,7598 | 0,7509 | 0,7509 |
+| Colágeno, Ridge | 128 × 128 | 24/24 | 0,7354 | 0,7515 | 0,7502 |
+| Colágeno, Ridge | 64 × 64 | 54/96 | 0,7041 | 0,6749 | 0,6644 |
+| IRM, Oriented tracks | Inteiro | 61/66 | 0,5661 | 0,5712 | 0,5712 |
+| IRM, Oriented tracks | 128 × 128 | 417/1.056 | 0,4978 | 0,4950 | 0,4987 |
+| IRM, Oriented tracks | 64 × 64 | 554/4.224 | 0,4384 | 0,4344 | 0,4407 |
+
+Mesmo com a faixa do campo inteiro, o recorte de 64 × 64 px reduziu a concordância nos dois exemplos. Nos microtúbulos, a transferência ajudou mais o Ridge, cujo Dice passou de 0,1760 com ajuste local para 0,2069 com o ajuste do campo inteiro. É recomendável manter o entorno ao traçar fibras que atravessam uma região de interesse. Os campos da UW–LOCI são distintos dos recortes de pele. O experimento não isola a causa da perda observada em SHG.
+
+### Outros conjuntos 2D
+
+No conjunto da córnea, com 207 campos de 43 participantes, o Dice médio de área passou de 0,3631 para 0,3963 com Ridge e de 0,5924 para 0,5829 com Oriented tracks. Nos dez campos de actina, o Dice médio de Ridge passou de 0,2922 para 0,2934. A área prevista continuou cerca de quatro vezes maior que a anotada. Nas 20 imagens da retina, o Dice agregado de Ridge passou de 0,5991 para 0,5989. Nas 109 imagens de criomicroscopia eletrônica, só 16 forneceram estimativas aceitas. Nesse último protocolo, a faixa histórica baseada na dimensão nominal da estrutura superou a automática, embora ambas apresentassem baixa concordância com as curvas de referência.
+
+Os sete conjuntos 2D totalizaram 13.056 campos ou recortes, com 26.689 comparações pareadas entre faixas fixas e estimadas. Os detectores e protocolos reaproveitam imagens. O conjunto de pele representa a maior parte dos recortes. Os escores de área, eixos e instâncias foram mantidos separados.
+
+## O que muda nos volumes?
+
+### Trajetórias neuronais e géis de colágeno
+
+Em nove pilhas de projeções olfativas de drosófila e 16 blocos de axônios neocorticais de camundongo do DIADEM, avaliamos 1.375 ramos anotados. A cobertura mede a fração do comprimento anotado a até 1 µm de qualquer trajetória prevista. Para avaliar continuidade, consideramos em cada ramo o maior intervalo ininterrupto coberto por um mesmo identificador. Somamos as extensões e dividimos pelo comprimento de referência. As anotações são parciais, de modo que uma trajetória distante da árvore marcada pode representar uma estrutura sem anotação.
+
+**Tabela 5.** Cobertura e continuidade de ramos em 25 entradas. A faixa fixa foi de 0,5 a 2 µm.
+
+| Detector | Cobertura fixa → estimada | Continuidade fixa → estimada |
+|---|---:|---:|
+| Sato + ridge hysteresis | 57,853% → 57,836% | 21,730% → 21,726% |
+| Sato + continuity | 58,96% → 58,95% | 22,061% → 22,066% |
+
+Os 1.130 perfis aceitos deram suporte à estimativa em todos os campos. Em 23, as larguras ficaram dentro do intervalo padrão e a configuração permaneceu igual. Nos dois campos em que o limite superior aumentou, a continuidade de Ridge subiu em um e diminuiu no outro. Esses dados participaram do desenvolvimento da regra. **Não observamos ganho geral na identificação de trajetórias 3D.**
+
+Nas três séries de fibras trepadeiras do cerebelo, a distância entre planos estava disponível em unidades relativas. Dos 80 blocos, 24 forneceram perfis suficientes e 20 deles continham trechos anotados de comprimento positivo. A cobertura e a continuidade diminuíram nas três séries à tolerância de 8,8 unidades laterais. A cobertura parcial da árvore, o contexto limitado nas bordas e a ausência de calibração absoluta restringem essa comparação. Em dez recortes de criotomografia eletrônica, nove foram rejeitados por incompatibilidade entre o tamanho físico do campo e a faixa de reserva. No outro, os dois modos terminaram sem trajetos. No exemplo ViterBrain a estimativa conservou a faixa do controle.
+
+### Por que registrar a importação e a faixa utilizada?
+
+Em 118 entradas 3D, repetimos a pré-análise refletindo cada eixo, trocando X e Y com seus respectivos passos e reduzindo a intensidade à metade. Nas 590 comparações, a condição de suporte foi mantida. Em um gel de colágeno sem anotação, a mediana variou até 0,48%. Pequenas diferenças na faixa podem afetar a máscara quando o sinal está próximo do limiar.
+
+Para avaliar o efeito da conversão de intensidade, comparamos o motor com a entrada original em inteiros de oito bits e com a matriz em ponto flutuante fornecida pelo CellProfiler. No gel de colágeno a 37 °C, encontramos 69 perfis na primeira leitura e 64 na segunda. A faixa estimada passou de 0,115594–0,462375 µm para 0,120077–0,480309 µm. Aplicamos cada faixa às duas matrizes. Com a primeira, ambas produziram os mesmos 50 trajetos. Com a segunda, ambas produziram os mesmos 58. Neste exemplo, a troca da faixa explica a diferença na contagem. A ausência de anotação individual impede determinar qual contagem representa melhor a amostra.
+
+Nos dois arquivos TIFF de gel, executados pelos próprios leitores do CellProfiler, o resultado por imagem foi de 26 trajetos a 23 °C e 58 a 37 °C. Com a referência de 23 °C obtivemos 26 e 61. Com a de 37 °C, 29 e 58. Usar a imagem de referência em cada ciclo ou salvar previamente os limites produziu tabelas de objetos idênticas para a mesma faixa. Estes são controles técnicos com dois arquivos. Não permitem concluir que a temperatura tenha alterado uma propriedade do colágeno.
+
+## O que conseguimos medir em condições conhecidas?
+
+Em 384 imagens simuladas com oito larguras, 12 orientações e quatro relações entre o pico e o ruído, a estimativa 2D encontrou suporte em todos os casos. O erro relativo absoluto mediano foi de 14,0% para uma largura verdadeira de 1,5 px e de 2,3% para 3 px. A disponibilidade de perfis não compensa uma amostragem insuficiente.
+
+Em quatro grades 3D com orientações variadas, 87 de 96 tubos simulados permitiram estimar a largura. Entre esses 87, o erro relativo absoluto mediano foi de 0,88%. Nenhuma das 96 manchas nem das 96 lâminas simuladas sustentou a estimativa. Esse é um teste da pré-análise. Uma imagem sem suporte ainda pode gerar objetos quando se utiliza a configuração de reserva.
+
+Atribuímos aos mesmos 31 volumes sintéticos três calibrações, multiplicando todos os passos espaciais e o comprimento mínimo por 0,25, 1 ou 4. Não interpolamos os dados. A faixa fixa de 0,5–2 µm produziu a contagem de referência em 66 das 93 condições. A faixa estimada produziu a contagem de referência em 89. Na escala original, os dois modos acertaram as 31 contagens. O ganho simulado ocorreu nas mudanças de escala e não se reproduziu como melhora da continuidade no conjunto neuronal.
+
+## Tempo e reprodução do trabalho
+
+Medimos três repetições com o módulo em um espaço de trabalho do CellProfiler 4.2.8 no Linux, Python 3.8.18, com a transformada de Fourier desligada, sem exibição ou escrita em disco. Alternamos a ordem dos modos automático e fixo. Aplicamos no modo fixo exatamente a faixa indicada pela pré-análise. Comparamos os rótulos e os comprimentos por objeto e obtivemos igualdade nas três cargas. A prévia foi cronometrada em separado. O tempo automático já inclui a pré-análise.
+
+**Tabela 6.** Mediana do tempo do módulo, em segundos. Os mosaicos medem carga computacional e repetem o mesmo sinal.
+
+| Entrada | Somente prévia | Extração automática | Extração com faixa fixada | Objetos |
+|---|---:|---:|---:|---:|
+| Campo de colágeno, 512 × 512 | 0,056 | 0,570 | 0,469 | 220 |
+| Mosaico 4 × 4, 2.048 × 2.048 | 0,598 | 7,883 | 7,243 | 3.642 |
+| Volume sintético, 23 × 336 × 336 | 0,368 | 2,661 | 2,206 | 18 |
+
+Testamos o aplicativo pela linha de comando em dois ambientes Linux. Em cada um, os 23 controles anteriores reproduziram os resultados arquivados da versão 1.0.1. Os oito novos pipelines testaram a prévia, o ajuste por imagem, a faixa fixada e a referência em 2D e 3D. A execução com Python 3.8.18 bloqueou a importação de `skimage.graph` para reproduzir uma restrição do pacote para Mac. Essa simulação não testa os executáveis nativos de macOS e Windows.
+
+Em cada ambiente executamos ainda 393 ciclos de IRM, correspondentes a 66 campos com estimativa por imagem e 65 que receberam a faixa do primeiro campo, em três detectores. As exportações de objetos e os esqueletos coincidiram. Em Python 3.8 conferimos o comprimento da linha central, a distância entre pontas e a intensidade integrada em 19.268 objetos contra o motor.
+
+Em uma segunda verificação, acionamos o evento **Fix last estimate** no ambiente de teste sem janela e salvamos o pipeline. Comparamos o processamento de 63 destinos, três referências e três detectores com o fornecimento da referência em cada ciclo. Nos 567 pares por ambiente, as tabelas de objetos e os esqueletos coincidiram. Esses testes verificam a persistência dos parâmetros e a execução em lote. A experiência de clicar e editar o módulo na interface gráfica ainda precisa ser conferida nas instalações de mesa.
+
+## Conclusão e próximos controles
+
+A pré-análise reduz o trabalho de escolher uma escala inicial. A inspeção dos perfis permite reconhecer onde essa escala foi estimada e quando se usou uma alternativa. Um perfil bem medido pode, entretanto, representar várias fibras próximas. A identificação individual exige que a trajetória e a região sejam comparadas com a imagem de origem, sobretudo em cruzamentos, extremidades de baixo contraste e feixes paralelos.
+
+Antes de usar a versão para comparar tratamentos, sugerimos escolher campos piloto de todos os grupos, verificar as trajetórias com o mesmo procedimento de importação, definir a faixa e o comprimento mínimo e guardar o pipeline junto com `Image.csv`. Para testar generalização, será necessário reservar aquisições independentes, obtidas em condições conhecidas, e anotar trajetórias individuais incluindo regiões de sobreposição. Até esse controle, esta distribuição permanece uma candidata para testes.
+
+Os três manuais apresentam o método e as referências. O suplemento de validação contém as tabelas citadas, os programas, as fontes em `real2d/FONTES.md` e `real3d/REPRODUZIR.md` e os controles de execução. As orientações de instalação e as limitações de plataforma constam de `VALIDATION.md`.

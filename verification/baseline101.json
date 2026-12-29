@@ -1,0 +1,274 @@
+{
+  "cases": {
+    "2D_Probability": {
+      "counts": [
+        2
+      ],
+      "mean_centerline_px": [
+        "109.38477631085024"
+      ],
+      "objects_sha256": "c58aa42b9aa495cd0f019b01ec18fc772df6af9373fd0c5ac147528955bddcc4"
+    },
+    "2D_Sensitivity": {
+      "counts": [
+        2
+      ],
+      "mean_centerline_px": [
+        "110.79898987322333"
+      ],
+      "objects_sha256": "3c60d56c919e510db781202369301fc7572242148027464ed198fa613c422664"
+    },
+    "2D_contact": {
+      "counts": [
+        225
+      ],
+      "mean_centerline_px": [
+        "36.11216255477635"
+      ],
+      "objects_sha256": "aea8fa786068186bb8d8f3a338ce1ba9b0c2d8d1d1d72cf6f8bc00aeb4d2a032"
+    },
+    "2D_demo": {
+      "counts": [
+        105
+      ],
+      "mean_centerline_px": [
+        "45.50232182702862"
+      ],
+      "objects_sha256": "86a15e61fde4edc15c7c476c84249fcd47ba88b74958f87fbe0a7e2955476ac0"
+    },
+    "2D_hysteresis": {
+      "counts": [
+        221
+      ],
+      "mean_centerline_px": [
+        "48.09404154606568"
+      ],
+      "objects_sha256": "a608855c0e69b34e7eefa3a2abf9406caa8a735d4bb6f72ae3d2cf492b9be473"
+    },
+    "2D_ridge": {
+      "counts": [
+        225
+      ],
+      "mean_centerline_px": [
+        "36.11216255477635"
+      ],
+      "objects_sha256": "b6bd187c896f86f3c84a212fb32ccf175b4015f7bfee1e60eb69e420b780b5db"
+    },
+    "2D_transverse": {
+      "counts": [
+        224
+      ],
+      "mean_centerline_px": [
+        "35.96970660825041"
+      ],
+      "objects_sha256": "993b63839439ca22730f1e7f754506e73165456c25904c28b9810a84a70052c0"
+    },
+    "3D_Probability": {
+      "counts": [
+        2
+      ],
+      "mean_centerline_px": [
+        null
+      ],
+      "objects_sha256": "aa984375bf8e123b9d92490c4fa9eb7ff54bad969d7e7d32e0aedaab753d9489"
+    },
+    "3D_continuity": {
+      "counts": [
+        3
+      ],
+      "mean_centerline_px": [
+        null
+      ],
+      "objects_sha256": "3eaa1eab18ddfd9165bb1a026ad594932ff6c06c4868bfd8fdc9760ba355cf4e"
+    },
+    "3D_demo": {
+      "counts": [
+        3
+      ],
+      "mean_centerline_px": [
+        null
+      ],
+      "objects_sha256": "4370237b715e20c27bde58a0331cb7cf320f4ed3bc8ba8ae5609482a669b76e4"
+    },
+    "3D_gel_Rossen": {
+      "counts": [
+        31,
+        60
+      ],
+      "mean_centerline_px": [
+        null,
+        null
+      ],
+      "objects_sha256": "00162fb308cd4dc44fd0092b73df661185bb9b6d4feb177f22f27c4fe0a273d9"
+    },
+    "3D_hysteresis": {
+      "counts": [
+        3
+      ],
+      "mean_centerline_px": [
+        null
+      ],
+      "objects_sha256": "881efc4a890a0a49f6b813bb76ce9c1db2f635d393795cab1e866d31463d82a9"
+    },
+    "3D_ridge": {
+      "counts": [
+        3
+      ],
+      "mean_centerline_px": [
+        null
+      ],
+      "objects_sha256": "3eaa1eab18ddfd9165bb1a026ad594932ff6c06c4868bfd8fdc9760ba355cf4e"
+    },
+    "IRM": {
+      "counts": [
+        71
+      ],
+      "mean_centerline_px": [
+        "69.76631908893256"
+      ],
+      "objects_sha256": "8fe08a30f6cafe7101162d52c391ed7b7f75bf2f1fde73e778a0270686f2c148"
+    },
+    "Tracks": {
+      "counts": [
+        80
+      ],
+      "crowded_groups": 0.0,
+      "mean_centerline_px": [
+        "65.0508188695463"
+      ],
+      "objects_sha256": "24f3cdda323f45974d9bfad690541a7820f3ce51a818a484c65ab45bb3624cca",
+      "shared_centers_sum": 42
+    },
+    "pairs/2D/Combined": {
+      "counts": [
+        32,
+        2,
+        6
+      ],
+      "mean_centerline_px": [
+        "104.61213241925559",
+        "100.36143571373725",
+        "80.0"
+      ],
+      "objects_sha256": "67dfca2df518760f7ca48219ac8aa2e45306ceeac4c2c58869293d72852c4a71"
+    },
+    "pairs/2D/Gaps": {
+      "counts": [
+        38,
+        1,
+        7
+      ],
+      "mean_centerline_px": [
+        "86.1573174831819",
+        "100.74011537017762",
+        "68.57142857142857"
+      ],
+      "objects_sha256": "0595768de6bb21a70291d6f00efc60f0e8ad8efe97c4ba0651fbea7f38f4aa59"
+    },
+    "pairs/2D/Junctions": {
+      "counts": [
+        32,
+        2,
+        6
+      ],
+      "mean_centerline_px": [
+        "104.61213241925559",
+        "85.70458146424487",
+        "80.0"
+      ],
+      "objects_sha256": "ec16e29984aea63959fb12747dfc24372aa63274c159d502b65221e6a41dee40"
+    },
+    "pairs/2D/Otsu": {
+      "counts": [
+        38,
+        1,
+        10
+      ],
+      "mean_centerline_px": [
+        "86.1573174831819",
+        "100.74011537017762",
+        "45.2"
+      ],
+      "objects_sha256": "0cee448cd93b3bc3768d054f25f7dc347a85bf2f1da95a43582c8b38945d121a"
+    },
+    "pairs/2D/Reference": {
+      "counts": [
+        37,
+        2,
+        6
+      ],
+      "mean_centerline_px": [
+        "88.98118827483017",
+        "85.70458146424487",
+        "80.0"
+      ],
+      "objects_sha256": "335511de3858a05e09ac27c30ebc7b7a022d82d5b76255ae4398be0c5d4099b4"
+    },
+    "pairs/2D/Valleys": {
+      "counts": [
+        37,
+        2,
+        6
+      ],
+      "mean_centerline_px": [
+        "88.98118827483017",
+        "100.36143571373725",
+        "80.0"
+      ],
+      "objects_sha256": "25908a4e63e3ebfce3d999b18de887d95a8287023cdfbe0612305190fe74572f"
+    },
+    "pairs/3D/Continuity": {
+      "counts": [
+        4
+      ],
+      "mean_centerline_px": [
+        null
+      ],
+      "objects_sha256": "8fdc45699a821ad92a023284271628e1c127d72e2fabf425da0cf25f8d616882"
+    },
+    "pairs/3D/Depth": {
+      "counts": [
+        2
+      ],
+      "mean_centerline_px": [
+        null
+      ],
+      "objects_sha256": "b27c7ff30e760f50389ef38950333a3000ba7cc36ebb9866ab111f3e8e66d309"
+    }
+  },
+  "plugin_manifest_sha256": "687db8ef481da0815ae14e5a3789be3822532881955c4fb35f0deeb4a2a9cd4a",
+  "version": "IdentifyFibers 1.0.1",
+  "workflows": [
+    {
+      "case": "2D_Probability",
+      "clearance": 7.7061937291512,
+      "count": 2,
+      "mean_signals": [
+        0.2548413574695587,
+        0.6724042892456055
+      ]
+    },
+    {
+      "case": "3D_Probability",
+      "clearance": 2.314839196660817,
+      "count": 2,
+      "mean_signals": [
+        0.2548413564460446,
+        0.6724042751572349
+      ]
+    },
+    {
+      "case": "2D_Sensitivity",
+      "clearance": 7.630634268016374,
+      "count": 2,
+      "length_range_px": [
+        0.0,
+        0.0
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ]
+    }
+  ]
+}

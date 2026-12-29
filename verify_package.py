@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent
 
 def plugin_sources(plugin):
     yield plugin / "identifyfibers.py"
+    yield plugin / "estimatefiberwidths.py"
     yield from sorted((plugin / "identifyfibers_engine").rglob("*.py"))
 
 
@@ -21,7 +22,8 @@ def hashes(plugin):
 def verify(plugin):
     expected = json.loads((ROOT / "PLUGIN_SHA256.json").read_text(encoding="utf-8"))
     actual = hashes(plugin)
-    if not expected or "identifyfibers.py" not in expected:
+    required = {"identifyfibers.py", "estimatefiberwidths.py", "identifyfibers_engine/__init__.py"}
+    if not required.issubset(expected):
         raise ValueError("Incomplete plugin manifest")
     problems = []
     for key in sorted(set(expected) | set(actual)):
@@ -45,4 +47,4 @@ if __name__ == "__main__":
         raise SystemExit(str(exc))
     version = (ROOT / "VERSION.txt").read_text(encoding="utf-8").splitlines()[0]
     print(f"OK: all {count} plugin files match {version}.")
-    print("Restart CellProfiler after replacing both the wrapper and the engine folder.")
+    print("Restart CellProfiler after replacing both module files and the engine folder.")

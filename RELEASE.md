@@ -1,20 +1,26 @@
-# IdentifyFibers 1.0.1 · Fiber tracing for CellProfiler 4.2.8
+# IdentifyFibers 2.0.0rc1 · Pre-analysis for CellProfiler
 
-This release preserves the image analysis methods of 1.0.1rc12 as a fixed reference. Use it to trace individual paths, measure their apparent width and intensity, and inspect crossings in 2D images or calibrated 3D stacks. No model training, learned weights, online service or MATLAB installation is needed.
+**Pre-release for testing** · CellProfiler 4.2.8 · 29 December 2026
 
-### Choose a download
+Which filter widths should you try first? On a grayscale image, the new **IdentifyFibers** samples cross sections before tracing. It estimates the range for the chosen detector, records that range and reports when there is insufficient evidence. Use the original intensity channel for a fully classical analysis. No added runtime libraries, trained weights, external service or MATLAB are required.
 
-- **IdentifyFibers-1.0.1-Plugin.zip** contains the plugin, installation notes, attribution and a file verifier.
-- **IdentifyFibers-1.0.1.zip** includes the plugin, trilingual manual, interactive comparisons, example images, pipelines and tests. Open `docs/index.html` locally for English, Portuguese or Spanish.
-- **IdentifyFibers-1.0.1-Validation.zip** contains the frozen development evidence and release checks. The full external image collections are distributed by their original providers.
-- **SHA256SUMS.txt** lists the checksums of these three archives.
+### Interactive guide
 
-### Install or update
+[Português](https://mccruz07.github.io/IdentifyFibers/pt/) · [English](https://mccruz07.github.io/IdentifyFibers/en/) · [Español](https://mccruz07.github.io/IdentifyFibers/es/) · [Markdown index](docs/wiki/Home.md)
 
-Extract one of the first two ZIPs. Select `active_plugins` in CellProfiler Preferences under **Plugins Directory** and restart. If you already have a plugins folder, replace **both** `identifyfibers.py` and the complete `identifyfibers_engine` folder. Keep only one version in the active folder. Save a new copy of your pipeline. Settings revision 18 is unchanged.
+Open `docs/pt/index.html`, `docs/en/index.html` or `docs/es/index.html` in the updated source package for the 2.0.0rc1 guide before the Pages site is updated. The installer and scientific validation files are unchanged.
 
-### Check the measurement before running a batch
+### Try it
 
-Start with Ridge hysteresis for 2D and Sato + ridge hysteresis for 3D. Compare Coherence hysteresis and Oriented tracks on sparse planar filaments. For a Z-stack, confirm the voxel dimensions before interpreting length. Check dim segments and crossings against the original image. Neighboring fibers can remain unresolved even when each pixel has a single label.
+1. Extract `IdentifyFibers-2.0.0rc1-Plugin.zip`. Open `Start.html` for a guide in English, Portuguese or Spanish. Point CellProfiler to the new `active_plugins` folder and restart.
+2. Open `examples/QuickStart/2D/Run.cppipe` with `2D/input/Field.tif`. Expect three paths. Use `Preview.cppipe` to inspect the sampled sites without extracting objects.
+3. In **IdentifyFibers** choose per-image estimation, a calibration image supplied in each cycle, or fixed widths. In Test Mode reselect the module after a supported run to use **Fix last estimate**. Save as a new pipeline.
+4. Check the source channel, minimum length and calibration. In a Z-stack, use the acquired voxel spacing. For rectangular pixels, enter all three physical spacings directly in the module.
 
-The release checks used CellProfiler 4.2.8 on Linux, including a run without `skimage.graph`. Native macOS and Windows confirmation of 1.0.1 is pending. Read `VALIDATION.md` for local checks. Cite the exact software version and the method selected in the pipeline. The repository includes `CITATION.cff`, `LICENSE`, `NOTICE.txt` and `LICENSE_FIRE.txt`.
+### What to watch
+
+Resolution, contrast and staining affect the apparent width. An unresolved bundle can give a single peak. A narrow crop may have too few profiles. In paired comparisons the setting helped some microtubule and corneal-nerve measurements, reduced the segmented area score on skin patches and left continuity almost unchanged on the main 3D panel. Inspect weak tips and crossings before comparing biological conditions.
+
+Version 1.0.1 pipelines upgrade to fixed widths. Native command-line tests ran on Linux. Desktop interaction and the native Mac and Windows builds still require direct tests. The old release remains available separately.
+
+[Full study in Portuguese](RELATORIO.md) · [Test matrix](VALIDATION.md) · [Manual](docs/manual.en.md) · [Português](docs/manual.pt-BR.md) · [Español](docs/manual.es.md)

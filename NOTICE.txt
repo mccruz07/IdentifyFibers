@@ -25,3 +25,17 @@ The Rossen gel images are external inputs and are not included.
 See LICENSE for the project terms and LICENSE_FIRE.txt for Andrew
 Stein's original notice and disclaimer. The plugin does not include
 CurveLab, MATLAB, a learning framework or trained model weights.
+
+The 2.0 width survey, reference workflow and preview are part of IdentifyFibers.
+QuickStart practice images and preview panels show synthetic signals. The
+guide's irm-survey.csv contains derived per-image width summaries for the
+66 IRM images above. Rows follow dataset order plus one. These are output
+statistics, not microscope calibration or manual ground truth. The software
+license does not replace the attribution requirements for those source data.
+
+The interactive width comparison in docs/assets/Compare.html shows
+the same IRM_000 field and annotations under CC BY 4.0. The input
+display maps the inverted channel to 8-bit grayscale. Annotation
+overlaps are highlighted in a separate color. All 12 predictions are
+from IdentifyFibers. Width sources 40, 22 and 45 correspond to derived
+summary values from IRM indices 39, 21 and 44, respectively.

@@ -1,36 +1,37 @@
-# IdentifyFibers 1.0.1
+# IdentifyFibers 2.0.0rc1
 
 [Português](README.pt-BR.md) · **English** · [Español](README.es.md)
 
-Measure fiber paths in 2D images and calibrated 3D volumes using **CellProfiler 4.2.8**. Each accepted fiber has a centerline for geometry and an exclusive region for measuring signal.
+Trace fibers and measure their geometry and intensity in 2D images and calibrated 3D volumes with **CellProfiler 4.2.8**. A new module estimates the working range of fiber widths from the grayscale channel. You choose the shortest path relevant to your question. The plugin runs locally without training, model downloads or extra libraries.
 
-[Download only the plugin](docs/downloads/IdentifyFibers-1.0.1-Plugin.zip) · [manual on GitHub](docs/manual.en.md) · [v1.0.1](RELEASE.md) · [CITATION.cff](CITATION.cff)
+[Plugin and practice images](docs/downloads/IdentifyFibers-2.0.0rc1-Plugin.zip) · [User guide](docs/manual.en.md) · [Release notes](RELEASE.md) · [CITATION.cff](CITATION.cff)
 
-This version uses image filters, intensity profiles and geometric rules. It runs locally with the libraries in CellProfiler. It needs no trained model, extra installation or MATLAB. You can supply a separate score map. For a workflow without machine learning at any stage, use the raw microscopy channel or a mask obtained by thresholding.
+[Interactive guide](https://mccruz07.github.io/IdentifyFibers/en/) · [Browse topics on GitHub](docs/wiki/en-home.md) · [Publishing to GitHub Pages](PUBLICAR.md)
 
-**Open the guide offline.** After extracting the full package, open `docs/index.html` in a browser. Read the [manual on GitHub](docs/manual.en.md).
+To view this candidate before publication, open `docs/en/index.html` in the full package. Under **Measurements and CSV**, open `Image.csv` to review the widths used for each field. The data stay in your browser.
 
-![Collagen image in CellProfiler showing colored fiber regions, centerlines and the measurement table](docs/assets/representative.png)
+Open `Start.html` in the compact package. **[Compare 12 results on one annotated field](docs/assets/Compare.html)**
 
-*How to read the figure.* Pick one fiber in the original image and follow its colored line in **Centerlines**. For length, check that the line reaches both ends. For intensity, look at **Fiber regions**. Has the region picked up part of a neighboring fiber? The screenshot shows 79 objects. The examples below use different images.
+![Three simulated fibers. The cyan rings mark 57 profiles, giving a median apparent width of 7.24 pixels and a working range of 1–13 pixels.](docs/assets/preview2d.png)
 
 ## Install the plugin
 
-1. Extract the ZIP. Keep `identifyfibers.py` and the complete `identifyfibers_engine` folder together inside `active_plugins`.
-2. In CellProfiler preferences, set **Plugins Directory** to the folder containing both items and restart CellProfiler.
-3. Look for **IdentifyFibers** under **Object Processing**. If you already use other plugins, copy both items into your existing plugins folder and restart. Keep any previous version elsewhere.
+1. Unzip the package. Keep `identifyfibers.py`, `estimatefiberwidths.py` and the complete `identifyfibers_engine` folder together inside `active_plugins`. Move older copies elsewhere.
+2. Set **Plugins Directory** to that folder in CellProfiler preferences. Restart the application.
+3. Find **IdentifyFibers** under **Object Processing**. The optional **EstimateFiberWidths** module appears under **Measurement**.
 
-## Try an example
+## Test one image
 
-Open one pipeline and add **only the image in the same row** to the **Images** module. Choose an empty output folder, inspect the overlay in **Test Mode**, then run **Analyze Images** to write the CSV files.
+Open [Run.cppipe](examples/QuickStart/2D/Run.cppipe). Add only [Field.tif](examples/QuickStart/2D/input/Field.tif) to **Images**. Choose an empty output directory. In **Test Mode**, step through IdentifyFibers. Expect **three paths**. Exit test mode and run **Analyze Images** for CSV output.
 
-| I want to try | Pipeline | Image | Expected result |
-|---|---|---|---|
-| A 2D image | [Fiber2D_demo.cppipe](demo/Fiber2D_demo.cppipe) | [2B_D9_ROI2.tif](tests/fixtures/2B_D9_ROI2.tif) | 105 objects, mean centerline length 45.502 px on Linux |
-| Two nearby fibers | [Fiber2D_contact.cppipe](demo/Fiber2D_contact.cppipe) | [Approach.tif](examples/Contact/input/Approach.tif) | 2 refitted traces |
-| A Z-stack | [Fiber3D_demo.cppipe](demo/Fiber3D_demo.cppipe) | [fiber_phantom.ome.tif](demo/fiber_phantom.ome.tif) | 3 paths measuring 19.25, 20.50 and 23.68 µm |
+| Goal | What to do |
+|---|---|
+| Get a first result | Leave **Parameter setup → Estimate per image** on. Select the channel and set minimum length. |
+| Check the sampled sites | Try [Preview.cppipe](examples/QuickStart/2D/Preview.cppipe) with the same image. Each cyan ring marks one cross section. |
+| Compare groups at the same scale | Run **IdentifyFibers** on a representative field in **Test Mode**, reselect the module and click **Fix last estimate**. Save a copy of the pipeline and check both groups. |
+| Try 3D or a separate reference | See [all eight examples](examples/QuickStart/README.md). For a volume, enter the actual voxel spacing. |
 
-Use these values to check your installation. Before analyzing your own images, measure the width of an isolated fiber. For 3D images, also check the pixel size and Z spacing. The demo calibration applies to the example stack.
+Inspect dim ends, bundles and crossings. Use `FiberSetup_Fallback` to flag fields where estimation failed. Width selection can affect which fibers enter the analysis. The optical width includes blur.
 
 [2D threshold](docs/manual.en.md#2-choose-the-scale-and-threshold-in-2d) · [3D calibration](docs/manual.en.md#3-calibrate-a-z-stack) · [Troubleshooting](docs/manual.en.md#5-troubleshoot-what-you-see) · [CSV columns](docs/manual.en.md#6-choose-the-measurement-that-answers-your-question) · [How to cite the hysteresis modes](docs/manual.en.md#how-to-cite-the-hysteresis-modes)
 
@@ -55,16 +56,20 @@ Check the original signal in consecutive slices. The centerline can pass through
 
 **Watch out for `Fiber_Length`.** It measures the major axis of the 2D region. For a curved fiber, this can differ considerably from the path length. If a bundle appears as one bright band, the image may not reveal how many fibers it contains.
 
-## Reference release
+![Collagen image in CellProfiler showing colored fiber regions, centerlines and the measurement table](docs/assets/representative.png)
 
-The software version and settings revision are independent. Version 1.0.1 uses revision 18. Move previous copies out of the plugins folder and save an upgraded pipeline under a new name. Use different object and output image names for each instance. Renaming or reordering modules can change the exported summary column names.
+*How to read the figure.* Pick one fiber in the original image and follow its colored line in **Centerlines**. For length, check that the line reaches both ends. For intensity, look at **Fiber regions**. Has the region picked up part of a neighboring fiber? The screenshot shows 79 objects. The examples below use different images.
 
-The analysis code is preserved from 1.0.1rc12. Linux runs are documented. Native macOS and Windows checks for this release are pending. [VALIDATION.md](VALIDATION.md) · [Study in Portuguese](RELATORIO.md) · [CHANGELOG.md](CHANGELOG.md)
+## Upgrading from 1.0.1
+
+This is a test candidate. Settings revision 19 opens older pipelines in **Fixed widths** and preserves their existing settings. To opt in, select **Estimate per image** on a grayscale input. Save as a new file. Linux command-line runs were verified. Native macOS and Windows testing remains open.
+
+[VALIDATION.md](VALIDATION.md) · [RELATORIO.md](RELATORIO.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Software citation
 
 Cite the exact plugin version, the CellProfiler version and the selected tracing method. The Sato modes use tracing inspired by FIRE. The alternative Oriented tracks detector works in 2D. Include the voxel calibration for volumes.
 
-IdentifyFibers contributors. *IdentifyFibers* (1.0.1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
+IdentifyFibers contributors. *IdentifyFibers* (2.0.0rc1). [CITATION.cff](CITATION.cff) · [FIRE](https://doi.org/10.1111/j.1365-2818.2008.02141.x) · [Sato](https://doi.org/10.1016/S1361-8415%2898%2980009-1)
 
 [LICENSE](LICENSE) · [NOTICE](NOTICE.txt) · [LICENSE_FIRE](LICENSE_FIRE.txt)
