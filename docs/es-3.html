@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3. Calibre una pila Z · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace fibras individuales en imágenes de microscopía y pilas Z calibradas. Compruebe el recorrido en la señal original antes de medir longitud, anchura o alineamiento.">
+<link rel="stylesheet" href="guide.css"><script src="search-es.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.es.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Buscar en el manual" id="lookup" placeholder="Buscar en el manual" type="search" aria-controls="hits"><div id="hits" data-empty="Sin resultados. Pruebe con el nombre de un parámetro." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-3.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-3.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-3.html" aria-current="page">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Capítulos</summary><a href="index.es.html">Inicio</a><a href="es-1.html">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html" aria-current="page">3. Calibre una pila Z</a><a href="es-4.html">4. Use una región o una máscara</a><a href="es-5.html">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a></details>
+<aside><small>Manual de uso</small><a href="index.es.html">Inicio</a><a href="es-1.html">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html" aria-current="page">3. Calibre una pila Z</a><a href="es-4.html">4. Use una región o una máscara</a><a href="es-5.html">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Descargar plugin ↓</a></aside>
+<article><small>Manual de uso / 03 · 08</small><h1 id="3-calibre-una-pila-z">3. Calibre una pila Z</h1><form class="box" id="spacing"><h3>Compruebe la calibración</h3><p>Introduzca las distancias entre muestras vecinas en µm. La calculadora utiliza Y = 1 como referencia. En IdentifyFibers introduzca el tamaño real del píxel Y en µm. Para Z utilice la distancia entre planos consecutivos.</p>
+<div><label>X (µm)<input name="X" inputmode="decimal" value="0.25" autocomplete="off" required></label><label>Y (µm)<input name="Y" inputmode="decimal" value="0.25" autocomplete="off" required></label><label>Z (µm)<input name="Z" inputmode="decimal" value="0.80" autocomplete="off" required></label></div><p class="dim">Espaciado relativo</p><output aria-live="polite" data-error="Introduzca tres valores positivos."></output></form>
+<p>El ejemplo 3D utiliza un píxel Y de 0,25 µm y un paso en Z de 0,80 µm. Sustituya ambos con los valores de su adquisición.</p>
+<p>Abra <a href="files/demo/Fiber3D_demo.cppipe" download>demo/Fiber3D_demo.cppipe</a> y cargue solo <a href="files/demo/fiber_phantom.ome.tif" download>demo/fiber_phantom.ome.tif</a>. El volumen sintético contiene tres fibras. En la proyección XY, dos de ellas parecen cruzarse. En la vista XZ se aprecia que pasan a distintas profundidades.</p>
+<p><img src="files/demo/phantom_views.png" alt="Proyección XY, trayectorias en XY y vista XZ del volumen sintético" /></p>
+<h2 id="convierta-la-calibración-una-sola-vez">Convierta la calibración una sola vez</h2>
+<p>Consulte los metadatos de la adquisición. Use la distancia entre planos consecutivos. En este ejemplo, cada píxel mide 0,25 µm en X e Y. La separación entre planos es de 0,80 µm. Divida cada dimensión por el tamaño del píxel en Y. Para Z, la razón es <strong>0,80 ÷ 0,25 = 3,2</strong>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dónde</th>
+<th>Qué introducir o comprobar en este ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NamesAndTypes</strong></td>
+<td><strong>Process as 3D? → Yes</strong>. En <strong>Relative pixel spacing</strong>, use X = 1, Y = 1 y Z = 3.2.</td>
+</tr>
+<tr>
+<td><strong>IdentifyFibers</strong></td>
+<td><strong>Image dimensionality → 3D volume</strong>. En <strong>Y pixel size (µm)</strong>, escriba <code>0.25</code>. El valor inicial de cero indica que falta la calibración.</td>
+</tr>
+<tr>
+<td><code>Image.csv</code></td>
+<td>Compruebe <code>Fiber3D_VoxelSizeX_um</code>, <code>Fiber3D_VoxelSizeY_um</code> y <code>Fiber3D_VoxelSizeZ_um</code>. Deben ser 0,25, 0,25 y 0,80 µm, respectivamente.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use un solo canal y un único instante por volumen. Si X e Y son diferentes, calcule X/Y en lugar de asumir que vale 1. Un error en el espaciado puede cambiar tanto la trayectoria elegida como la longitud calculada.</p>
+<h2 id="qué-resultados-esperar">Qué resultados esperar</h2>
+<p>En el ejemplo con <strong>Sato + Otsu</strong>, las longitudes son de aproximadamente <strong>19,25, 20,50 y 23,68 µm</strong>. El pipeline usa anchuras de 0,6 a 1,5 µm y una longitud mínima de 4 µm. Un módulo nuevo empieza con anchuras de 0,5 a 2 µm y una longitud mínima de 3 µm. En su muestra, ajuste estos valores a la estructura más pequeña que desee medir.</p>
+<p>En <strong>3D segmentation source</strong>, pruebe <a href="files/demo/Fiber3D_hysteresis.cppipe" download>Sato + hysteresis</a> cuando desaparezca un tramo visible y <a href="files/demo/Fiber3D_ridge.cppipe" download>Sato + ridge hysteresis</a> cuando dos fibras se acerquen o una curva pierda intensidad. Revise los planos anteriores y posteriores a la interrupción. La tabla resume toda la pila. Los ejemplos 3D exportan las medidas. Añada <strong>SaveImages</strong> si quiere guardar el trazado. <a href="es-8.html#cómo-citar-los-modos-de-histéresis">Cómo citar los modos de histéresis</a>.</p>
+<p>Para trabajar con dos volúmenes reales de colágeno tipo I, use <a href="files/demo/Fiber3D_gel_Rossen.cppipe" download>demo/Fiber3D_gel_Rossen.cppipe</a> y los <a href="files/demo/gel_sources.json" download>dos archivos TIFF externos</a>. La calibración es específica de estos archivos.</p>
+<h2 id="continúa-la-curva-cuando-disminuye-la-señal">¿Continúa la curva cuando disminuye la señal?</h2>
+<p>Elija una fibra curva con ambos extremos visibles y una interrupción que parezca real. Abra <a href="files/demo/Fiber3D_ridge.cppipe" download>Sato + ridge hysteresis</a> y <a href="files/demo/Fiber3D_continuity.cppipe" download>Sato + continuity</a> con el mismo volumen. Sustituya la calibración del ejemplo por la de la adquisición. Cambie solo <strong>3D segmentation source</strong>. Avance y retroceda en Z. Un trayecto plausible sigue el arco entre los extremos sin desviarse hacia una fibra vecina más brillante.</p>
+<p>Siga una rama en planos consecutivos. En <strong>Sato + continuity</strong>, dos fragmentos de una misma región pueden formar una sola trayectoria antes de aplicar el filtro de longitud. Cada extremo debe apuntar al otro y tener una única pareja compatible. La conexión requiere contraste local en vóxeles ya segmentados. La búsqueda alcanza como máximo la anchura máxima prevista, en unidades físicas. Al aumentar la anchura se amplía la búsqueda, por lo que conviene medir primero fibras aisladas. Una fibra vecina brillante o una unión pueden favorecer una conexión errónea. Compare la misma región con Ridge y examine ambos lados del encuentro.</p>
+<p>En <strong>Centerlines</strong>, el blanco indica un vóxel visitado por al menos dos trayectos aceptados. <strong>Shared center sites</strong> cuenta cada uno de estos vóxeles una sola vez aunque coincidan tres trayectos. Si un único trayecto vuelve a la misma posición, el recuento no aumenta. Un punto blanco aislado puede indicar un cruce. Examine las secuencias de puntos blancos en los cortes adyacentes. Si dos fibras se han fusionado en un solo trayecto, puede que no haya puntos blancos.</p>
+<p><strong>Fiber objects</strong> sigue asignando cada vóxel a una sola región. El esqueleto guardado es binario. El indicador de la vista 3D no crea objetos, elimina vóxeles ni modifica las medidas exportadas. Para obtener las coordenadas y los identificadores en una imagen aislada, use la <a href="read-tools-COMPARE.html#español">herramienta de comparación</a>.</p>
+
+<nav class="pager"><a href="es-2.html"><small>← Anterior</small>2. Elija la escala y el umbral en 2D</a><a href="es-4.html"><small>Siguiente →</small>4. Use una región o una máscara</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.es.html">Inicio</a><a href="read-VALIDATION.html#español">Pruebas de la versión</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Créditos</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

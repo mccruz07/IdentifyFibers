@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2. Escolha a escala e o limiar em 2D · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace fibras individuais em imagens de microscopia e pilhas Z calibradas. Confira o percurso no sinal original antes de medir comprimento, largura ou alinhamento.">
+<link rel="stylesheet" href="guide.css"><script src="search-pt-BR.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.pt-BR.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Buscar no manual" id="lookup" placeholder="Buscar no manual" type="search" aria-controls="hits"><div id="hits" data-empty="Nenhum resultado. Tente o nome de um parâmetro." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-2.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-2.html" aria-current="page">PT</a><a hreflang="es" lang="es" title="Español" href="es-2.html">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Capítulos</summary><a href="index.pt-BR.html">Início</a><a href="pt-BR-1.html">1. Faça o primeiro teste</a><a href="pt-BR-2.html" aria-current="page">2. Escolha a escala e o limiar em 2D</a><a href="pt-BR-3.html">3. Calibre uma pilha Z</a><a href="pt-BR-4.html">4. Use uma região ou uma máscara</a><a href="pt-BR-5.html">5. Corrija o problema que você vê</a><a href="pt-BR-6.html">6. Escolha a medida para sua pergunta</a><a href="pt-BR-7.html">7. Interprete a orientação e o alinhamento</a><a href="pt-BR-8.html">8. Entenda o processamento e registre a análise</a></details>
+<aside><small>Manual de uso</small><a href="index.pt-BR.html">Início</a><a href="pt-BR-1.html">1. Faça o primeiro teste</a><a href="pt-BR-2.html" aria-current="page">2. Escolha a escala e o limiar em 2D</a><a href="pt-BR-3.html">3. Calibre uma pilha Z</a><a href="pt-BR-4.html">4. Use uma região ou uma máscara</a><a href="pt-BR-5.html">5. Corrija o problema que você vê</a><a href="pt-BR-6.html">6. Escolha a medida para sua pergunta</a><a href="pt-BR-7.html">7. Interprete a orientação e o alinhamento</a><a href="pt-BR-8.html">8. Entenda o processamento e registre a análise</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Baixar plugin ↓</a></aside>
+<article><small>Manual de uso / 02 · 08</small><h1 id="2-escolha-a-escala-e-o-limiar-em-2d">2. Escolha a escala e o limiar em 2D</h1>
+<p>Na imagem original, meça a largura perpendicularmente ao eixo de várias fibras isoladas. Se as fibras de interesse têm de 2 a 5 px de espessura, experimente esse intervalo. Medir a largura do feixe inteiro pode dificultar a separação das fibras que o compõem.</p>
+<p><img src="assets/geometry.pt-BR.svg" alt="A largura é medida de um lado ao outro. A trajetória segue a curva. Um cruzamento curto difere de um trecho compartilhado" /></p>
+<h2 id="comece-com-quatro-ajustes">Comece com quatro ajustes</h2>
+<p>Os valores abaixo são os padrões de um módulo novo. Os parâmetros de largura orientam o realce. Uma fibra pode ter largura medida fora desse intervalo.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Controle</th>
+<th style="text-align:right">Padrão</th>
+<th>O que muda quando você ajusta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Minimum expected fiber width</strong></td>
+<td style="text-align:right">1 px</td>
+<td>Aumentar reduz a influência das estruturas finas. Diminuir pode recuperá-las, junto com ruído. Abaixo de 1 px, a escala mais fina do filtro permanece igual.</td>
+</tr>
+<tr>
+<td><strong>Maximum expected fiber width</strong></td>
+<td style="text-align:right">8 px</td>
+<td>Aumentar favorece estruturas largas e pode fundir vizinhas. Diminuir ajuda a preservar a separação, mas pode perder fibras grossas.</td>
+</tr>
+<tr>
+<td><strong>Threshold correction factor</strong></td>
+<td style="text-align:right">1</td>
+<td>Diminuir inclui trechos fracos e mais fundo. Aumentar exclui fundo e pode encurtar as pontas. Examine os dois efeitos.</td>
+</tr>
+<tr>
+<td><strong>Minimum fiber length</strong></td>
+<td style="text-align:right">15 px</td>
+<td>Aumentar elimina trajetórias curtas, inclusive ramos reais. Diminuir retém fragmentos. No modo Coherence hysteresis, também muda a estimativa do fundo.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="quando-trocar-o-método">Quando trocar o método</h2>
+<p>Em <strong>Threshold method</strong>, comece com <strong>Ridge hysteresis</strong>. Compare com <strong>Otsu</strong> ou <strong>Li</strong> quando o fundo for uniforme. Se ainda vê a fibra atravessar um trecho fraco, teste <strong>Directional hysteresis</strong>. Os três modos de histerese em 2D usam um limiar superior e outro inferior. O fator de correção altera ambos. <a href="pt-BR-8.html#como-citar-os-modos-de-histerese">Como citar os modos de histerese</a>.</p>
+<p><a href="read-examples-Tracks-README.html">Oriented tracks · 1.0.1</a></p>
+<p><strong>O que fazer quando um traçado troca de fibra no cruzamento?</strong> Abra <strong>IRM_Oriented.cppipe</strong> e adicione apenas o TIFF já invertido de <strong>examples/IRM/input</strong>. Em outro diretório, rode <strong>IRM_Coherence.cppipe</strong> sobre o mesmo campo. Na referência em Linux, os dois modos produziram 80 e 71 objetos, respectivamente, para 65 máscaras. Essas contagens servem para verificar a instalação. Siga as duas pontas de um microtúbulo para avaliar sua identidade.</p>
+<p>Em <strong>Threshold method</strong>, escolha <strong>Oriented tracks</strong>. Meça a largura perpendicularmente a uma fibra isolada. Aumentar as larguras favorece estruturas espessas e pode fundir vizinhas. Em <strong>Minimum fiber length</strong>, um valor alto também alonga o filtro e pode eliminar curvas. Reduza o valor para procurar fibras curtas e confira se surgiram fragmentos. Use <strong>Maximum crossing deflection</strong> para limitar mudanças de direção. Aumente com cuidado se os eixos pararem em curvas. Ajuste um valor por vez e confirme em outras imagens.</p>
+<p>Em <strong>Show advanced settings</strong>, ative <strong>Create a 2D tracing review image?</strong>. O branco indica posições compartilhadas por eixos. A área de cada pixel continua atribuída a um objeto. <strong>Fiber_SharedCenterPixels</strong> conta as posições distintas que cada eixo aceito compartilha com outros. <strong>FiberEvidence_CrowdedGroups</strong> conta grupos com mais de 16 pontas em competição para os quais o programa evitou uma união. Zero não garante identidades corretas.</p>
+<p><strong>O fundo granular está cheio de trajetórias curtas?</strong> Experimente <strong>Coherence hysteresis</strong> quando houver filamentos claros e isolados. Antes e depois da mudança, siga uma fibra curta e duas fibras vizinhas. O método funcionou bem nas <a href="read-examples-IRM-README.html">imagens invertidas de microtúbulos</a>. Em redes de colágeno e actina, deixou de reconhecer muitos trechos anotados. Uma queda na contagem pode decorrer tanto da retirada do fundo quanto da perda de fibras.</p>
+<p>Nesse modo, <strong>Minimum fiber length</strong> também determina a escala da estimativa do fundo e o intervalo usado para estimar a direção. Ao alterá-lo, o contorno de uma fibra mantida pode mudar. As medidas de intensidade usam a imagem de entrada. Se você inverter a imagem, medirá o sinal invertido.</p>
+<p><strong>Manual</strong> usa um corte no realce normalizado de 0 a 1, inicialmente 0,15. <strong>Percentile</strong> usa a posição na distribuição do realce, inicialmente o percentil 75. Valores maiores tornam a seleção mais restritiva. O percentil 75 não significa que 75% das fibras serão mantidas.</p>
+<h2 id="um-exercício-com-a-mesma-imagem">Um exercício com a mesma imagem</h2>
+<p>Use a imagem do primeiro teste. Compare <a href="files/demo/Fiber2D_demo.cppipe" download>demo/Fiber2D_demo.cppipe</a>, <a href="files/demo/Fiber2D_hysteresis.cppipe" download>demo/Fiber2D_hysteresis.cppipe</a> e <a href="files/demo/Fiber2D_ridge.cppipe" download>demo/Fiber2D_ridge.cppipe</a> em pastas de saída separadas.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th style="text-align:right">Objetos</th>
+<th style="text-align:right">Comprimento médio</th>
+<th style="text-align:right">Cobertura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Otsu</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">45,502 px</td>
+<td style="text-align:right">77,6%</td>
+</tr>
+<tr>
+<td>Directional hysteresis</td>
+<td style="text-align:right">221</td>
+<td style="text-align:right">48,094 px</td>
+<td style="text-align:right">81,2%</td>
+</tr>
+<tr>
+<td>Ridge hysteresis</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">36,112 px</td>
+<td style="text-align:right">65,7%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Siga a faixa que desce da esquerda para a direita.</strong> Onde o traçado de Otsu se interrompe, há sinal na imagem original? Amplie a figura e compare o caminho que cada método seguiu.</p>
+<p><img src="assets/compare.png" alt="Compare o traçado da fibra diagonal nos três métodos de limiarização" /></p>
+<p><em>Os quatro painéis mostram o mesmo recorte. As cores distinguem trajetórias dentro de cada painel e podem mudar de um método para outro. A tabela resume o campo inteiro.</em></p>
+<p>Qual método você escolheria? Volte às três regiões marcadas. Com 225 objetos, você pode ter recuperado fibras que antes passavam despercebidas ou dividido fibras longas. Para decidir, siga cada linha entre as extremidades e observe se surgiram conexões através do fundo.</p>
+<p><strong>Cobertura geométrica</strong> é a porcentagem dos pixels do esqueleto da máscara que ficam a até 2 px de uma trajetória aceita. A máscara muda com o método, portanto a referência também muda. Duas trajetórias que trocam de identidade em um cruzamento podem ter cobertura alta. Veja <code>FiberUncoveredSkeleton</code> para localizar trechos a revisar. Os 2 px são uma tolerância de diagnóstico. Não definem uma distância mínima entre fibras.</p>
+<h2 id="como-conferir-um-contato-em-2d">Como conferir um contato em 2D</h2>
+<p>Se dois feixes de colágeno se tocam, a máscara pode parecer correta mesmo que o traçado de um termine no outro. Escolha duas extremidades antes do contato e siga cada uma até o lado oposto. Compare a imagem original, as linhas centrais e as regiões. Em uma projeção, fibras em profundidades diferentes podem parecer unidas.</p>
+<p>Execute <strong>Ridge hysteresis</strong> e guarde o resultado. Em uma cópia do pipeline, selecione <strong>Threshold method → Ridge + contact check</strong>, mantendo os outros parâmetros. O plugin avalia se há quatro braços e dois perfis de intensidade distinguíveis ao longo do contato. Se houver evidência suficiente, refaz os trajetos dentro da máscara. Confira as extremidades novamente. Os números dos objetos podem mudar entre as análises.</p>
+<ul>
+<li><strong>Fiber_ContactRefined</strong> vale 1 para um trajeto refeito. O valor 0 também ocorre quando faltou informação para resolver o contato.</li>
+<li><strong>Fiber_SharedCenterlineFraction</strong> divide a quantidade de pixels distintos da linha central visitados também por outra fibra pelo total de pixels distintos da própria linha. A análise é local ao objeto parental. Um cruzamento real pode dar um valor positivo. Trajetos paralelos podem trocar de identidade sem compartilhar pixels.</li>
+</ul>
+<p>As opções <strong>Ridge + contact check</strong> e <strong>Ridge + transverse support</strong> exportam as duas colunas. Use-as para orientar a revisão visual. Excluir todas as fibras marcadas pode eliminar cruzamentos verdadeiros. Para comparar grupos, registre o método e mantenha os mesmos critérios de análise.</p>
+<p>Abra o <a href="read-examples-Contact-README.html">exemplo de contato</a> e compare o caso em que as fibras ainda são distinguíveis com aquele em que os sinais coincidem.</p>
+<h2 id="quando-o-perfil-transversal-pode-separar-duas-fibras">Quando o perfil transversal pode separar duas fibras</h2>
+<p>Imagine duas fibras de colágeno que seguem lado a lado. Percorra a imagem original com o olhar no sentido perpendicular ao feixe. Há dois máximos com uma queda de sinal entre eles? Se essa queda reaparecer em cortes próximos, use uma cópia do pipeline para testar <a href="files/demo/Fiber2D_transverse.cppipe" download>Ridge + transverse support</a> em <strong>Threshold method</strong>. Mantenha a largura, o fator de correção e o comprimento mínimo constantes. Observe se as duas linhas chegam às pontas esperadas e se cada linha continua dentro do próprio objeto.</p>
+<p>Compare também uma fibra fina e pouco brilhante. O mesmo critério que reconhece o vale pode afinar a máscara e fazer desaparecer a fibra mais fraca. Em campos de actina, a recuperação dos dois rótulos caiu. Se sua pergunta é quanto tecido está ocupado por fibras, meça a concordância de área em regiões anotadas antes de escolher o modo.</p>
+<p>Na imagem 2D que acompanha o plugin, <strong>Ridge hysteresis</strong> encontra 225 objetos e a opção transversal encontra 224. A proximidade dessas contagens não garante que as regiões sejam iguais. <a href="read-tools-COMPARE.html#português">Compare as regiões e suas linhas centrais</a>.</p>
+
+<nav class="pager"><a href="pt-BR-1.html"><small>← Anterior</small>1. Faça o primeiro teste</a><a href="pt-BR-3.html"><small>Próximo →</small>3. Calibre uma pilha Z</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.pt-BR.html">Início</a><a href="read-VALIDATION.html#português">Verificação da versão</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Créditos</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

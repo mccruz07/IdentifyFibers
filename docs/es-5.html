@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5. Corrija el problema que observa · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace fibras individuales en imágenes de microscopía y pilas Z calibradas. Compruebe el recorrido en la señal original antes de medir longitud, anchura o alineamiento.">
+<link rel="stylesheet" href="guide.css"><script src="search-es.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.es.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Buscar en el manual" id="lookup" placeholder="Buscar en el manual" type="search" aria-controls="hits"><div id="hits" data-empty="Sin resultados. Pruebe con el nombre de un parámetro." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-5.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-5.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-5.html" aria-current="page">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Capítulos</summary><a href="index.es.html">Inicio</a><a href="es-1.html">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html">3. Calibre una pila Z</a><a href="es-4.html">4. Use una región o una máscara</a><a href="es-5.html" aria-current="page">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a></details>
+<aside><small>Manual de uso</small><a href="index.es.html">Inicio</a><a href="es-1.html">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html">3. Calibre una pila Z</a><a href="es-4.html">4. Use una región o una máscara</a><a href="es-5.html" aria-current="page">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Descargar plugin ↓</a></aside>
+<article><small>Manual de uso / 05 · 08</small><h1 id="5-corrija-el-problema-que-observa">5. Corrija el problema que observa</h1>
+<p>Compare los mismos puntos antes y después de cada cambio. En <strong>Show advanced settings?</strong>, elija <strong>Yes</strong> para ver los controles adicionales. Al ocultarlos, se conservan los valores configurados.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qué observa</th>
+<th>Primera prueba</th>
+<th>Qué comprobar después</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Una fibra termina a mitad de un tramo visible</td>
+<td>Compare el realce con la imagen original. Pruebe la histéresis antes de reducir la longitud mínima.</td>
+<td>¿La trayectoria recuperada sigue la señal? ¿Alguna conexión atraviesa una región sin señal?</td>
+</tr>
+<tr>
+<td>Dos fibras paralelas forman una franja ancha</td>
+<td>Examine perfiles de intensidad perpendiculares a las fibras en varios puntos. En 2D, pruebe <strong>Closing radius</strong> con un valor de 0.</td>
+<td>Si persisten dos picos, compare con el modo Ridge. Si solo hay un pico, registre la separación como incierta.</td>
+</tr>
+<tr>
+<td>Dos colores recorren la misma fibra</td>
+<td>Siga cada color hasta ambos extremos y, en 3D, examine los planos vecinos.</td>
+<td>Un contacto breve puede ser un cruce. Un tramo largo compartido puede indicar que la fibra se trazó dos veces.</td>
+</tr>
+<tr>
+<td>La línea es correcta, pero la región invade la fibra vecina</td>
+<td>En 2D, ajuste <strong>Direction guidance for object boundaries</strong>.</td>
+<td>El límite debe seguir la señal. Este ajuste conserva la trayectoria y la anchura estimada en la máscara.</td>
+</tr>
+<tr>
+<td>Hay muchos puntos o tramos cortos</td>
+<td>Para manchas aisladas en 2D, aumente el área mínima. Para trayectorias cortas, aumente la longitud mínima.</td>
+<td>Compruebe si las ramas cortas que le interesan siguen presentes.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>¿Cómo reducir el tiempo en 2D?</strong> Si solo necesita la longitud y la anchura de cada fibra, desactive <strong>Calculate image-based FFT orientation?</strong> y retire los pasos de <strong>SaveImages</strong> que requieran las salidas de la FFT. Mantenga la opción activa para medir la orientación global. Las medidas se calculan de inmediato. Por lo general, los gráficos se dibujan al primer uso. Cuando la copia de la imagen y el espectro juntos superan los 64 MiB, el informe se dibuja de inmediato para liberar esos datos. Mida el tiempo de todo el flujo, incluida la escritura de archivos. Reducir la resolución puede hacer que dos fibras próximas sean indistinguibles. <a href="read-VALIDATION.html#español">Tiempos y pruebas</a></p>
+<h2 id="controles-avanzados">Controles avanzados</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Control y valor inicial</th>
+<th>Cómo decidir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Maximum crossing deflection</strong> · 35° en 2D y 3D</td>
+<td>Reduzca el ángulo si la línea salta de una fibra a otra en un cruce. Auméntelo si abandona una curva visible. Revise otro cruce después del ajuste.</td>
+</tr>
+<tr>
+<td><strong>Number of enhancement scales</strong> · 4</td>
+<td>Más escalas permiten evaluar mejor las anchuras intermedias y aumentan el tiempo de procesamiento. Con 1, solo la anchura mínima define la escala.</td>
+</tr>
+<tr>
+<td><strong>Closing radius</strong> · 1 px</td>
+<td>Aumentar el radio rellena huecos pequeños y puede unir fibras vecinas. Reducirlo mantiene las separaciones.</td>
+</tr>
+<tr>
+<td><strong>Minimum segmented area</strong> · 10 px²</td>
+<td>Elimina componentes pequeños antes del trazado. En esta etapa, una rama corta conectada a una red grande forma parte de la red.</td>
+</tr>
+<tr>
+<td><strong>Minimum points for branch direction</strong> · 5</td>
+<td>Más puntos suavizan las irregularidades. Con menos puntos, la línea sigue mejor las curvas cerradas, pero también es más sensible al ruido. La anchura local influye en el tamaño de la ventana.</td>
+</tr>
+<tr>
+<td><strong>Direction guidance for object boundaries</strong> · 1</td>
+<td>Aumentar el valor favorece la expansión perpendicular a la trayectoria. Reducirlo da más peso a la distancia y la intensidad. Con cero, la dirección deja de influir.</td>
+</tr>
+<tr>
+<td><strong>Lower threshold bound</strong> y <strong>Upper threshold bound</strong> · 0 y 1</td>
+<td>Elevar el límite inferior evita umbrales automáticos muy bajos. Reducir el superior limita los muy altos. Solo hay cambios si el valor calculado cae fuera del intervalo.</td>
+</tr>
+<tr>
+<td><strong>Neighbor search radius</strong> · 30 px</td>
+<td>Aumentar el radio incluye más centroides y reduce el número de fibras aisladas. El radio solo afecta a las medidas de vecindad.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Salvo el ángulo de desviación, los controles de esta tabla corresponden al análisis 2D.</p>
+<h2 id="el-recuento-puede-mantenerse-aunque-cambie-la-longitud">El recuento puede mantenerse aunque cambie la longitud</h2>
+<p>Abra <strong>Paralelas</strong> en el <a href="files/examples/Checks/Inspect.html">comparador local</a>. Ambos paneles muestran dos objetos, pero una de las líneas termina antes. ¿Qué ocurriría al comparar la longitud media si este error afectara solo a las muestras tratadas?</p>
+<p>Active <strong>Show advanced settings?</strong>. Utilice una copia del pipeline, mantenga el mismo campo y cambie una opción por vez. Si analiza <strong>Within objects</strong>, examine los límites del objeto padre. Una fibra que los atraviesa puede medirse por fragmentos. <a href="read-examples-Checks-README.html">Repita los ejemplos</a>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Lo que observa</th>
+<th>Opción que puede probar</th>
+<th>Qué comprobar en la imagen original</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Una trayectoria gira hacia el otro brazo de una X</td>
+<td><strong>Reassess four-arm junctions?</strong></td>
+<td>Siga cada brazo antes y después del contacto. Una Y puede ser una ramificación real. Revise los trazados con <code>Fiber_JunctionRefined</code> igual a 1.</td>
+</tr>
+<tr>
+<td>Una de las paralelas termina antes</td>
+<td><strong>Separate parallel ridges with a valley?</strong></td>
+<td>Busque dos máximos separados por una banda oscura en varias secciones transversales. Una estructura hueca también puede producir este perfil. Revise <code>Fiber_ValleyRefined</code> igual a 1.</td>
+</tr>
+<tr>
+<td>Hay señal débil entre extremos alineados</td>
+<td><strong>Link tips across weak signal?</strong></td>
+<td>Compruebe una interrupción real en el mismo campo. El desenfoque puede hacer que dos extremos parezcan continuos. Ordene por <code>Fiber_InferredLength</code>.</td>
+</tr>
+<tr>
+<td>El contraste disminuye progresivamente en Z</td>
+<td><strong>Compensate for contrast loss with depth?</strong></td>
+<td>Compare planos superficiales y profundos con un control de marcaje uniforme si está disponible. La cantidad de fluoróforo también puede variar por razones biológicas.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>¿Dónde aparecen los controles?</strong> En 2D, las opciones de extremos y cruces requieren una imagen en escala de grises. La separación de paralelas requiere <strong>Ridge hysteresis</strong> o <strong>Ridge + contact check</strong>. En 3D, seleccione <strong>Sato + ridge hysteresis</strong> o <strong>Sato + continuity</strong>. Una opción activa sigue visible al ocultar los ajustes avanzados. Revise las opciones guardadas si cambia de método y luego vuelve al anterior.</p>
+<p><strong>¿Qué longitud se mide?</strong> En 2D, <code>Fiber_CenterlineLength</code> sigue todo el trazado. Si hay una unión, <code>Fiber_ObservedLength</code> suma los arcos observados y <code>Fiber_InferredLength</code> mide el conector en píxeles. Solo la longitud observada cuenta para el mínimo. Una unión puede dar el mismo identificador a dos regiones desconectadas sin añadir píxeles de señal entre ellas. Si el análisis requiere objetos conexos, mantenga esta opción desactivada. Para medir la longitud directamente respaldada por la señal, use la columna observada e informe por separado la fracción inferida.</p>
+<p><strong>Anchura e intensidad.</strong> Con la prueba de paralelas, <code>Fiber_AssignedWidthMean</code> estima la anchura dentro de la región exclusiva de cada objeto. Es el doble de la distancia media al exterior de la región en los píxeles del eje que pertenecen al objeto. La anchura de la máscara completa puede incluir a la fibra vecina. La intensidad se mide en los píxeles o vóxeles originales. Al cambiar el contorno puede cambiar la intensidad integrada.</p>
+<p><strong>¿Cómo comprobar la compensación en Z?</strong> La detección reduce la contribución de las regiones más brillantes hacia el extremo más tenue respaldado por los datos. También descuenta la deriva del fondo si es consistente y supera la variación del ruido. <code>Fiber3D_DepthLogSlopePerUm</code> es la pendiente del logaritmo del contraste por µm. Un valor negativo indica pérdida de señal al aumentar Z. Cero indica que el algoritmo se abstuvo. <code>Fiber3D_DepthBackgroundRange</code> indica la amplitud del desplazamiento aplicado al fondo en las unidades de intensidad de la imagen. Cada región comparte una estimación que se repite en las filas de sus objetos. Evite tratar esas filas como réplicas independientes.</p>
+<p>Los indicadores registran decisiones del algoritmo. Revise ambos extremos y el trayecto intermedio para evaluar la identidad. Guarde el pipeline e indique las opciones activas aunque el recuento parezca correcto.</p>
+
+<nav class="pager"><a href="es-4.html"><small>← Anterior</small>4. Use una región o una máscara</a><a href="es-6.html"><small>Siguiente →</small>6. Elija la medida que responde a su pregunta</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.es.html">Inicio</a><a href="read-VALIDATION.html#español">Pruebas de la versión</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Créditos</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

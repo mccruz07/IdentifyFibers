@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1. Run your first example · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-1.html" aria-current="page">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-1.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-1.html">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Chapters</summary><a href="index.html">Overview</a><a href="en-1.html" aria-current="page">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></details>
+<aside><small>User guide</small><a href="index.html">Overview</a><a href="en-1.html" aria-current="page">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Download plugin ↓</a></aside>
+<article><small>User guide / 01 · 08</small><h1 id="1-run-your-first-example">1. Run your first example</h1>
+<ol>
+<li>Extract the package. In CellProfiler preferences, select <code>active_plugins</code> as your plugins folder. Keep <code>identifyfibers.py</code> and the <code>identifyfibers_engine</code> folder together. Restart CellProfiler.</li>
+<li>Open <a href="files/demo/Fiber2D_demo.cppipe" download>demo/Fiber2D_demo.cppipe</a>. In <strong>Images</strong>, add only <a href="files/tests/fixtures/2B_D9_ROI2.tif" download>tests/fixtures/2B_D9_ROI2.tif</a>. Choose an empty output folder.</li>
+<li>Enter <strong>Test Mode</strong>. Turn on the display for <strong>IdentifyFibers</strong> and click <strong>Step</strong> until you see the result. Inspect the three places you chose.</li>
+<li>Exit test mode and run <strong>Analyze Images</strong>. Open <code>Image.csv</code> for the summary and <code>Fibers.csv</code> to examine individual paths. Expect <strong>105 objects</strong> with a mean path length of <strong>45.502 px</strong> in this example.</li>
+</ol>
+<p><strong>Which reference should I use?</strong> The examples below use Linux. On one Mac, the RC9 Otsu run also detected 105 objects, but the reported mean centerline length was 45.547 px and the mean major axis was 46.688 px. Treat the counts as an installation check. For repeated measurements in a study, compare the object tables and inspect the centerlines before combining platforms.</p>
+<p><strong>Check a new installation.</strong> Use the same TIFF with <a href="files/demo/Fiber2D_ridge.cppipe" download>Fiber2D_ridge</a>. The reference run gives <strong>225 objects</strong>. The previous example uses Otsu, so its count differs. Then load only <a href="files/demo/fiber_phantom.ome.tif" download>the synthetic stack</a> with <a href="files/demo/Fiber3D_continuity.cppipe" download>Fiber3D_continuity</a>. Expect <strong>three paths</strong>. These numbers check the installation. Do not tune your own images to match them.</p>
+<p>To build your own pipeline, define the channel in <strong>NamesAndTypes</strong>, then add <strong>Object Processing → IdentifyFibers</strong>. Select a grayscale channel with bright fibers on a dark background. Add <strong>ExportToSpreadsheet</strong> to write tables and <strong>SaveImages</strong> for any images you want to keep.</p>
+<h2 id="look-at-the-image-before-you-check-the-count">Look at the image before you check the count</h2>
+<p><img src="assets/representative.png" alt="CellProfiler display showing the original image, enhanced image, fiber regions, centerlines and measurements" /></p>
+<p><em>An example from a different field.</em> This screenshot shows 79 objects with expected widths set to 1–4 px.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Input fiber image</strong></td>
+<td>Where does the fiber start and end? Can you see a dark gap between neighboring fibers?</td>
+</tr>
+<tr>
+<td><strong>Sato enhancement</strong></td>
+<td>Can you still see the dim stretch? Did two nearby fibers become one band?</td>
+</tr>
+<tr>
+<td><strong>Centerlines</strong></td>
+<td>Does the colored line reach the right endpoint after the crossing?</td>
+</tr>
+<tr>
+<td><strong>Fiber regions</strong></td>
+<td>Does each region follow its centerline, or does it include part of a neighboring fiber?</td>
+</tr>
+</tbody>
+</table></div>
+<p>A centerline can follow a fiber correctly even when the region extends too far. This can change the intensity assigned to the fiber while leaving its length unchanged. The displayed count includes the entire analysis area, even when you zoom in.</p>
+
+<nav class="pager"><a href="index.html"><small>← Previous</small>Overview</a><a href="en-2.html"><small>Next →</small>2. Choose the scale and threshold in 2D</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

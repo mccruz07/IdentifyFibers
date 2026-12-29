@@ -1,0 +1,27 @@
+New 2D network code: identifyfibers_engine/fire2d.py. Implements a FIRE-inspired method based on the supplied FIRE code (fire_2D_ang1.m, findlocmax.m, findLMP.m, extend_xlink.m). Original FIRE Copyright (C) 2008-2012 Andrew Stein. Full license in LICENSE_FIRE.txt. Source reference: https://github.com/uw-loci/curvelets/tree/master/src/FIRE . Reference publication: Stein et al., An algorithm for extracting the network geometry of three-dimensional collagen gels, Journal of Microscopy 232 (2008), 463-475. This implementation is independent, experimental and is not endorsed by the original authors.
+
+The image and reference masks in examples/IRM are adapted from
+HTW-KI-Werkstatt, IRM-in-vitro-microtubules, row 0, revision
+e369c376628b0157420a4f6e120bb69b302296a0, by Koddenbrock et al. (2026).
+https://huggingface.co/datasets/HTW-KI-Werkstatt/IRM-in-vitro-microtubules
+https://doi.org/10.1371/journal.pcbi.1013901
+These data are licensed separately from the software under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Green channel extracted, inverted and scaled to float32. The reference
+masks were decoded and repackaged without resampling. See examples/IRM/README.md.
+
+The Oriented tracks example in examples/Tracks and the accompanying
+interactive views use the same IRM source and license. Its reference
+annotations are used for evaluation only. The images, annotations and
+measurements are distinct from the license on the plugin source.
+
+The legacy fixture tests/fixtures/2B_D9_ROI2.tif and the comparison
+views based on that field are retained from earlier IdentifyFibers
+distributions. The fixture is a test input, not an annotated ground truth.
+The representative CellProfiler screenshot is project documentation.
+IdentifyFibers does not assert ownership of third-party images.
+The Rossen gel images are external inputs and are not included.
+
+See LICENSE for the project terms and LICENSE_FIRE.txt for Andrew
+Stein's original notice and disclaimer. The plugin does not include
+CurveLab, MATLAB, a learning framework or trained model weights.

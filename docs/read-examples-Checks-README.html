@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentifyFibers 1.0.1 · 4 comparisons · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="index.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="index.pt-BR.html">PT</a><a hreflang="es" lang="es" title="Español" href="index.es.html">ES</a></nav></div></header>
+<main><div class="layout"><aside><small>IdentifyFibers</small><a href="index.pt-BR.html">Português</a><a href="index.html">English</a><a href="index.es.html">Español</a><hr><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></aside><article><h1 id="identifyfibers-101--4-comparisons">IdentifyFibers 1.0.1 · 4 comparisons</h1>
+<p><a href="read-examples-Checks-README.html#português">Português</a> · <a href="read-examples-Checks-README.html#english">English</a> · <a href="read-examples-Checks-README.html#español">Español</a> · <a href="files/examples/Checks/Inspect.html">Inspect.html</a></p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Imagem · Image · Imagen</th>
+<th>Referência · Off</th>
+<th>Opção ativa · On</th>
+<th style="text-align:right">Objetos · Objects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="files/examples/Checks/2D/input/Crossings.tif" download>Crossings.tif</a></td>
+<td><a href="files/examples/Checks/2D/Reference.cppipe" download>Reference</a></td>
+<td><a href="files/examples/Checks/2D/Junctions.cppipe" download>Junctions</a></td>
+<td style="text-align:right">37 → 32</td>
+</tr>
+<tr>
+<td><a href="files/examples/Checks/2D/input/Neighbors.tif" download>Neighbors.tif</a></td>
+<td><a href="files/examples/Checks/2D/Reference.cppipe" download>Reference</a></td>
+<td><a href="files/examples/Checks/2D/Valleys.cppipe" download>Valleys</a></td>
+<td style="text-align:right">2 → 2</td>
+</tr>
+<tr>
+<td><a href="files/examples/Checks/2D/input/Tips.tif" download>Tips.tif</a></td>
+<td><a href="files/examples/Checks/2D/Otsu.cppipe" download>Otsu</a></td>
+<td><a href="files/examples/Checks/2D/Gaps.cppipe" download>Gaps</a></td>
+<td style="text-align:right">10 → 7</td>
+</tr>
+<tr>
+<td><a href="files/examples/Checks/3D/input/Depth.ome.tif" download>Depth.ome.tif</a></td>
+<td><a href="files/examples/Checks/3D/Continuity.cppipe" download>Continuity</a></td>
+<td><a href="files/examples/Checks/3D/Depth.cppipe" download>Depth</a></td>
+<td style="text-align:right">4 → 2</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="português">Português</h2>
+<p>Extraia o ZIP antes de abrir o <a href="files/examples/Checks/Inspect.html">comparador</a> no navegador. Ele funciona sem internet. Cada painel usa a imagem sintética e as trajetórias produzidas pela RC10. A seleção de um objeto é independente nos dois painéis. Uma cor semelhante em duas execuções não comprova a correspondência dos objetos.</p>
+<p>Para repetir, carregue o pipeline da coluna de referência no CellProfiler 4.2.8. Arraste apenas a imagem da mesma linha para <strong>Images</strong>. Escolha uma pasta vazia para as saídas e execute. Repita com o segundo pipeline em outra pasta. Para executar o conjunto 2D de uma vez, use as três imagens de <code>2D/input</code> e separe as medições por <code>ImageNumber</code>.</p>
+<ul>
+<li><strong>Cruzamentos.</strong> Compare as pontas nas 16 regiões. Chegar a 32 objetos ainda permite trocas entre braços de um X.</li>
+<li><strong>Paralelas.</strong> O eixo mais curto passou de 65,11 para 100,15 px, comparando o menor comprimento em cada painel. As duas curvas percorrem 84 px na horizontal.</li>
+<li><strong>Sinal fraco.</strong> Os dois pares superiores permanecem separados. Nos outros três, confira os conectores inferidos de 10, 10 e 8 px. O controle sem sinal ocupa a primeira linha.</li>
+<li><strong>Profundidade.</strong> Compare as projeções YZ e XZ. O volume usa 0,25 µm em XY e 0,75 µm em Z. No eixo Z, a intensidade do emissor diminui 40 vezes entre as extremidades. Esta é uma simulação de atenuação.</li>
+</ul>
+<p>Depois dos testes isolados, use <a href="files/examples/Checks/2D/Combined.cppipe" download>Combined</a> para verificar a interação dos três controles com Ridge. O método de limiar difere de Otsu. <a href="index.pt-BR.html">Manual em português</a></p>
+<h2 id="english">English</h2>
+<p>Extract the ZIP and open the <a href="files/examples/Checks/Inspect.html">viewer</a> in a browser. It works offline. Each panel displays the synthetic signal and the actual RC10 paths. Object selection is independent in the two panels. A color does not track an identity across runs.</p>
+<p>In CellProfiler 4.2.8, load the reference pipeline and add only the image in that row to <strong>Images</strong>. Run into an empty folder. Repeat with the other pipeline in a separate folder. To run the complete 2D set, add the three images in <code>2D/input</code> and group the results by <code>ImageNumber</code>.</p>
+<ul>
+<li><strong>Crossings.</strong> Inspect the endpoints in all 16 tiles. Even 32 objects could include a switch between the arms of an X.</li>
+<li><strong>Parallel fibers.</strong> The shorter path in each panel measures 65.11 and 100.15 px, respectively. Both curves span 84 px horizontally.</li>
+<li><strong>Weak signal.</strong> The top two pairs remain separate. Inspect the three inferred lengths of 10, 10 and 8 px. The top row contains a true break.</li>
+<li><strong>Depth.</strong> Compare YZ and XZ projections. Sampling is 0.25 µm in XY and 0.75 µm in Z. The simulated emitter fades 40-fold from one end to the other.</li>
+</ul>
+<p>Use <a href="files/examples/Checks/2D/Combined.cppipe" download>Combined</a> to test all three 2D options together with Ridge after testing each individually. The threshold method differs from Otsu. <a href="index.html">English manual</a></p>
+<h2 id="español">Español</h2>
+<p>Extraiga el ZIP y abra el <a href="files/examples/Checks/Inspect.html">comparador</a> en el navegador. Funciona sin conexión. Los paneles muestran la señal sintética y los trazados de la RC10. La selección de objetos es independiente en cada panel. Un mismo color en dos ejecuciones no demuestra que se trate del mismo objeto.</p>
+<p>En CellProfiler 4.2.8, cargue el pipeline de referencia y añada solo la imagen de la misma fila a <strong>Images</strong>. Elija una carpeta de salida vacía. Repita con el otro pipeline en otra carpeta. Para analizar el conjunto 2D, use las tres imágenes de <code>2D/input</code> y separe las medidas por <code>ImageNumber</code>.</p>
+<ul>
+<li><strong>Cruces.</strong> Revise los extremos en los 16 cuadros. Incluso con 32 objetos puede haber intercambios entre los brazos de una X.</li>
+<li><strong>Paralelas.</strong> La trayectoria más corta de cada panel mide 65,11 y 100,15 px, respectivamente. Las dos curvas abarcan 84 px en horizontal.</li>
+<li><strong>Señal débil.</strong> Los dos pares superiores permanecen separados. Revise las longitudes inferidas de 10, 10 y 8 px. La primera fila contiene una interrupción real.</li>
+<li><strong>Profundidad.</strong> Compare las proyecciones YZ y XZ. El muestreo es de 0,25 µm en XY y 0,75 µm en Z. La intensidad simulada disminuye 40 veces entre los extremos.</li>
+</ul>
+<p>Después de probar cada opción por separado, use <a href="files/examples/Checks/2D/Combined.cppipe" download>Combined</a> para comprobar la interacción de los tres ajustes con Ridge. El método de umbral difiere de Otsu. <a href="index.es.html">Manual en español</a></p>
+</article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4. Use una región o una máscara · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace fibras individuales en imágenes de microscopía y pilas Z calibradas. Compruebe el recorrido en la señal original antes de medir longitud, anchura o alineamiento.">
+<link rel="stylesheet" href="guide.css"><script src="search-es.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.es.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Buscar en el manual" id="lookup" placeholder="Buscar en el manual" type="search" aria-controls="hits"><div id="hits" data-empty="Sin resultados. Pruebe con el nombre de un parámetro." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-4.html">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-4.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-4.html" aria-current="page">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Capítulos</summary><a href="index.es.html">Inicio</a><a href="es-1.html">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html">3. Calibre una pila Z</a><a href="es-4.html" aria-current="page">4. Use una región o una máscara</a><a href="es-5.html">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a></details>
+<aside><small>Manual de uso</small><a href="index.es.html">Inicio</a><a href="es-1.html">1. Haga la primera prueba</a><a href="es-2.html">2. Elija la escala y el umbral en 2D</a><a href="es-3.html">3. Calibre una pila Z</a><a href="es-4.html" aria-current="page">4. Use una región o una máscara</a><a href="es-5.html">5. Corrija el problema que observa</a><a href="es-6.html">6. Elija la medida que responde a su pregunta</a><a href="es-7.html">7. Interprete la orientación y el alineamiento</a><a href="es-8.html">8. Comprenda el procesamiento y documente el análisis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Descargar plugin ↓</a></aside>
+<article><small>Manual de uso / 04 · 08</small><h1 id="4-use-una-región-o-una-máscara">4. Use una región o una máscara</h1>
+<p><strong>Quiero medir las fibras dentro de cada región de tejido.</strong> En <strong>Analyze fibers in</strong>, seleccione <strong>Within objects</strong> y elija los objetos que delimitan las regiones en <strong>Select parent objects</strong>. Estos objetos deben estar definidos antes de ejecutar IdentifyFibers y no pueden superponerse. Si una fibra atraviesa dos regiones, puede aportar un segmento a cada una. Para seguirla a lo largo del campo, use <strong>Entire image</strong>.</p>
+<p><strong>Ya tengo una máscara binaria.</strong> Mantenga la imagen en escala de grises como entrada para medir la intensidad y seleccione la máscara en el campo correspondiente. Compruebe que ambas imágenes tengan el mismo tamaño y estén alineadas.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Qué ocurre con la máscara</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CellProfiler binary image</strong> en 2D</td>
+<td>La máscara define qué píxeles pertenecen al primer plano. El cierre morfológico y el filtro de área siguen activos. Use un radio de 0 y un área mínima de 1 px² para evitar estos dos cambios. Puede seguir consultando el realce de Sato.</td>
+</tr>
+<tr>
+<td><strong>CellProfiler binary volume</strong> en 3D</td>
+<td>La máscara debe tener el mismo espaciado que la pila. El módulo omite el realce y no genera <code>FiberEnhanced</code>. La anchura máxima sigue ayudando a estimar la dirección en los puntos donde se encuentran las fibras.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="localice-las-fibras-con-un-mapa-y-mida-la-señal-original">Localice las fibras con un mapa y mida la señal original</h2>
+<p><strong>¿Para qué sirve el mapa de probabilidad?</strong> El mapa aporta valores de 0 a 1 en la misma cuadrícula que la imagen. IdentifyFibers aplica el umbral al mapa y mide la intensidad en el canal original. El plugin no entrena ni ejecuta modelos predictivos. Si utilizó un modelo externo, descríbalo por separado.</p>
+<p>Un clasificador puede reconocer una fibra tenue aunque su intensidad cambie a lo largo del trazado. Para conservar esta variación, elija el canal original en <strong>Select the input fiber image</strong>. Cargue otro canal con la probabilidad de que cada píxel o vóxel pertenezca a una fibra. Elija <strong>Fiber probability map</strong>, seleccione ese canal y defina <strong>Minimum foreground probability</strong>. Pruebe el <a href="read-examples-Workflow11-README.html#español">ejemplo en 2D o 3D</a>.</p>
+<p>Use valores finitos en escala de grises entre 0 y 1. Compruebe los valores tras la importación. El mapa debe tener valores finitos en toda la intersección de las máscaras de ambos canales, incluso fuera de los objetos parentales. Con un umbral de 0,5 se incluye una muestra de 0,5. El umbral debe ser mayor que 0 y puede llegar a 1. Aumentarlo puede separar fibras vecinas o interrumpir fibras tenues. Reducirlo puede recuperar extremos o unir estructuras cercanas. Elija el umbral en campos de calibración y manténgalo al comparar grupos. Evite usar identificadores de objetos como probabilidades. Para una máscara binaria, elija el modo binario.</p>
+<p>Registre los canales antes de empezar. Compruebe un detalle cerca del borde y otro en el centro. Las dimensiones, el espaciado relativo y los metadatos de recorte permiten detectar algunos errores. Dos imágenes del mismo tamaño aún pueden estar desplazadas. El trazado utiliza la intersección de las máscaras. En 2D se desactiva el cierre, se mantienen el área y la longitud mínimas y se puede revisar el realce. En 3D se omite el realce. La transformada rápida de Fourier (FFT) global sigue usando la señal original y su máscara.</p>
+<h2 id="compruebe-qué-se-midió">Compruebe qué se midió</h2>
+<p>En <strong>Show advanced settings?</strong> active las opciones que respondan a su pregunta.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>Opción</th>
+<th>Interpretación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Dónde se interrumpió el trazado?</td>
+<td><strong>Create a 2D tracing review image?</strong></td>
+<td>Guarde <code>FiberReview</code> con SaveImages. El verde indica regiones aceptadas, el cian indica ejes y el blanco señala centros compartidos. El amarillo identifica trayectos cortos descartados, el magenta indica esqueleto sin cubrir y el gris muestra otros píxeles candidatos sin asignar. El color por sí solo no explica todas las interrupciones.</td>
+</tr>
+<tr>
+<td>¿Depende el objeto del umbral?</td>
+<td><strong>Test sensitivity to the 2D threshold?</strong></td>
+<td>Los métodos automáticos repiten el análisis con dos factores. Un factor de 1 con una variación del 5 % produce 0,95 y 1,05. Si los límites restringen ambas pruebas, compruebe que los umbrales efectivos cambiaron.</td>
+</tr>
+<tr>
+<td>¿Qué espacio hay entre las regiones?</td>
+<td><strong>Measure space between accepted fibers?</strong></td>
+<td>Examine juntos la ocupación, la fracción de fondo evaluable y la distancia. La pérdida de fibras tenues también puede aumentar la separación medida.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para cada región, <code>Fiber_StabilityScore</code> guarda el menor índice de Dice de las dos comparaciones. Dice es el doble del área común dividido por la suma de las áreas. Cada región debe ser la única mejor pareja de la otra. Si en una repetición falta la pareja o hay empate, el valor es cero y <code>Fiber_LengthRange_px</code> queda indefinido. En los demás casos, el intervalo es la diferencia entre la longitud máxima y la mínima del eje en los tres análisis. Un artefacto también puede alcanzar 1. Esta prueba mide la sensibilidad a un ajuste y añade dos ejecuciones. Evite usarla como único criterio para seleccionar fibras reales.</p>
+<p><code>FiberNetwork_OccupiedFraction</code> es la fracción del área o volumen válido que ocupan las regiones aceptadas. Para cada centro de fondo se busca el centro más cercano <strong>dentro de una región aceptada</strong> del mismo objeto parental, cuando corresponda. Su distancia entra en el promedio solo si es estrictamente menor que la distancia al primer centro excluido o exterior. <code>FiberNetwork_UncensoredVoidFraction</code> indica la fracción de fondo que cumple el criterio. <code>FiberNetwork_MeanVoidClearance_px</code> o <code>_um</code> agrupa los centros elegibles en píxeles o micrómetros. Si ninguno cumple el criterio, la media queda indefinida. La máscara y el campo de visión influyen en esta medida. No estima el diámetro de los poros.</p>
+<p><strong>Durante el ajuste.</strong> Test Mode puede reutilizar la respuesta de Sato si no cambian la señal, el dominio ni los parámetros del filtro. Cambie un ajuste cada vez y observe los mismos puntos. La memoria compartida admite hasta 64 MiB. Las respuestas más grandes se recalculan. Las etapas posteriores se ejecutan de nuevo.</p>
+
+<nav class="pager"><a href="es-3.html"><small>← Anterior</small>3. Calibre una pila Z</a><a href="es-5.html"><small>Siguiente →</small>5. Corrija el problema que observa</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.es.html">Inicio</a><a href="read-VALIDATION.html#español">Pruebas de la versión</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Créditos</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

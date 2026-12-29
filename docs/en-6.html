@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6. Choose the measurement that answers your question · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-6.html" aria-current="page">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-6.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-6.html">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Chapters</summary><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html" aria-current="page">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></details>
+<aside><small>User guide</small><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html" aria-current="page">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Download plugin ↓</a></aside>
+<article><small>User guide / 06 · 08</small><h1 id="6-choose-the-measurement-that-answers-your-question">6. Choose the measurement that answers your question</h1>
+<p>With the default object name <strong>Fibers</strong>, each row in <code>Fibers.csv</code> describes one object. Each row in <code>Image.csv</code> summarizes one image or volume. Use <code>ImageNumber</code> and <code>ObjectNumber</code> together to locate a fiber. Object numbers can change between runs.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>2D column</th>
+<th>3D column</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How many objects were accepted?</td>
+<td><code>Count_Fibers</code></td>
+<td><code>Count_Fibers</code></td>
+</tr>
+<tr>
+<td>How long is the path along the fiber?</td>
+<td><code>Fiber_CenterlineLength</code> in px</td>
+<td><code>Fiber3D_PathLength_um</code> in µm</td>
+</tr>
+<tr>
+<td>How far apart are the endpoints in a straight line?</td>
+<td><code>Fiber_EndToEndLength</code> in px</td>
+<td><code>Fiber3D_EndToEnd_um</code> in µm</td>
+</tr>
+<tr>
+<td>How straight is the path?</td>
+<td><code>Fiber_Straightness</code></td>
+<td><code>Fiber3D_Straightness</code></td>
+</tr>
+<tr>
+<td>What is the mean apparent width?</td>
+<td><code>Fiber_WidthMean</code> in px</td>
+<td><code>Fiber3D_ApparentWidth_um</code> in µm</td>
+</tr>
+<tr>
+<td>What is the mean intensity of the region?</td>
+<td><code>Fiber_IntensityMean</code></td>
+<td><code>Fiber3D_IntensityMean</code></td>
+</tr>
+<tr>
+<td>How much signal was assigned to the region?</td>
+<td><code>Fiber_IntensityIntegrated</code></td>
+<td><code>Fiber3D_IntensityIntegrated</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-to-check-a-doubtful-trace">How to check a doubtful trace</h2>
+<p><strong>Do two paths use the same connected region?</strong> In <code>Fibers.csv</code>, filter <code>Fiber_ComponentPathCount</code> (2D) or <code>Fiber3D_ComponentPathCount</code> (3D) for values above 1. This counts accepted paths in the connected mask component, including the current path. A 2D path seeding several components reports the largest group. Follow each arm through the junction on the input image. Many paths in a dense network may have the same count. Use it to prioritize review. Avoid automatically discarding those rows. Even a count of 1 can hide an unresolved bundle.</p>
+<p><strong>Did the mask miss signal?</strong> Check <code>FiberQC_AssignedContrastPercent</code> in <code>Image.csv</code> (2D). For bright fibers we sum positive intensity above each region’s median and report the percentage of that total inside objects. Each pixel contributes once. A field with no contrast gives a missing value. Noise and diffuse signal also contribute. Compare settings on the same image. Skeleton coverage can reach 100% even after the mask misses an entire fiber.</p>
+<p><strong>Is the center brighter than both sides?</strong> In 2D Coherence hysteresis, <code>Fiber_FlankSupportFraction</code> is the fraction of path points where the center and both side bands have valid samples. A value of 1 means that both sides could be checked everywhere. A narrow mask can leave only a few usable profiles. Inspect the overlay before keeping those fibers. This is a sampling fraction, not a confidence score.</p>
+<p><strong>Do two branches separate and meet again?</strong> In 3D, <code>Fiber3D_RejoiningPathCount</code> counts distinct partners for which both tips of one open path lie on the other, with at least one point off it. The count is symmetric. Inspect successive Z planes to distinguish a loop from a gap in the mask. The flag leaves both paths intact. Zero does not exclude other kinds of overlap.</p>
+<p><strong>Comparing versions?</strong> At a 3D junction with equally plausible directions, this version takes voxel differences before calibration. Branch choices can change. Use the same plugin version and calibration for all groups, and check the original slices.</p>
+<p><strong>Is a dim parallel fiber missing?</strong> In 2D Ridge hysteresis with crossing reconstruction, <code>Fiber_RidgePairWarning</code> equals 1 when a local group has two persistent transverse ridges but the support test fails to trace both. Check the flagged object and its neighbors in the input. Values of 0 include methods and regions where this check did not run. A warning can occur for a genuine interruption. Do not add a fiber to the count on this basis. A lower threshold may join both sides of a gap.</p>
+<p><strong>Was the fiber clipped?</strong> A value of 1 in <code>Fiber_TouchesAnalysisEdge</code> (2D) or <code>Fiber3D_TouchesAnalysisEdge</code> (3D) means the assigned region touches the image boundary, an excluded sample or a parent object boundary across a pixel edge or voxel face. A fiber can run along the boundary without being cut. Inspect its ends and compare the length distribution with and without flagged objects. The plugin keeps both groups.</p>
+<p>For a separate inspection list, run <code>python tools/review_objects.py Fibers.csv review.csv</code> from the unpacked plugin folder with a copy of your object CSV. Include the review fields and path length. The new file preserves all object IDs and lists flagged objects first for each image. An unflagged object can still contain an error.</p>
+<p><strong>Where does the fiber end?</strong> Use <code>Fiber3D_PathLength_um</code> for the centerline length. In <strong>Sato + ridge hysteresis</strong>, compare it with <code>Fiber3D_HalfHeightLength_um</code>. This estimates the extent along the trace to the point where contrast falls to half the interior level at each end. It assumes a fairly uniform, abruptly ending emitter. Rounded ends can appear longer. Clipped, faint or ambiguous profiles may give missing values. Report how many were unavailable. Length filtering and summaries still use centerline length.</p>
+<p><strong>Length.</strong> In the 2D Otsu example, <code>FiberSummary_MeanCenterlineLength</code> is 45.502 px and <code>FiberSummary_MeanLength</code> is 46.693 px. The second is the mean of <code>Fiber_Length</code>, the major axis of the region. For a curved path, use the first measurement. If your pixels are square, multiply the path length in pixels by the pixel size in µm. In 3D, <code>Fiber3D_VoxelPathLength_um</code> follows the steps between voxels. <code>Fiber3D_PathLength_um</code> follows the smoothed curve.</p>
+<p><strong>Shape and width.</strong> Straightness is the distance between endpoints divided by path length. Values closer to 1 indicate straighter fibers. In 2D, <code>Fiber_Tortuosity</code> is the reciprocal when defined. <code>Fiber_CurvatureMean</code> and <code>Fiber_CurvatureMaximum</code> measure changes in direction per unit length. Both are sensitive to sampling. Width comes from the distance to the mask background before the mask is divided into regions. Crossings, blur and bundles can increase the estimate.</p>
+<p><strong>Intensity and region size.</strong> Each assigned pixel or voxel belongs to one object. Integrated intensity sums the input signal at those points. Compare images with similar exposure, gain and sampling. To measure area in 2D, apply <strong>MeasureObjectSizeShape</strong> to <strong>Fibers</strong>. In 3D, use <code>Fiber3D_Volume_um3</code>.</p>
+<p><strong>Neighbors in 2D.</strong> <code>Fiber_NearestCentroidDistance</code> measures the distance to the closest other centroid in the same region, even if it falls outside the search radius. <code>Fiber_Isolated</code> indicates that no neighbors fall within the radius. <code>Fiber_NeighborAlignment</code> measures how closely the fiber's orientation matches those neighbors.</p>
+<p><strong>Same paths but different intensities?</strong> Check the intensity scale used on import and inspect the boundaries between objects. In 25 eight-bit stacks, importing through CellProfiler preserved all paths from the engine run on integer data. In 11 of those stacks, a few voxels changed owners. A single voxel can contribute a larger share of the signal in a small object. Use the same import settings for all groups.</p>
+<h2 id="summaries-and-output-images">Summaries and output images</h2>
+<ul>
+<li>For total length, use <code>FiberSummary_TotalCenterlineLength</code> in 2D and <code>FiberSummary_TotalPathLength_um</code> in 3D. With <strong>Within objects</strong>, look for <code>Children_Fibers_Count</code> in the region table and <code>Parent_</code> followed by the region object name in the fiber table.</li>
+<li>In 3D, <code>FiberSummary_MeanObjectIntensity</code> gives each fiber equal weight. <code>FiberSummary_TotalIntegratedIntensity</code> sums the signal across all assigned regions. <code>FiberSummary_TotalVolume_um3</code> sums the volumes. With no fibers, totals are zero and means and medians are undefined (<code>NaN</code>).</li>
+<li>Check <code>Fiber3D_TouchesImageEdge</code> and <code>Fiber3D_FallbackTrace</code>. The first flags contact with the edge of the acquired volume. The second flags an alternative path. Inspect these traces before interpreting unusually long or short lengths.</li>
+<li>In 2D, <code>FiberSkeleton</code> includes paths before length filtering. In 3D, it shows the accepted centerlines. The 2D example saves this image. To keep the enhancement, diagnostic image or report as well, configure <strong>SaveImages</strong> for each output.</li>
+<li>Choose a different object name and different output image names for each instance of IdentifyFibers, including hidden settings. The first instance keeps its previous column names. Later instances append the object name to image and parent summaries, quality control and FFT columns, for example <code>_Actin</code>. Custom 3D names still suffix summaries. Disabled instances count toward the order. Check downstream columns after upgrading, reordering or removing modules.</li>
+</ul>
+
+<nav class="pager"><a href="en-5.html"><small>← Previous</small>5. Troubleshoot what you see</a><a href="en-7.html"><small>Next →</small>7. Interpret orientation and alignment</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

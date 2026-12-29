@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3. Calibrate a Z-stack · IdentifyFibers 1.0.1</title>
+<meta name="description" content="Trace individual fibers in microscopy images and calibrated Z-stacks. Check each trajectory against the original signal before you measure length, width or alignment.">
+<link rel="stylesheet" href="guide.css"><script src="search-en.js" defer></script><script src="guide.js" defer></script></head>
+<body><header><div><a class="logo" href="index.html"><svg aria-hidden="true" viewBox="0 0 36 31" stroke-linecap="round" stroke-width="3.3" fill="none"><path stroke="#69dac1" d="M2 24Q13 24 18 14T34 4"/><path stroke="#f1bd75" d="M2 5Q12 5 17 17T34 27"/><path stroke="#abe8fd" d="M3 30Q17 27 22 17T34 10"/></svg>IdentifyFibers <b>v1.0.1</b></a>
+<div class="lookup"><input autocomplete="off" aria-label="Search this guide" id="lookup" placeholder="Search this guide" type="search" aria-controls="hits"><div id="hits" data-empty="No matches. Try a setting name." aria-live="polite" hidden></div></div>
+<nav><a hreflang="en" lang="en" title="English" href="en-3.html" aria-current="page">EN</a><a hreflang="pt-BR" lang="pt-BR" title="Português" href="pt-BR-3.html">PT</a><a hreflang="es" lang="es" title="Español" href="es-3.html">ES</a></nav></div></header>
+<main><div class="layout"><details class="mobile"><summary>Chapters</summary><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html" aria-current="page">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a></details>
+<aside><small>User guide</small><a href="index.html">Overview</a><a href="en-1.html">1. Run your first example</a><a href="en-2.html">2. Choose the scale and threshold in 2D</a><a href="en-3.html" aria-current="page">3. Calibrate a Z-stack</a><a href="en-4.html">4. Use a region or a mask</a><a href="en-5.html">5. Troubleshoot what you see</a><a href="en-6.html">6. Choose the measurement that answers your question</a><a href="en-7.html">7. Interpret orientation and alignment</a><a href="en-8.html">8. Understand the processing steps and document your analysis</a><hr><a class="button primary" href="downloads/IdentifyFibers-1.0.1-Plugin.zip" download>Download plugin ↓</a></aside>
+<article><small>User guide / 03 · 08</small><h1 id="3-calibrate-a-z-stack">3. Calibrate a Z-stack</h1><form class="box" id="spacing"><h3>Check the calibration</h3><p>Enter the physical distance between neighboring samples in µm. The displayed relative spacing assumes Y = 1. In IdentifyFibers, enter the original Y pixel size in µm. Use the step between acquired Z planes, not the stack thickness.</p>
+<div><label>X (µm)<input name="X" inputmode="decimal" value="0.25" autocomplete="off" required></label><label>Y (µm)<input name="Y" inputmode="decimal" value="0.25" autocomplete="off" required></label><label>Z (µm)<input name="Z" inputmode="decimal" value="0.80" autocomplete="off" required></label></div><p class="dim">Relative pixel spacing</p><output aria-live="polite" data-error="Enter three positive values."></output></form>
+<p>The 3D demonstration uses a Y pixel size of 0.25 µm and a Z step of 0.80 µm. Replace both with your acquisition values.</p>
+<p>Open <a href="files/demo/Fiber3D_demo.cppipe" download>demo/Fiber3D_demo.cppipe</a> and load only <a href="files/demo/fiber_phantom.ome.tif" download>demo/fiber_phantom.ome.tif</a>. The synthetic volume contains three fibers. Two appear to cross in the XY projection. In the XZ view, you can see that they pass at different depths.</p>
+<p><img src="files/demo/phantom_views.png" alt="XY projection, traced paths in XY and an XZ view of the synthetic volume" /></p>
+<h2 id="convert-the-calibration-once">Convert the calibration once</h2>
+<p>Check the acquisition metadata for the distance between consecutive planes. In this example, each pixel measures 0.25 µm in X and Y, and the planes are 0.80 µm apart. Divide each dimension by the Y pixel size. For Z, the ratio is <strong>0.80 ÷ 0.25 = 3.2</strong>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What to enter or check in this example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NamesAndTypes</strong></td>
+<td>Set <strong>Process as 3D? → Yes</strong>. Under <strong>Relative pixel spacing</strong>, use X = 1, Y = 1 and Z = 3.2.</td>
+</tr>
+<tr>
+<td><strong>IdentifyFibers</strong></td>
+<td>Set <strong>Image dimensionality → 3D volume</strong>. Enter <code>0.25</code> for <strong>Y pixel size (µm)</strong>. The initial zero indicates missing calibration.</td>
+</tr>
+<tr>
+<td><code>Image.csv</code></td>
+<td>Check <code>Fiber3D_VoxelSizeX_um</code>, <code>Fiber3D_VoxelSizeY_um</code> and <code>Fiber3D_VoxelSizeZ_um</code>. They should be 0.25, 0.25 and 0.80 µm, respectively.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use one channel and one time point per volume. If X and Y differ, calculate X/Y instead of assuming 1. Incorrect spacing can change both the path the software follows and the length it calculates.</p>
+<h2 id="what-you-should-find">What you should find</h2>
+<p>In the <strong>Sato + Otsu</strong> example, the path lengths are approximately <strong>19.25, 20.50 and 23.68 µm</strong>. The pipeline uses widths of 0.6–1.5 µm and a minimum length of 4 µm. A new module starts with widths of 0.5–2 µm and a minimum length of 3 µm. For your sample, choose settings that retain the smallest structures you want to measure.</p>
+<p>Under <strong>3D segmentation source</strong>, try <a href="files/demo/Fiber3D_hysteresis.cppipe" download>Sato + hysteresis</a> if a visible stretch disappears and <a href="files/demo/Fiber3D_ridge.cppipe" download>Sato + ridge hysteresis</a> if two fibers approach one another or a curve fades. Inspect the planes on either side of the break. The table summarizes the entire stack. The 3D examples export measurements. Add <strong>SaveImages</strong> to save the traced paths. <a href="en-8.html#how-to-cite-the-hysteresis-modes">How to cite the hysteresis modes</a>.</p>
+<p>For two real type I collagen volumes, use <a href="files/demo/Fiber3D_gel_Rossen.cppipe" download>demo/Fiber3D_gel_Rossen.cppipe</a> with the <a href="files/demo/gel_sources.json" download>two external TIFFs</a>. The calibration is specific to those files.</p>
+<h2 id="does-the-bend-continue-when-the-signal-fades">Does the bend continue when the signal fades?</h2>
+<p>Choose a curved fiber with both ends in view and a gap that appears to be real. Open <a href="files/demo/Fiber3D_ridge.cppipe" download>Sato + ridge hysteresis</a> and <a href="files/demo/Fiber3D_continuity.cppipe" download>Sato + continuity</a> on the same volume. Replace the demo calibration with your acquisition settings. Change only <strong>3D segmentation source</strong>. Move back and forth in Z. A convincing trace follows the arc between the ends without drifting onto a brighter neighbor.</p>
+<p>Follow a single branch through consecutive planes. In <strong>Sato + continuity</strong>, two fragments in the same foreground can now form a single trace before filtering by length. Each tip must point toward the other and have only one eligible partner. The connecting voxels must already be inside the segmented component and show local contrast. The search extends up to the maximum expected width in physical units. Increasing the width also broadens the search, so measure it on isolated fibers first. A nearby bright neighbor or a junction may support a wrong continuation. Compare the same region in Ridge mode and check both sides of each junction.</p>
+<p>In <strong>Centerlines</strong>, white marks a voxel visited by at least two accepted paths. <strong>Shared center sites</strong> counts each such voxel once, even if three paths meet there. A single path returning to the same site does not increase the count. An isolated white point may be a crossing. Inspect a string of white points in adjacent slices. If two fibers have collapsed into one path, there may be no white points at all.</p>
+<p><strong>Fiber objects</strong> still assigns each voxel to a single region. The saved skeleton is binary. This display marker does not add objects, drop voxels or change exported measurements. To locate shared coordinates and IDs in a standalone image, use the <a href="read-tools-COMPARE.html">comparison tool</a>.</p>
+
+<nav class="pager"><a href="en-2.html"><small>← Previous</small>2. Choose the scale and threshold in 2D</a><a href="en-4.html"><small>Next →</small>4. Use a region or a mask</a></nav></article></div></main>
+<footer><div><span>IdentifyFibers 1.0.1 · CellProfiler 4.2.8</span>
+<a href="index.html">Overview</a><a href="read-VALIDATION.html#english">Release checks</a>
+<a href="files/CITATION.cff" download>CITATION.cff</a><a href="files/NOTICE.txt">Credits</a>
+<a href="files/LICENSE.txt">BSD-3-Clause</a><a href="files/LICENSE_FIRE.txt">FIRE</a></div></footer></body></html>

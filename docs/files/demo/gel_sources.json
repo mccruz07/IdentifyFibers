@@ -1,0 +1,10 @@
+{
+  "SampleData_CollagenTypeI_1mgpermL_37C.tif": {
+    "url": "https://raw.githubusercontent.com/NinnaStruckRossen/FiberFindingAlgorithm/9dcd85d443e84d5288df54ad45d3b6eb10176453/SampleData_CollagenTypeI_1mgpermL_37C.tif",
+    "sha256": "fa617b39ae519d27544f008d8337bdba559af3f91538bd7304a6dfc892d327b7"
+  },
+  "SampleData_CollagenTypeI_1mgpermL_23C.tif": {
+    "url": "https://raw.githubusercontent.com/NinnaStruckRossen/FiberFindingAlgorithm/9dcd85d443e84d5288df54ad45d3b6eb10176453/SampleData_CollagenTypeI_1mgpermL_23C.tif",
+    "sha256": "1a60ca26122304fc7a9dbeae17386bb7aceec12c0b174d422f62c36ca217467e"
+  }
+}
